@@ -6,7 +6,7 @@ Repo mới chỉ có `docs/requirements.md` (spec đã chốt, chưa có code, c
 
 **Quyết định đã chốt với người dùng (bổ sung/làm rõ spec):**
 - **Tầng 3 bản cơ bản nằm trong MVP** (FR-ID-01/02), làm ở cuối MVP, để buổi tập có đủ 4 tầng như FR-SE-01.
-- **Tầng 2 dùng quãng 5 thuần 3:2** làm mốc "Đúng" (unison và quãng 8 thì hai hệ như nhau). Các chỗ khác vẫn bình quân. Hàm `intervalRatio(interval, temperament)` được thiết kế sẵn để v1 thêm just intonation cho các quãng khác.
+- **Bài có drone (Tầng 2, Play & Judge khi bật drone) lấy tỉ lệ thuần** làm mốc "Đúng": unison 1:1, quãng 8 2:1, quãng 5 3:2. Tuner tự do và bài không có drone tính cent theo bình quân. Hàm `intervalRatio(interval, temperament)` được thiết kế sẵn để v1 thêm just intonation cho các quãng khác.
 - **Nền tảng chính: PC, gồm Chrome/Edge và Zen (engine Firefox).** Test matrix là Chromium + Firefox. Firefox desktop không có nút "cài PWA", nên offline dựa vào service worker, không dựa vào việc cài app. Hướng dẫn iOS (FR-ST-03) giữ lại nhưng làm nhẹ.
 - **A4 mặc định 440 Hz.**
 
