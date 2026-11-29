@@ -1,4 +1,8 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Gauge } from 'lucide-react'
+import { TIMBRE_LABELS } from '../../audio/timbres'
+import { getDatabase } from '../../db/db'
+import { REGISTERS } from '../../theory/ranges'
 import { hrefFor, routeInfo, TIER_ROUTES, type RouteId } from '../../app/routes'
 import { DEFAULT_SESSION_BLOCKS, totalMinutes, type Tier } from '../../training/sessionPlan'
 import { Glass } from '../../ui/Glass'
@@ -50,6 +54,7 @@ function SessionStrip() {
 export function HomePage() {
   const info = routeInfo('home')
   const total = totalMinutes(DEFAULT_SESSION_BLOCKS)
+  const latest = useLiveQuery(() => getDatabase().assessments.orderBy('createdAt').last(), [])
   return (
     <section aria-labelledby="page-title">
       <PageHeader heading={info.heading} summary={info.summary} />
@@ -102,8 +107,24 @@ export function HomePage() {
       <Glass variant="card" className="mt-3 flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
         <Gauge aria-hidden="true" className="size-6 shrink-0 text-amber" strokeWidth={1.75} />
         <p className="flex-1 text-sm leading-relaxed text-ivory-dim">
-          <span className="block font-semibold text-ivory">Chưa có số đo nào</span>
-          Làm bài đo đầu vào để biết ngưỡng hiện tại, rồi đo lại sau mỗi tuần.
+          {latest ? (
+            <>
+              <span className="block font-semibold text-ivory">
+                Ngưỡng gần nhất:{' '}
+                {latest.thresholdCents < 10
+                  ? latest.thresholdCents.toFixed(1)
+                  : Math.round(latest.thresholdCents)}{' '}
+                cent
+              </span>
+              {TIMBRE_LABELS[latest.timbre]}, vùng {REGISTERS[latest.register].label}. Đo lại sau
+              mỗi tuần để thấy tiến bộ.
+            </>
+          ) : (
+            <>
+              <span className="block font-semibold text-ivory">Chưa có số đo nào</span>
+              Làm bài đo đầu vào để biết ngưỡng hiện tại, rồi đo lại sau mỗi tuần.
+            </>
+          )}
         </p>
         <a href={hrefFor('assess')} className="btn btn--glass">
           Đo ngưỡng

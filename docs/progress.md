@@ -2,6 +2,22 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M5 · Bài đo ngưỡng
+
+**Đã làm** (FR-AS-01, FR-AS-02, FR-AS-03, NFR-05; một phần NFR-03)
+- `src/training/assessment.ts`, `discrimination.ts`: bài đo 2AFC theo staircase 2-down/1-up. Cao độ gốc chọn ngẫu nhiên trong vùng, âm thứ hai cao hoặc thấp với xác suất ngang nhau. Thời gian phản ứng được trừ độ trễ tai nghe.
+- Trang Đo ngưỡng: chọn âm sắc (sine/violin) và vùng (G3–D4, D4–A4, A4–E5, E5–B5); cảnh báo tai nghe có dây; nút lớn Thấp hơn/Cao hơn, phím ↑/↓, Space để nghe lại; thanh tiến độ; báo đúng/sai ngắn sau mỗi lượt.
+- Màn kết quả: ngưỡng (cent), mức tham khảo theo bảng trong requirements, so sánh với lần đo trước cùng âm sắc và vùng, biểu đồ staircase (thang log, đánh dấu các lần đảo chiều, đường ngưỡng). Có lời khuyên đo 2 lần vì sai số ±25%.
+- Mọi lượt lưu vào `trials`, kết quả lưu vào `assessments`. Bảng "Kết quả gần nhất" theo vùng × âm sắc; trang chủ hiện ngưỡng gần nhất.
+- Dùng chung cho các tầng sau: `useTonePlayer`, `useHotkeys`, `HeadphoneNotice`, `StaircaseChart`.
+
+**Cách thử**
+- Đeo tai nghe có dây, vào Đo ngưỡng, chọn Sóng sine và vùng A4–E5, làm hết bài (khoảng 2 phút). Đo lại bằng Violin. Về trang chủ xem ngưỡng gần nhất.
+
+**Còn thiếu / rủi ro**
+- Chưa có random hoá âm lượng giữa các lượt (FR-AU-05, P1).
+- Có thể trả lời trước khi âm thứ hai phát xong; nếu bấm quá sớm, thời gian phản ứng sẽ âm và được ghi là 0.
+
 ## M4 · Lớp dữ liệu và Cài đặt
 
 **Đã làm** (FR-ST-01, FR-ST-02, FR-ST-05, FR-AU-04 phần A4; nền cho FR-PR-02)
