@@ -1,0 +1,157 @@
+import 'fake-indexeddb/auto'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createDatabase, type VetDatabase } from './db'
+import { isStoragePersisted, requestPersistentStorage } from './persistence'
+import {
+  addAssessment,
+  addPlayTake,
+  addTrial,
+  endSession,
+  getSettings,
+  getSkillState,
+  listAssessments,
+  newRecord,
+  saveSettings,
+  saveSkillState,
+  startSession,
+  trialsForModule,
+} from './repo'
+import { DEFAULT_SETTINGS, SCHEMA_VERSION, type TrialRecord } from './schema'
+
+let db: VetDatabase
+let n = 0
+
+beforeEach(async () => {
+  db = createDatabase(`test-${++n}`)
+  await db.open()
+})
+
+afterEach(async () => {
+  await db.delete()
+})
+
+const trial = (module: TrialRecord['module'], isCorrect = true) => ({
+  module,
+  exerciseType: 'higher-lower',
+  timbre: 'sine' as const,
+  referenceHz: 440,
+  targetHz: 445,
+  deviationCents: 19.6,
+  correctAnswer: 'higher',
+  userAnswer: isCorrect ? 'higher' : 'lower',
+  isCorrect,
+  reactionMs: 800,
+  staircaseLevel: 19.6,
+})
+
+describe('newRecord (FR-ST-05)', () => {
+  it('stamps a UUID, timestamps and the schema version', () => {
+    const r = newRecord<TrialRecord>(trial('discrim'), 1234)
+    expect(r.id).toMatch(/^[0-9a-f-]{36}$/)
+    expect(r.createdAt).toBe(1234)
+    expect(r.updatedAt).toBe(1234)
+    expect(r.schemaVersion).toBe(SCHEMA_VERSION)
+  })
+
+  it('keeps an explicit id', () => {
+    expect(newRecord<TrialRecord>({ ...trial('discrim'), id: 'x' }).id).toBe('x')
+  })
+})
+
+describe('settings', () => {
+  it('returns defaults before anything is saved', async () => {
+    const s = await getSettings(db)
+    expect(s).toMatchObject({ id: 'settings', ...DEFAULT_SETTINGS })
+    expect(s.a4Hz).toBe(440)
+  })
+
+  it('saves a patch and keeps the rest', async () => {
+    await saveSettings(db, { a4Hz: 442 })
+    await saveSettings(db, { noteNaming: 'solfege' })
+    const s = await getSettings(db)
+    expect(s.a4Hz).toBe(442)
+    expect(s.noteNaming).toBe('solfege')
+    expect(s.inTuneToleranceCents).toBe(10)
+    expect(await db.settings.count()).toBe(1)
+  })
+})
+
+describe('trials, assessments, takes, sessions', () => {
+  it('stores trials and queries them by module', async () => {
+    await addTrial(db, trial('discrim'))
+    await addTrial(db, trial('inton', false))
+    await addTrial(db, trial('discrim', false))
+    const discrim = await trialsForModule(db, 'discrim')
+    expect(discrim).toHaveLength(2)
+    expect(discrim.every((t) => t.module === 'discrim')).toBe(true)
+  })
+
+  it('lists assessments oldest first', async () => {
+    const base = {
+      timbre: 'sine' as const,
+      register: 'A4-E5' as const,
+      reversals: [],
+      trialCount: 40,
+    }
+    await addAssessment(db, { ...base, thresholdCents: 28 })
+    await new Promise((r) => setTimeout(r, 2))
+    await addAssessment(db, { ...base, thresholdCents: 22 })
+    expect((await listAssessments(db)).map((a) => a.thresholdCents)).toEqual([28, 22])
+  })
+
+  it('stores play takes', async () => {
+    const take = await addPlayTake(db, {
+      targetMidi: 69,
+      targetHz: 440,
+      measuredCentsMedian: -12,
+      pitchTrace: [[0.2, -11]],
+      selfJudgement: 'in-tune',
+      actualJudgement: 'flat',
+      matched: false,
+    })
+    expect(await db.playTakes.get(take.id)).toEqual(take)
+  })
+
+  it('starts and ends a session', async () => {
+    const s = await startSession(db, [{ tier: 1, minutes: 2 }], 1000)
+    await endSession(db, s.id, 5000)
+    expect(await db.sessions.get(s.id)).toMatchObject({ startedAt: 1000, endedAt: 5000 })
+  })
+})
+
+describe('skill state', () => {
+  it('creates then updates a state keyed by module and variant', async () => {
+    expect(await getSkillState(db, 'discrim:higher-lower:sine')).toBeUndefined()
+    const first = await saveSkillState(db, 'discrim:higher-lower:sine', { currentDeltaCents: 50 })
+    const second = await saveSkillState(db, 'discrim:higher-lower:sine', { currentDeltaCents: 30 })
+    expect(second.id).toBe(first.id)
+    expect(second.createdAt).toBe(first.createdAt)
+    expect((await getSkillState(db, 'discrim:higher-lower:sine'))?.currentDeltaCents).toBe(30)
+  })
+})
+
+describe('persistent storage (FR-ST-02)', () => {
+  it('returns null without the Storage API', async () => {
+    expect(await requestPersistentStorage(undefined)).toBeNull()
+    expect(await isStoragePersisted(undefined)).toBeNull()
+  })
+
+  it('passes through the browser answer and swallows errors', async () => {
+    const ok = {
+      persist: async () => true,
+      persisted: async () => true,
+    } as unknown as StorageManager
+    expect(await requestPersistentStorage(ok)).toBe(true)
+    expect(await isStoragePersisted(ok)).toBe(true)
+    const failing = {
+      persist: async () => {
+        throw new Error('nope')
+      },
+      persisted: async () => {
+        throw new Error('nope')
+      },
+    } as unknown as StorageManager
+    expect(await requestPersistentStorage(failing)).toBe(false)
+    expect(await isStoragePersisted(failing)).toBe(false)
+  })
+})

@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { HomePage } from '../features/home/HomePage'
 import { AudioLabPage } from '../features/lab/AudioLabPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
+import { useSettings } from './settingsStore'
 import { Backdrop } from '../ui/Backdrop'
 import { Brand, NavDock, NavRail } from './Nav'
 import { PlaceholderPage } from './PlaceholderPage'
@@ -13,6 +15,8 @@ function Page({ route }: { route: RouteId }) {
       return <HomePage />
     case 'dev':
       return <AudioLabPage />
+    case 'settings':
+      return <SettingsPage />
     default:
       return <PlaceholderPage info={routeInfo(route)} />
   }
@@ -21,6 +25,11 @@ function Page({ route }: { route: RouteId }) {
 export function App() {
   const route = useHashRoute()
   const info = routeInfo(route)
+  const loadSettings = useSettings((s) => s.load)
+
+  useEffect(() => {
+    void loadSettings()
+  }, [loadSettings])
 
   useEffect(() => {
     document.title = route === 'home' ? 'Violin Ear Trainer' : `${info.title} – Violin Ear Trainer`

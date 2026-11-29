@@ -2,6 +2,22 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M4 · Lớp dữ liệu và Cài đặt
+
+**Đã làm** (FR-ST-01, FR-ST-02, FR-ST-05, FR-AU-04 phần A4; nền cho FR-PR-02)
+- `src/db/`: IndexedDB qua Dexie với các bảng `settings`, `sessions`, `trials`, `assessments`, `playTakes`, `skillState` đúng data model trong spec. Mọi bản ghi có `id` (UUID), `createdAt`, `updatedAt`, `schemaVersion`.
+- Các hàm lưu/đọc (`repo.ts`): cài đặt, lượt tập, bài đo, lượt kéo đàn, buổi tập, trạng thái thích nghi.
+- Gọi `navigator.storage.persist()` ở lần mở đầu tiên; trang Cài đặt hiện "Đã bảo vệ / Chưa bảo vệ" và có nút yêu cầu lại.
+- Trang Cài đặt: A4 415–446 Hz (nút nhanh 440/442), hệ thống âm (bình quân; bài có âm nền dùng tỉ lệ thuần), tên nốt C D E / Đô Rê Mi, ngưỡng đúng ±3–25 cent (mặc định ±10), độ trễ tai nghe 0–400 ms kèm số trình duyệt báo.
+- Store cài đặt (Zustand) ghi tuần tự để hai thay đổi liên tiếp không đè nhau. Phòng thử âm đã theo A4 và kiểu tên nốt đã chọn.
+
+**Cách thử**
+- Vào Cài đặt, đổi A4 sang 442 và tên nốt sang Đô Rê Mi, tải lại trang: giá trị vẫn giữ. Mở Phòng thử âm: danh sách nốt hiện "La4".
+
+**Còn thiếu / rủi ro**
+- Just intonation cho bài không có âm nền là P1, chưa có lựa chọn.
+- Firefox/Zen có thể hỏi quyền "lưu trữ bền vững" ở lần mở đầu.
+
 ## M3 · Audio engine: synth và drone
 
 **Đã làm** (FR-AU-01, FR-AU-02, FR-AU-03; phần cài đặt A4 của FR-AU-04 làm ở M4)

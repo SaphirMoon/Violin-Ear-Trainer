@@ -5,7 +5,8 @@ import { measureDrone, measureTone } from '../../audio/measure'
 import { scheduleTones, tonePair, type ScheduledSound } from '../../audio/synth'
 import { TIMBRES, TIMBRE_LABELS, type Timbre } from '../../audio/timbres'
 import { formatNote, spellMidi } from '../../theory/notes'
-import { DEFAULT_A4_HZ, hzFromCents, midiToHz } from '../../theory/pitch'
+import { hzFromCents, midiToHz } from '../../theory/pitch'
+import { useSettings } from '../../app/settingsStore'
 import { Glass } from '../../ui/Glass'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
@@ -45,6 +46,7 @@ export function AudioLabPage() {
   const [deltaCents, setDeltaCents] = useState(20)
   const [droneKey, setDroneKey] = useState<(typeof DRONES)[number]['value']>('A')
   const [droneOn, setDroneOn] = useState(false)
+  const { a4Hz, noteNaming } = useSettings((st) => st.settings)
   const sound = useRef<ScheduledSound | null>(null)
   const drone = useRef<Drone | null>(null)
 
@@ -56,7 +58,7 @@ export function AudioLabPage() {
     }
   }, [])
 
-  const hz = midiToHz(midi, DEFAULT_A4_HZ)
+  const hz = midiToHz(midi, a4Hz)
 
   const play = async (tones: Parameters<typeof scheduleTones>[2]) => {
     const ctx = await unlockAudio()
@@ -73,7 +75,7 @@ export function AudioLabPage() {
     } else {
       const midis = DRONES.find((d) => d.value === droneKey)!.midis
       drone.current.play(
-        midis.map((m) => midiToHz(m, DEFAULT_A4_HZ)),
+        midis.map((m) => midiToHz(m, a4Hz)),
         timbre,
       )
       setDroneOn(true)
@@ -104,7 +106,7 @@ export function AudioLabPage() {
             >
               {NOTE_CHOICES.map((m) => (
                 <option key={m} value={m}>
-                  {formatNote(spellMidi(m))}
+                  {formatNote(spellMidi(m), { naming: noteNaming })}
                 </option>
               ))}
             </select>
