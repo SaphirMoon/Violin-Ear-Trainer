@@ -129,3 +129,15 @@ describe('feedback (FR-IN-03)', () => {
     expect(describeInton(t, 'sine')).toContain('không tạo phách')
   })
 })
+
+describe('tunerZone (FR-PL-04)', () => {
+  it('uses ±5 / ±15 cent bands', async () => {
+    const { tunerZone, TUNER_ZONE_COLORS } = await import('./judgement')
+    expect(tunerZone(4.9)).toBe('good')
+    expect(tunerZone(-5)).toBe('good')
+    expect(tunerZone(-12)).toBe('close')
+    expect(tunerZone(15)).toBe('close')
+    expect(tunerZone(16)).toBe('off')
+    expect(TUNER_ZONE_COLORS.good).toContain('in-tune')
+  })
+})

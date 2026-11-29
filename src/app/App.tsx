@@ -5,6 +5,7 @@ import { DiscrimPage } from '../features/discrim/DiscrimPage'
 import { IntonPage } from '../features/inton/IntonPage'
 import { AudioLabPage } from '../features/lab/AudioLabPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
+import { TunerPage } from '../features/tuner/TunerPage'
 import { useSettings } from './settingsStore'
 import { Backdrop } from '../ui/Backdrop'
 import { Brand, NavDock, NavRail } from './Nav'
@@ -26,6 +27,8 @@ function Page({ route }: { route: RouteId }) {
       return <DiscrimPage />
     case 'inton':
       return <IntonPage />
+    case 'tuner':
+      return <TunerPage />
     default:
       return <PlaceholderPage info={routeInfo(route)} />
   }

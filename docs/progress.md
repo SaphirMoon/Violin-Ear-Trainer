@@ -2,6 +2,27 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M8 · Bộ dò cao độ và Tuner
+
+**Đã làm** (FR-PL-01, FR-PL-04)
+- `src/audio/detector.ts`: theo dõi cao độ bằng McLeod (thư viện `pitchy`), có ngưỡng độ rõ 0,9, bỏ khung quá nhỏ tiếng (−55 dBFS), giới hạn dải G3–E7 (thu hẹp được quanh nốt mục tiêu), chặn lỗi nhảy quãng 8 (phải lặp 3 khung mới tin), và tinh chỉnh bằng so pha trên 900 Hz vì MPM kém chính xác ở tần số cao.
+- `src/audio/mic.ts` + `frame-tap.worklet.js`: mở micro với echoCancellation / noiseSuppression / autoGainControl tắt; AudioWorklet gửi khung 2048 mẫu mỗi 1024 mẫu.
+- Trang Tuner: tên nốt (theo kiểu tên đã chọn), số cent có màu, kim −50…+50 với dải xanh ±5 / vàng ±15 / đỏ, đường lịch sử 10 giây trên canvas, âm nền tuỳ chọn G3–E5. Cent tính theo bình quân (theo quyết định đã chốt).
+- `src/audio/wav.ts` và test với bản thu có nhãn: đặt file vào `tests/fixtures/violin/` theo tên `A4_+12.wav` là `npm test` tự kiểm (hướng dẫn trong README của thư mục).
+
+**Kết quả đo**
+- Tín hiệu tổng hợp nhiều hài bậc từ G3 đến E7, có nhiễu, có vibrato ±20 cent: sai số trung vị ≤ 3 cent.
+- e2e trên Chromium với micro giả phát A4 +12 cent: tuner hiện A4 và +9 đến +15 cent.
+- Độ trễ hiển thị ước tính: khung 2048 mẫu ở 48 kHz (tâm khung trễ ~21 ms) + bước 1024 mẫu (~21 ms) + xử lý ~2 ms + một khung hình (≤ 17 ms) ≈ 60 ms, dưới mức 100 ms của NFR-01.
+
+**Cách thử**
+- Vào Tuner, bấm Bật micro (cho phép quyền micro), kéo dây buông G D A E rồi một gam chậm. Thử bật âm nền A4 qua tai nghe và chỉnh nốt La cho kim về giữa.
+
+**Còn thiếu / rủi ro**
+- Chưa kiểm bằng bản thu violin thật: cần bạn thu vài nốt có nhãn (xem `tests/fixtures/violin/README.md`).
+- Firefox/Zen: luồng micro giả trong e2e chỉ kiểm được là có phát hiện nốt; cần thử tay với micro thật.
+- Âm nền phát qua loa có thể lọt vào micro; nên nghe âm nền qua tai nghe.
+
 ## M7 · Tầng 2: Nghe phô so với âm nền
 
 **Đã làm** (FR-IN-01, FR-IN-02, FR-IN-03)

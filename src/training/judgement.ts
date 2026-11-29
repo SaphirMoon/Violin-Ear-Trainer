@@ -15,3 +15,19 @@ export function judgementOf(deviationCents: number, toleranceCents: number): Jud
   if (deviationCents > toleranceCents) return 'sharp'
   return 'in-tune'
 }
+
+/** Tuner colour zones (FR-PL-04): green within ±5, yellow within ±15, red beyond. */
+export type TunerZone = 'good' | 'close' | 'off'
+
+export function tunerZone(deviationCents: number): TunerZone {
+  const abs = Math.abs(deviationCents)
+  if (abs <= 5) return 'good'
+  if (abs <= 15) return 'close'
+  return 'off'
+}
+
+export const TUNER_ZONE_COLORS: Readonly<Record<TunerZone, string>> = {
+  good: 'var(--color-in-tune)',
+  close: 'var(--color-caution)',
+  off: 'var(--color-sharp)',
+}

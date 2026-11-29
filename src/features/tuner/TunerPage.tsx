@@ -1,0 +1,124 @@
+import { Mic, MicOff } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { useSettings } from '../../app/settingsStore'
+import { formatNote, hzToNearestNote, spellMidi } from '../../theory/notes'
+import { midiToHz } from '../../theory/pitch'
+import { TUNER_ZONE_COLORS, tunerZone } from '../../training/judgement'
+import { Glass } from '../../ui/Glass'
+import { PageHeader } from '../../ui/PageHeader'
+import { useDrone } from '../shared/useDrone'
+import { MIC_STATUS_MESSAGES, useMicPitch } from '../shared/useMicPitch'
+import { CentsGauge } from './CentsGauge'
+import { TunerHistory, type HistoryPoint } from './TunerHistory'
+
+/** Drone choices: off, or any note from G3 to E5. */
+const DRONE_NOTES = Array.from({ length: 22 }, (_, i) => 55 + i)
+
+function signed(cents: number) {
+  const r = Math.round(cents)
+  return r > 0 ? `+${r}` : r < 0 ? `−${-r}` : '0'
+}
+
+/** Free tuner with an optional drone (FR-PL-04). Cents are equal-tempered, per project decision. */
+export function TunerPage() {
+  const { a4Hz, noteNaming } = useSettings((s) => s.settings)
+  const history = useRef<HistoryPoint[]>([])
+  const mic = useMicPitch((sample) => {
+    history.current.push({
+      at: sample.at,
+      cents: sample.hz === null ? null : hzToNearestNote(sample.hz, a4Hz).cents,
+    })
+  })
+  const drone = useDrone(-10)
+  const [droneMidi, setDroneMidi] = useState<number | null>(null)
+
+  const reading = mic.latest?.hz ? hzToNearestNote(mic.latest.hz, a4Hz) : null
+  const listening = mic.status === 'listening'
+  const message = MIC_STATUS_MESSAGES[mic.status]
+
+  const changeDrone = (value: string) => {
+    const midi = value === '' ? null : Number(value)
+    setDroneMidi(midi)
+    if (midi === null) drone.stop()
+    else void drone.play([midiToHz(midi, a4Hz)], 'complex')
+  }
+
+  return (
+    <section aria-labelledby="page-title">
+      <PageHeader
+        heading="Tuner"
+        summary="Kéo chậm từng nốt và nhìn kim. Xanh là trong ±5 cent, vàng trong ±15 cent, đỏ là lệch hơn."
+      />
+
+      <Glass className="p-6 sm:p-8">
+        <div className="text-center" aria-live="polite">
+          <p
+            className="display-number text-[5rem] leading-none font-semibold"
+            data-testid="tuner-note"
+          >
+            {reading ? formatNote(reading.note, { naming: noteNaming }) : '–'}
+          </p>
+          <p
+            className="display-number mt-2 text-3xl font-semibold"
+            style={{ color: reading ? TUNER_ZONE_COLORS[tunerZone(reading.cents)] : undefined }}
+            data-testid="tuner-cents"
+          >
+            {reading
+              ? `${signed(reading.cents)} cent`
+              : listening
+                ? 'Đang nghe…'
+                : 'Micro đang tắt'}
+          </p>
+          <p className="mt-1 text-sm text-ivory-dim tabular-nums">
+            {mic.latest?.hz ? `${mic.latest.hz.toFixed(1)} Hz` : ' '}
+          </p>
+        </div>
+
+        <div className="mt-4">
+          <CentsGauge cents={reading ? reading.cents : null} />
+        </div>
+        <div className="mt-4">
+          <TunerHistory points={history} />
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-end gap-4">
+          {listening ? (
+            <button type="button" className="btn btn--glass" onClick={mic.stop}>
+              <MicOff aria-hidden="true" className="size-4" /> Tắt micro
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => void mic.start()}
+              disabled={mic.status === 'starting'}
+            >
+              <Mic aria-hidden="true" className="size-4" /> Bật micro
+            </button>
+          )}
+          <label className="block">
+            <span className="mb-2 block text-sm text-ivory-dim">Âm nền</span>
+            <select
+              className="min-h-11 rounded-[12px] border border-white/14 bg-black/20 px-3 text-ivory"
+              value={droneMidi ?? ''}
+              onChange={(e) => changeDrone(e.target.value)}
+            >
+              <option value="">Tắt</option>
+              {DRONE_NOTES.map((m) => (
+                <option key={m} value={m}>
+                  {formatNote(spellMidi(m), { naming: noteNaming })}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {message && <p className="mt-4 text-sm text-sharp">{message}</p>}
+        {droneMidi !== null && (
+          <p className="mt-4 text-sm text-ivory-dim">
+            Nghe âm nền qua tai nghe một bên để loa không lọt vào micro.
+          </p>
+        )}
+      </Glass>
+    </section>
+  )
+}

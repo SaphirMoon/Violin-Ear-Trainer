@@ -24,3 +24,6 @@ blob-report
 .DS_Store
 *.suo
 *.sw?
+
+# Generated e2e fixtures
+e2e/.generated
