@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
+    // Still backdrop: headless Firefox paints on the CPU and the drifting lights slow it down.
+    contextOptions: { reducedMotion: 'reduce' },
   },
   // Main targets: Chrome/Edge (Chromium) and Zen (Firefox engine).
   projects: [

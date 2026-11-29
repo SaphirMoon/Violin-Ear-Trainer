@@ -2,6 +2,22 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M6 · Tầng 1: Phân biệt
+
+**Đã làm** (FR-DI-01, FR-DI-02, FR-DI-03, FR-DI-04)
+- `src/training/discrimTraining.ts`: chế độ Cao hay thấp và Giống hay khác (20% lượt "bắt lỗi" có hai âm giống hệt). Lượt bắt lỗi không làm đổi độ khó nhưng được đếm riêng để biết thiên lệch trả lời "khác".
+- Staircase 3-down/1-up chạy liên tục, giữ khoảng 79% đúng. Độ lệch được lưu theo từng chế độ × âm sắc (`skillState`), buổi sau tập tiếp đúng mức cũ.
+- Phản hồi ngay: đúng/sai và độ lệch thật ("Âm thứ hai cao hơn 18 cent"); Nghe lại (Space); Nghe phóng đại (E): phát cặp âm với độ lệch ×3 rồi ×1. Trả lời đúng tự sang lượt sau; trả lời sai thì dừng lại để nghe lại, bấm Tiếp (Enter) khi sẵn sàng.
+- Dải số liệu của buổi: số lượt, % đúng trong 20 lượt gần nhất, độ lệch hiện tại. Mọi lượt lưu vào `trials`.
+- Phạm vi nốt G3–B5 (thế 1), cả ba âm sắc.
+
+**Cách thử**
+- Vào Phân biệt, chọn Cao hay thấp và Sóng sine, tập 3–4 phút bằng phím ↑/↓. Khi sai, bấm E để nghe phóng đại. Kết thúc rồi vào lại: nút đổi thành "Tập tiếp" và hiện độ lệch đang tập.
+
+**Còn thiếu / rủi ro**
+- Mở khoá âm violin khi ngưỡng sine < 25 cent (FR-DI-05) và bài trượt cao độ (FR-DI-06) là P1.
+- Chưa random âm lượng giữa các lượt (FR-AU-05, P1).
+
 ## M5 · Bài đo ngưỡng
 
 **Đã làm** (FR-AS-01, FR-AS-02, FR-AS-03, NFR-05; một phần NFR-03)

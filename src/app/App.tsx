@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { HomePage } from '../features/home/HomePage'
 import { AssessPage } from '../features/assess/AssessPage'
+import { DiscrimPage } from '../features/discrim/DiscrimPage'
 import { AudioLabPage } from '../features/lab/AudioLabPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { useSettings } from './settingsStore'
@@ -20,6 +21,8 @@ function Page({ route }: { route: RouteId }) {
       return <SettingsPage />
     case 'assess':
       return <AssessPage />
+    case 'discrim':
+      return <DiscrimPage />
     default:
       return <PlaceholderPage info={routeInfo(route)} />
   }

@@ -80,7 +80,7 @@ body {
   .backdrop__light {
     position: absolute;
     border-radius: 50%;
-    filter: blur(48px);
+    /* The radial gradients are already soft; a CSS blur here would repaint huge layers every frame. */
     opacity: 1;
     will-change: transform;
     animation: drift 46s ease-in-out infinite alternate;
