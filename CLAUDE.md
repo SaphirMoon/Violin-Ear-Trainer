@@ -24,6 +24,7 @@ PWA luyện cảm âm cho người học violin. Requirement và functional spec
   2. Hướng dẫn cách tôi tự thử (lệnh chạy, màn hình nào, thử gì trên đàn).
   3. Những gì còn thiếu hoặc rủi ro.
 - Tôi thử xong và đồng ý thì mới squash merge vào `main` rồi xoá nhánh.
+- Ngoại lệ đang áp dụng (từ 2026-11-29, cho tới khi xong MVP): làm liên tục các milestone. Khi `npm run check` pass thì tự squash merge vào `main`, push `main`, xoá nhánh rồi làm milestone tiếp theo. Báo cáo 3 mục ở trên của mỗi milestone ghi vào `docs/progress.md` để tôi xem sau.
 - Khi tôi xác nhận một bản dùng ổn, gắn tag theo dạng `v0.1-mvp`, `v0.2`, ...
 - Không bao giờ force push lên `main`, không rewrite lịch sử của `main`.
 - Nếu thấy cần đổi requirement hoặc phát hiện mâu thuẫn trong `docs/requirements.md`, hỏi tôi trước rồi cập nhật docs trong cùng nhánh.

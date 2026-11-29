@@ -1,0 +1,114 @@
+import { Gauge } from 'lucide-react'
+import { hrefFor, routeInfo, TIER_ROUTES, type RouteId } from '../../app/routes'
+import { DEFAULT_SESSION_BLOCKS, totalMinutes, type Tier } from '../../training/sessionPlan'
+import { Glass } from '../../ui/Glass'
+import { PageHeader } from '../../ui/PageHeader'
+import { TierBadge } from '../../ui/TierBadge'
+
+const TIER_FILL: Record<Tier, string> = {
+  1: 'bg-tier-1',
+  2: 'bg-tier-2',
+  3: 'bg-tier-3',
+  4: 'bg-tier-4',
+}
+
+function tierRoute(tier: Tier) {
+  return TIER_ROUTES.find((r) => r.tier === tier)!
+}
+
+/** Today's plan drawn as one strip, each tier as wide as its minutes. */
+function SessionStrip() {
+  return (
+    <div>
+      <div className="flex gap-1.5" aria-hidden="true">
+        {DEFAULT_SESSION_BLOCKS.map((block) => (
+          <div
+            key={block.tier}
+            style={{ flexGrow: block.minutes, flexBasis: 0 }}
+            className={`${TIER_FILL[block.tier]} h-3 rounded-full shadow-[inset_0_1px_0_rgb(255_255_255/0.45)]`}
+          />
+        ))}
+      </div>
+      <ol
+        className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4"
+        aria-label="Thứ tự các phần trong buổi tập"
+      >
+        {DEFAULT_SESSION_BLOCKS.map((block) => (
+          <li key={block.tier} className="flex items-start gap-2.5">
+            <TierBadge tier={block.tier} />
+            <span className="text-sm leading-tight">
+              <span className="block font-medium">{tierRoute(block.tier).title}</span>
+              <span className="text-ivory-dim">{block.minutes} phút</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+export function HomePage() {
+  const info = routeInfo('home')
+  const total = totalMinutes(DEFAULT_SESSION_BLOCKS)
+  return (
+    <section aria-labelledby="page-title">
+      <PageHeader heading={info.heading} summary={info.summary} />
+
+      <Glass className="p-6 sm:p-8">
+        <div className="flex items-baseline gap-2">
+          <span className="display-number text-[3.5rem] leading-none font-semibold">{total}</span>
+          <span className="text-lg text-ivory-dim">phút hôm nay</span>
+        </div>
+        <div className="mt-6">
+          <SessionStrip />
+        </div>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <button type="button" className="btn btn--primary" disabled>
+            Bắt đầu buổi tập
+          </button>
+          <p className="text-sm text-ivory-dim">
+            Buổi tập tự động có ở mốc M12. Trong lúc chờ, bạn vào từng tầng bên dưới.
+          </p>
+        </div>
+      </Glass>
+
+      <h2 className="mt-12 mb-4 font-display text-2xl font-semibold tracking-tight">
+        Bốn tầng luyện
+      </h2>
+      <ol className="grid gap-3 sm:grid-cols-2">
+        {TIER_ROUTES.map((route) => (
+          <li key={route.id}>
+            <Glass
+              as="a"
+              variant="card"
+              href={hrefFor(route.id as RouteId)}
+              className="flex h-full gap-4 p-5 transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <TierBadge tier={route.tier!} size="lg" />
+              <span>
+                <span className="block font-semibold">
+                  <span className="sr-only">Tầng {route.tier}: </span>
+                  {route.title}
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-ivory-dim">
+                  {route.summary}
+                </span>
+              </span>
+            </Glass>
+          </li>
+        ))}
+      </ol>
+
+      <Glass variant="card" className="mt-3 flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+        <Gauge aria-hidden="true" className="size-6 shrink-0 text-amber" strokeWidth={1.75} />
+        <p className="flex-1 text-sm leading-relaxed text-ivory-dim">
+          <span className="block font-semibold text-ivory">Chưa có số đo nào</span>
+          Làm bài đo đầu vào để biết ngưỡng hiện tại, rồi đo lại sau mỗi tuần.
+        </p>
+        <a href={hrefFor('assess')} className="btn btn--glass">
+          Đo ngưỡng
+        </a>
+      </Glass>
+    </section>
+  )
+}

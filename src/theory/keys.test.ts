@@ -80,10 +80,11 @@ describe('spellInKey', () => {
 
   it('round-trips to the same MIDI note', () => {
     for (const id of KEY_ORDER) {
-      for (let m = 55; m <= 88; m++) {
-        const spelled = spellInKey(id, m)
-        if (spelled) expect(noteToMidi(spelled)).toBe(m)
-      }
+      const diatonic = Array.from({ length: 34 }, (_, i) => 55 + i).filter(
+        (m) => spellInKey(id, m) !== null,
+      )
+      expect(diatonic.length).toBeGreaterThan(0)
+      expect(diatonic.map((m) => noteToMidi(spellInKey(id, m)!))).toEqual(diatonic)
     }
   })
 })

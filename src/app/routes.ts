@@ -1,66 +1,103 @@
+import type { Tier } from '../training/sessionPlan'
+
 /**
  * Route table for the app shell. Navigation is hash-based (`#/tuner`) so the app
  * works from any static host and offline without server-side rewrites.
  */
+export type RouteGroup = 'today' | 'practice' | 'tools' | 'you'
+
+export interface RouteInfo {
+  id: string
+  /** Short name used in navigation. */
+  title: string
+  /** Page heading. */
+  heading: string
+  summary: string
+  group: RouteGroup
+  tier?: Tier
+  milestone: string
+}
+
 export const ROUTES = [
   {
     id: 'home',
-    title: 'Trang chủ',
-    summary: 'Buổi tập hôm nay (10–15 phút, đủ 4 tầng) sẽ nằm ở đây.',
+    title: 'Hôm nay',
+    heading: 'Buổi tập hôm nay',
+    summary: '13 phút, đủ bốn tầng, từ nghe hai âm đến tự nghe tiếng đàn của bạn.',
+    group: 'today',
     milestone: 'M12',
   },
   {
     id: 'assess',
     title: 'Đo ngưỡng',
-    summary: 'Bài đo 2AFC thích nghi để biết ngưỡng phân biệt cao độ (cent) của bạn.',
+    heading: 'Đo ngưỡng',
+    summary: 'Biết tai bạn đang phân biệt được bao nhiêu cent, để đo lại sau vài tuần.',
+    group: 'practice',
     milestone: 'M5',
   },
   {
     id: 'discrim',
-    title: 'Tầng 1 · Phân biệt',
-    summary: 'Hai âm liên tiếp: âm 2 cao hơn hay thấp hơn, giống hay khác.',
+    title: 'Phân biệt',
+    heading: 'Phân biệt',
+    summary: 'Hai âm liên tiếp: âm thứ hai cao hơn hay thấp hơn.',
+    group: 'practice',
+    tier: 1,
     milestone: 'M6',
   },
   {
     id: 'inton',
-    title: 'Tầng 2 · Nghe phô',
-    summary: 'Nốt đè lên drone: Non, Đúng hay Già.',
+    title: 'Nghe phô',
+    heading: 'Nghe phô',
+    summary: 'Một nốt đè lên âm nền: non, đúng hay già.',
+    group: 'practice',
+    tier: 2,
     milestone: 'M7',
   },
   {
     id: 'ident',
-    title: 'Tầng 3 · Nhận diện',
-    summary: 'Nghe chủ âm rồi đoán bậc của nốt trong giọng.',
+    title: 'Nhận diện',
+    heading: 'Nhận diện',
+    summary: 'Nghe chủ âm rồi đoán nốt vừa phát là bậc mấy trong giọng.',
+    group: 'practice',
+    tier: 3,
     milestone: 'M10',
   },
   {
     id: 'play',
-    title: 'Tầng 4 · Tự nghe',
-    summary: 'Kéo một nốt, tự chấm Non/Đúng/Già rồi mới xem số cent thật.',
+    title: 'Tự nghe',
+    heading: 'Tự nghe',
+    summary: 'Kéo một nốt, tự chấm non, đúng hay già rồi mới xem micro đo được gì.',
+    group: 'practice',
+    tier: 4,
     milestone: 'M9',
   },
   {
     id: 'tuner',
     title: 'Tuner',
-    summary: 'Tuner thời gian thực kèm drone để tập gam chậm.',
+    heading: 'Tuner',
+    summary: 'Kim cent và âm nền để tập gam chậm mỗi ngày.',
+    group: 'tools',
     milestone: 'M8',
   },
   {
     id: 'progress',
     title: 'Tiến bộ',
-    summary: 'Ngưỡng theo thời gian, % đúng theo quãng, độ khớp tự đánh giá, chuỗi ngày tập.',
+    heading: 'Tiến bộ',
+    summary: 'Ngưỡng theo thời gian, độ chính xác theo quãng, độ khớp khi tự chấm, chuỗi ngày tập.',
+    group: 'you',
     milestone: 'M12',
   },
   {
     id: 'settings',
     title: 'Cài đặt',
-    summary: 'A4, hệ thống âm, tên nốt, ngưỡng "Đúng", độ trễ tai nghe, sao lưu dữ liệu.',
+    heading: 'Cài đặt',
+    summary: 'A4, cách gọi tên nốt, ngưỡng "đúng", độ trễ tai nghe và sao lưu dữ liệu.',
+    group: 'you',
     milestone: 'M4',
   },
-] as const
+] as const satisfies readonly RouteInfo[]
 
 export type RouteId = (typeof ROUTES)[number]['id']
-export type RouteInfo = (typeof ROUTES)[number]
 
 export const DEFAULT_ROUTE: RouteId = 'home'
 
@@ -84,3 +121,14 @@ export function routeInfo(id: RouteId): RouteInfo {
   // ROUTES contains every RouteId by construction.
   return ROUTES.find((r) => r.id === id)!
 }
+
+/** Accessible link name: tiers read as "Tầng 2: Nghe phô". */
+export function navLabel(route: RouteInfo): string {
+  return route.tier ? `Tầng ${route.tier}: ${route.title}` : route.title
+}
+
+export function routesInGroup(group: RouteGroup): RouteInfo[] {
+  return ROUTES.filter((r) => r.group === group)
+}
+
+export const TIER_ROUTES: readonly RouteInfo[] = ROUTES.filter((r) => 'tier' in r)

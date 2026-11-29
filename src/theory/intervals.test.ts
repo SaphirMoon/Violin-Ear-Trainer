@@ -43,7 +43,7 @@ describe('intervalCents', () => {
   it('just ratios stay within 20 cents of equal temperament', () => {
     for (const name of NAMES) {
       const diff = intervalCents(name, 'just') - intervalCents(name, 'equal')
-      expect(Math.abs(diff), name).toBeLessThan(20)
+      expect(Math.abs(diff)).toBeLessThan(20)
     }
   })
 

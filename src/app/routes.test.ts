@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_ROUTE, ROUTES, hrefFor, parseHash, routeInfo } from './routes'
+import {
+  DEFAULT_ROUTE,
+  ROUTES,
+  TIER_ROUTES,
+  hrefFor,
+  navLabel,
+  parseHash,
+  routeInfo,
+  routesInGroup,
+} from './routes'
 
 describe('parseHash', () => {
   it('maps empty hashes to the home route', () => {
@@ -26,12 +35,26 @@ describe('parseHash', () => {
   })
 })
 
-describe('routeInfo', () => {
+describe('route metadata', () => {
   it('returns metadata for a route', () => {
-    expect(routeInfo('inton').title).toContain('Tầng 2')
+    expect(routeInfo('inton').heading).toBe('Nghe phô')
   })
 
   it('has unique ids', () => {
     expect(new Set(ROUTES.map((r) => r.id)).size).toBe(ROUTES.length)
+  })
+
+  it('labels tiers with their number', () => {
+    expect(navLabel(routeInfo('inton'))).toBe('Tầng 2: Nghe phô')
+    expect(navLabel(routeInfo('tuner'))).toBe('Tuner')
+  })
+
+  it('lists the four tiers in order', () => {
+    expect(TIER_ROUTES.map((r) => r.tier)).toEqual([1, 2, 3, 4])
+  })
+
+  it('groups routes', () => {
+    expect(routesInGroup('you').map((r) => r.id)).toEqual(['progress', 'settings'])
+    expect(routesInGroup('practice')[0]?.id).toBe('assess')
   })
 })

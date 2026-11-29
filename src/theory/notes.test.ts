@@ -25,7 +25,7 @@ describe('parseNote', () => {
 
   it('rejects malformed names', () => {
     for (const bad of ['H4', 'A', '4', 'A#', 'A4x', '', 'A###4']) {
-      expect(() => parseNote(bad), bad).toThrow(SyntaxError)
+      expect(() => parseNote(bad)).toThrow(SyntaxError)
     }
   })
 })
