@@ -128,7 +128,10 @@ export function recentAccuracy(state: DiscrimState): number | null {
 export function describeTrial(trial: DiscrimTrial): string {
   if (trial.catch) return 'Hai âm giống hệt nhau.'
   const size = Math.abs(trial.deviationCents)
-  const amount = size < 10 ? size.toFixed(1) : Math.round(size).toString()
+  const amount =
+    size < 10
+      ? size.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+      : Math.round(size).toString()
   return `Âm thứ hai ${trial.deviationCents > 0 ? 'cao' : 'thấp'} hơn ${amount} cent.`
 }
 

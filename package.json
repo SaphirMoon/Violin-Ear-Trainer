@@ -17,7 +17,8 @@
     "coverage": "vitest run --coverage",
     "e2e": "cross-env PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
     "e2e:install": "cross-env PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium firefox",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run coverage && npm run e2e"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run coverage && npm run e2e",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
@@ -47,6 +48,9 @@
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
   }
 }

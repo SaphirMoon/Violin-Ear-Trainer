@@ -15,7 +15,6 @@ export interface RouteInfo {
   summary: string
   group: RouteGroup
   tier?: Tier
-  milestone: string
 }
 
 export const ROUTES = [
@@ -25,7 +24,6 @@ export const ROUTES = [
     heading: 'Buổi tập hôm nay',
     summary: '13 phút, đủ bốn tầng, từ nghe hai âm đến tự nghe tiếng đàn của bạn.',
     group: 'today',
-    milestone: 'M12',
   },
   {
     id: 'assess',
@@ -33,7 +31,6 @@ export const ROUTES = [
     heading: 'Đo ngưỡng',
     summary: 'Biết tai bạn đang phân biệt được bao nhiêu cent, để đo lại sau vài tuần.',
     group: 'practice',
-    milestone: 'M5',
   },
   {
     id: 'discrim',
@@ -42,7 +39,6 @@ export const ROUTES = [
     summary: 'Hai âm liên tiếp: âm thứ hai cao hơn hay thấp hơn.',
     group: 'practice',
     tier: 1,
-    milestone: 'M6',
   },
   {
     id: 'inton',
@@ -51,7 +47,6 @@ export const ROUTES = [
     summary: 'Một nốt đè lên âm nền: non, đúng hay già.',
     group: 'practice',
     tier: 2,
-    milestone: 'M7',
   },
   {
     id: 'ident',
@@ -60,7 +55,6 @@ export const ROUTES = [
     summary: 'Nghe chủ âm rồi đoán nốt vừa phát là bậc mấy trong giọng.',
     group: 'practice',
     tier: 3,
-    milestone: 'M10',
   },
   {
     id: 'play',
@@ -69,7 +63,6 @@ export const ROUTES = [
     summary: 'Kéo một nốt, tự chấm non, đúng hay già rồi mới xem micro đo được gì.',
     group: 'practice',
     tier: 4,
-    milestone: 'M9',
   },
   {
     id: 'tuner',
@@ -77,7 +70,6 @@ export const ROUTES = [
     heading: 'Tuner',
     summary: 'Kim cent và âm nền để tập gam chậm mỗi ngày.',
     group: 'tools',
-    milestone: 'M8',
   },
   {
     id: 'progress',
@@ -85,7 +77,6 @@ export const ROUTES = [
     heading: 'Tiến bộ',
     summary: 'Ngưỡng theo thời gian, độ chính xác theo quãng, độ khớp khi tự chấm, chuỗi ngày tập.',
     group: 'you',
-    milestone: 'M12',
   },
   {
     id: 'settings',
@@ -93,7 +84,6 @@ export const ROUTES = [
     heading: 'Cài đặt',
     summary: 'A4, cách gọi tên nốt, ngưỡng "đúng", độ trễ tai nghe và sao lưu dữ liệu.',
     group: 'you',
-    milestone: 'M4',
   },
   {
     id: 'dev',
@@ -101,7 +91,6 @@ export const ROUTES = [
     heading: 'Phòng thử âm',
     summary: 'Nghe thử các âm sắc, cặp âm và âm nền.',
     group: 'tools',
-    milestone: 'M3',
   },
 ] as const satisfies readonly RouteInfo[]
 

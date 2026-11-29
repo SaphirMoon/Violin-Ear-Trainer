@@ -101,7 +101,7 @@ describe('feedback (FR-DI-03)', () => {
     ).toBe('Âm thứ hai cao hơn 18 cent.')
     expect(
       describeTrial({ ...base, deviationCents: -6.25, catch: false, correctAnswer: 'lower' }),
-    ).toBe('Âm thứ hai thấp hơn 6.3 cent.')
+    ).toBe('Âm thứ hai thấp hơn 6,3 cent.')
     expect(describeTrial({ ...base, deviationCents: 0, catch: true, correctAnswer: 'same' })).toBe(
       'Hai âm giống hệt nhau.',
     )

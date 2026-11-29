@@ -2,6 +2,35 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Tổng kết MVP (sau M13)
+
+Đã làm đủ các FR P0 trong `docs/requirements.md`, cộng Tầng 3 bản cơ bản theo quyết định đã chốt. Chất lượng: ~200 unit test (Vitest), ~40 test trình duyệt trên Chromium và Firefox (Playwright), coverage `src/training` trên 80%.
+
+Việc bạn nên làm tiếp:
+1. Dùng thật 1–2 tuần trên đàn: đo ngưỡng đầu vào (sine và violin, mỗi loại 2 lần), tập "Buổi tập hôm nay" mỗi ngày.
+2. Thu vài nốt violin có nhãn vào `tests/fixtures/violin/` để kiểm bộ dò cao độ với tiếng đàn thật.
+3. Thử Tuner và Tự nghe trên Zen/Firefox với micro thật (e2e chỉ kiểm được micro giả trên Chromium).
+4. Nếu bản này dùng ổn, gắn tag `v0.1-mvp` (theo CLAUDE.md, tag chỉ gắn khi bạn xác nhận).
+
+Ngoại lệ "tự merge liên tục" trong CLAUDE.md áp dụng tới khi xong MVP; từ giờ mình quay lại quy trình chờ bạn duyệt trước khi merge.
+
+## M13 · PWA, offline và hoàn thiện
+
+**Đã làm** (NFR-02, NFR-03)
+- `vite-plugin-pwa`: manifest (tên, màu nền gỗ mun, `display: standalone`, `lang: vi`), icon 192/512, icon maskable và apple-touch-icon; Service Worker (Workbox) precache toàn bộ app (JS, CSS, font, icon, worklet) và tự cập nhật khi có bản mới.
+- Icon tạo bằng `scripts/generate-icons.mjs` (`npm run icons`), cùng hình với favicon, không cần thư viện ảnh.
+- Mỗi trang (trừ trang chủ) là một chunk tải lười: bundle đầu từ 824 KB xuống 275 KB (gzip 90 KB); Service Worker vẫn tải sẵn mọi chunk cho offline.
+- Bỏ trang tạm (mọi màn hình đã có thật). Phản hồi Tầng 1 dùng dấu thập phân kiểu Việt.
+- Phím tắt (NFR-03), đã rà: Đo ngưỡng ↑ ↓ Space; Phân biệt ↑ ↓ hoặc ← →, Space, E, Enter; Nghe phô ← ↓ →, Space, C, Enter; Nhận diện 1–7, Space, K, C, Enter; Tự nghe ← ↓ →, R, Enter. Nút trả lời cao 76 px.
+
+**Cách thử**
+- `npm run build` rồi `npm run preview`, mở http://localhost:4173 trên Chrome/Edge, bấm cài app ở thanh địa chỉ. Tắt mạng (DevTools → Offline) rồi tải lại: app vẫn chạy.
+- Trên Zen/Firefox không có nút cài, nhưng sau lần mở đầu vẫn chạy offline.
+
+**Còn thiếu / rủi ro**
+- Test offline tự động chỉ chạy trên Chromium.
+- `npm audit` báo 4 lỗ hổng mức trung bình trong công cụ build (`workbox-build`), không có trong gói chạy của app (`npm audit --omit=dev`: 0).
+
 ## M12 · Buổi tập hôm nay và Dashboard
 
 **Đã làm** (FR-SE-01, FR-SE-02, FR-PR-01)
