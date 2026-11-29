@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { HomePage } from '../features/home/HomePage'
 import { AssessPage } from '../features/assess/AssessPage'
 import { DiscrimPage } from '../features/discrim/DiscrimPage'
+import { IntonPage } from '../features/inton/IntonPage'
 import { AudioLabPage } from '../features/lab/AudioLabPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { useSettings } from './settingsStore'
@@ -23,6 +24,8 @@ function Page({ route }: { route: RouteId }) {
       return <AssessPage />
     case 'discrim':
       return <DiscrimPage />
+    case 'inton':
+      return <IntonPage />
     default:
       return <PlaceholderPage info={routeInfo(route)} />
   }

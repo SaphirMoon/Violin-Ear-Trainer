@@ -1,0 +1,17 @@
+/** Flat / in tune / sharp: the three answers of tiers 2 and 4. */
+export type Judgement = 'flat' | 'in-tune' | 'sharp'
+
+export const JUDGEMENTS: readonly Judgement[] = ['flat', 'in-tune', 'sharp']
+
+export const JUDGEMENT_LABELS: Readonly<Record<Judgement, string>> = {
+  flat: 'Non',
+  'in-tune': 'Đúng',
+  sharp: 'Già',
+}
+
+/** Classifies a deviation: within ±tolerance is in tune (tolerance inclusive). */
+export function judgementOf(deviationCents: number, toleranceCents: number): Judgement {
+  if (deviationCents < -toleranceCents) return 'flat'
+  if (deviationCents > toleranceCents) return 'sharp'
+  return 'in-tune'
+}

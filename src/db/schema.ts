@@ -3,6 +3,7 @@ import type { IntervalName, Temperament } from '../theory/intervals'
 import type { NoteNaming } from '../theory/notes'
 import type { RegisterId } from '../theory/ranges'
 import type { SessionBlock } from '../training/sessionPlan'
+import type { Judgement } from '../training/judgement'
 import type { StaircaseState } from '../training/staircase'
 
 /** Bump when a stored shape changes; every record carries it (FR-ST-05). */
@@ -67,7 +68,7 @@ export interface AssessmentRecord extends BaseRecord {
   trialCount: number
 }
 
-export type Judgement = 'flat' | 'in-tune' | 'sharp'
+export type { Judgement }
 
 export interface PlayTakeRecord extends BaseRecord {
   sessionId?: string

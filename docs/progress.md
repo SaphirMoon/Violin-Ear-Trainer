@@ -2,6 +2,23 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M7 · Tầng 2: Nghe phô so với âm nền
+
+**Đã làm** (FR-IN-01, FR-IN-02, FR-IN-03)
+- `src/training/intonation.ts`: âm nền là dây buông (G3, D4, A4; đồng âm thêm E5); nốt đè ở quãng đồng âm, quãng 8, quãng 5 theo tỉ lệ thuần, lệch ngẫu nhiên −Δ / 0 / +Δ, mỗi loại 1/3 số lượt.
+- Δ thích nghi riêng cho từng quãng (3-down/1-up, bắt đầu 30 cent), lưu giữa các buổi.
+- Trả lời Non / Đúng / Già (phím ← ↓ →). Phản hồi nói rõ lệch bao nhiêu cent và nên nghe tiếng phách khoảng bao nhiêu lần/giây (tính từ cặp hài bậc trùng nhau); với âm sắc không tạo được phách thì ghi chú.
+- Nghe so sánh A/B (C): nốt như vừa phát rồi nốt đúng, trên cùng âm nền. Âm nền vang liên tục trong buổi, chỉ đổi khi sang dây khác.
+- `src/training/judgement.ts`: phân loại non/đúng/già dùng chung cho tầng 4.
+- Mọi lượt lưu quãng, Δ, đáp án, câu trả lời, thời gian phản ứng.
+
+**Cách thử**
+- Đeo tai nghe có dây, vào Nghe phô, chọn Quãng 5 đúng và Âm phức. Nghe tiếng phách khi nốt lệch; khi sai, bấm C để nghe bản lệch rồi bản đúng.
+
+**Còn thiếu / rủi ro**
+- Quãng 4, 3, 6 và bài cộng hưởng dây buông (FR-IN-04), chế độ thanh trượt (FR-IN-05) là P1.
+- Âm sine bị loại khỏi tầng này vì quãng 5 và quãng 8 với sine không có phách.
+
 ## M6 · Tầng 1: Phân biệt
 
 **Đã làm** (FR-DI-01, FR-DI-02, FR-DI-03, FR-DI-04)
