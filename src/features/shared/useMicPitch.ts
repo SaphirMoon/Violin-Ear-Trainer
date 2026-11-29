@@ -33,8 +33,9 @@ export function useMicPitch(onSample?: (s: PitchSample) => void) {
     setLatest(null)
   }, [])
 
-  const start = useCallback(async () => {
-    if (session.current) return
+  /** Opens the microphone; resolves false if it could not be opened. */
+  const start = useCallback(async (): Promise<boolean> => {
+    if (session.current) return true
     setStatus('starting')
     try {
       session.current = await startMicFrames((frame, sampleRate) => {
@@ -52,9 +53,11 @@ export function useMicPitch(onSample?: (s: PitchSample) => void) {
         raf.current = requestAnimationFrame(tick)
       }
       raf.current = requestAnimationFrame(tick)
+      return true
     } catch (e) {
       session.current = null
       setStatus(e instanceof MicError ? e.kind : 'failed')
+      return false
     }
   }, [])
 

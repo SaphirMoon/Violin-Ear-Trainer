@@ -2,6 +2,23 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M9 · Tầng 4: Play & Judge nốt đơn
+
+**Đã làm** (FR-PL-02, FR-PL-03)
+- `src/training/heldNote.ts`: tách nốt được giữ trong chuỗi cao độ (nối các chỗ hụt < 150 ms), bỏ 150 ms đầu (tiếng vào cung), lấy trung vị phần ổn định; trung vị của vibrato chính là tâm dao động nên rung ngón không bị tính là phô. Có nhiều nốt thì lấy nốt giữ lâu nhất.
+- `src/training/playJudge.ts`: nhóm nốt Dây buông hoặc thế 1 của Sol / Rê / La trưởng; không lặp nốt vừa kéo. Không có âm nền thì mốc đúng theo bình quân; có âm nền (chủ âm) thì chỉ chọn nốt đồng âm / quãng 8 / quãng 5 trên chủ âm và mốc đúng theo tỉ lệ thuần.
+- Trang Tự nghe: hiện nốt cần kéo, chỉ báo "đang nghe thấy nốt" nhưng **giấu cao độ**; bạn chấm Non / Đúng / Già (← ↓ →) rồi mới thấy số cent micro đo, phân loại theo ngưỡng đúng trong Cài đặt (mặc định ±10), khớp hay không, và biểu đồ cao độ theo thời gian. Có Nghe nốt mẫu, Kéo lại (R), Nốt tiếp (Enter).
+- Micro chỉ nghe trong cửa sổ ±150 cent quanh nốt mục tiêu, để giảm lỗi quãng 8 và không bắt nhầm âm nền quãng 5.
+- Lưu `playTakes` (nốt, mốc Hz, quãng với âm nền, trung vị cent, chuỗi cao độ, tự chấm, micro chấm, khớp). Trang thiết lập hiện độ khớp của 50 lượt gần nhất.
+
+**Cách thử**
+- Vào Tự nghe, chọn Dây buông, Bắt đầu. Kéo nốt hiện trên màn hình, giữ khoảng 2 giây, bấm ← ↓ → theo cảm nhận của bạn rồi xem micro đo. Thử thêm Rê trưởng có âm nền (nghe âm nền qua tai nghe).
+
+**Còn thiếu / rủi ro**
+- Đã test bằng micro giả (A4 +12 cent) trên Chromium; Firefox/Zen và đàn thật cần bạn thử tay.
+- Âm nền đồng âm/quãng 8 phát qua loa sẽ lọt vào micro và làm sai kết quả; phải dùng tai nghe.
+- Bài gam và heatmap (FR-PL-05), ghi âm phát lại (FR-PL-06) là P1.
+
 ## M8 · Bộ dò cao độ và Tuner
 
 **Đã làm** (FR-PL-01, FR-PL-04)
