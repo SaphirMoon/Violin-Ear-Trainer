@@ -1,8 +1,7 @@
 import { Lock, Music, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSettings } from '../../app/settingsStore'
-import { getDatabase } from '../../db/db'
-import { addTrial } from '../../db/repo'
+import { recordTrial } from '../../app/sessionStore'
 import { DEGREES, KEYS, KEY_ORDER, degreeToMidi, type Degree, type KeyId } from '../../theory/keys'
 import { midiToHz } from '../../theory/pitch'
 import { correctedReactionMs } from '../../training/discrimination'
@@ -87,7 +86,7 @@ export function IdentPage() {
     if (!trial || !accepting.current) return
     accepting.current = false
     const result = answerIdent(trial, degree)
-    void addTrial(getDatabase(), {
+    void recordTrial({
       module: 'ident',
       exerciseType: `degree-${context}`,
       timbre: 'violin',

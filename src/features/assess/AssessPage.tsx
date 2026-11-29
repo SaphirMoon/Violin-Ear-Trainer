@@ -3,10 +3,11 @@ import { ArrowDown, ArrowUp, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { hrefFor } from '../../app/routes'
 import { useSettings } from '../../app/settingsStore'
+import { recordTrial } from '../../app/sessionStore'
 import { tonePair } from '../../audio/synth'
 import { TIMBRE_LABELS, type Timbre } from '../../audio/timbres'
 import { getDatabase } from '../../db/db'
-import { addAssessment, addTrial, listAssessments } from '../../db/repo'
+import { addAssessment, listAssessments } from '../../db/repo'
 import type { AssessmentRecord } from '../../db/schema'
 import { REGISTERS, REGISTER_ORDER, type RegisterId } from '../../theory/ranges'
 import {
@@ -85,7 +86,7 @@ export function AssessPage() {
     accepting.current = false
     const step = answerAssessment(phase.state, response, defaultRng)
     const { trial } = step
-    void addTrial(getDatabase(), {
+    void recordTrial({
       module: 'assess',
       exerciseType: 'higher-lower',
       timbre: phase.state.timbre,

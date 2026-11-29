@@ -8,9 +8,11 @@ import { SettingsPage } from '../features/settings/SettingsPage'
 import { TunerPage } from '../features/tuner/TunerPage'
 import { PlayPage } from '../features/play/PlayPage'
 import { IdentPage } from '../features/ident/IdentPage'
+import { ProgressPage } from '../features/progress/ProgressPage'
 import { useSettings } from './settingsStore'
 import { Backdrop } from '../ui/Backdrop'
 import { Brand, NavDock, NavRail } from './Nav'
+import { BreakReminder, SessionBar } from './SessionBar'
 import { PlaceholderPage } from './PlaceholderPage'
 import { routeInfo, type RouteId } from './routes'
 import { useHashRoute } from './useHashRoute'
@@ -35,6 +37,8 @@ function Page({ route }: { route: RouteId }) {
       return <PlayPage />
     case 'ident':
       return <IdentPage />
+    case 'progress':
+      return <ProgressPage />
     default:
       return <PlaceholderPage info={routeInfo(route)} />
   }
@@ -63,6 +67,8 @@ export function App() {
           <Brand />
         </header>
         <main className="mx-auto max-w-[880px] px-4 pt-6 pb-32 sm:px-6 lg:px-10 lg:pt-14 lg:pb-16">
+          <SessionBar />
+          <BreakReminder />
           <Page route={route} />
         </main>
       </div>

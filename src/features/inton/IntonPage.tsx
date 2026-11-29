@@ -2,9 +2,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowDown, ArrowLeft, ArrowRight, Headphones, RotateCcw, Split } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSettings } from '../../app/settingsStore'
+import { recordTrial } from '../../app/sessionStore'
 import { TIMBRE_LABELS, type Timbre } from '../../audio/timbres'
 import { getDatabase } from '../../db/db'
-import { addTrial, saveSkillState } from '../../db/repo'
+import { saveSkillState } from '../../db/repo'
 import { DRONE_INTERVALS_MVP, INTERVALS, type IntervalName } from '../../theory/intervals'
 import { correctedReactionMs } from '../../training/discrimination'
 import {
@@ -118,7 +119,7 @@ export function IntonPage() {
     const step = answerInton(state, answer, defaultRng)
     const { trial } = step
     const db = getDatabase()
-    void addTrial(db, {
+    void recordTrial({
       module: 'inton',
       exerciseType: `drone-${trial.interval}`,
       timbre: state.timbre,

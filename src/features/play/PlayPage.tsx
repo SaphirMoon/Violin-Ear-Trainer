@@ -2,8 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowDown, ArrowLeft, ArrowRight, Headphones, Mic, RotateCcw, Volume2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSettings } from '../../app/settingsStore'
+import { recordTake } from '../../app/sessionStore'
 import { getDatabase } from '../../db/db'
-import { addPlayTake } from '../../db/repo'
 import { formatNote, spellMidi } from '../../theory/notes'
 import { hzFromCents } from '../../theory/pitch'
 import { analyseHeldNote, type HeldNote, type TraceSample } from '../../training/heldNote'
@@ -116,7 +116,7 @@ export function PlayPage() {
     }
     capturing.current = false
     const take = scoreTake(self, note.medianCents, inTuneToleranceCents)
-    void addPlayTake(getDatabase(), {
+    void recordTake({
       targetMidi: target.midi,
       targetHz: target.referenceHz,
       droneInterval: target.droneInterval,

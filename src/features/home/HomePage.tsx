@@ -5,6 +5,7 @@ import { getDatabase } from '../../db/db'
 import { needsBackupReminder } from '../../db/backup'
 import { oldestPracticeAt } from '../../db/repo'
 import { useSettings } from '../../app/settingsStore'
+import { routeForTier, useSession } from '../../app/sessionStore'
 import { REGISTERS } from '../../theory/ranges'
 import { hrefFor, routeInfo, TIER_ROUTES, type RouteId } from '../../app/routes'
 import { DEFAULT_SESSION_BLOCKS, totalMinutes, type Tier } from '../../training/sessionPlan'
@@ -61,9 +62,28 @@ export function HomePage() {
   const oldest = useLiveQuery(() => oldestPracticeAt(getDatabase()), [])
   const lastBackupAt = useSettings((s) => s.settings.lastBackupAt)
   const remindBackup = needsBackupReminder(lastBackupAt, oldest)
+  const active = useSession((s) => s.active)
+  const finished = useSession((s) => s.lastFinished)
+  const startSession = useSession((s) => s.start)
+  const clearFinished = useSession((s) => s.clearFinished)
   return (
     <section aria-labelledby="page-title">
       <PageHeader heading={info.heading} summary={info.summary} />
+      {finished && (
+        <Glass variant="card" className="mb-4 flex flex-wrap items-center gap-3 p-4" role="status">
+          <p className="flex-1 text-sm text-ivory-dim">
+            <span className="font-semibold text-ivory">Xong buổi tập.</span> {finished.minutes}{' '}
+            phút, {finished.trials} lượt trả lời. Xem tiến bộ của bạn trong trang Tiến bộ.
+          </p>
+          <a
+            href={hrefFor('progress')}
+            className="btn btn--glass min-h-10 text-sm"
+            onClick={clearFinished}
+          >
+            Xem tiến bộ
+          </a>
+        </Glass>
+      )}
       {remindBackup && (
         <Glass variant="card" className="mb-4 flex flex-wrap items-center gap-3 p-4" role="status">
           <p className="flex-1 text-sm text-ivory-dim">
@@ -85,11 +105,20 @@ export function HomePage() {
           <SessionStrip />
         </div>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button type="button" className="btn btn--primary" disabled>
-            Bắt đầu buổi tập
-          </button>
+          {active ? (
+            <a
+              href={hrefFor(routeForTier(active.blocks[active.index]!.tier))}
+              className="btn btn--primary"
+            >
+              Tiếp tục buổi tập
+            </a>
+          ) : (
+            <button type="button" className="btn btn--primary" onClick={() => void startSession()}>
+              Bắt đầu buổi tập
+            </button>
+          )}
           <p className="text-sm text-ivory-dim">
-            Buổi tập tự động có ở mốc M12. Trong lúc chờ, bạn vào từng tầng bên dưới.
+            App dẫn bạn qua từng tầng và đếm giờ. Hết giờ một phần thì bấm sang phần tiếp.
           </p>
         </div>
       </Glass>

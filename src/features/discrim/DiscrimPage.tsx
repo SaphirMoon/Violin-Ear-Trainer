@@ -2,10 +2,11 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Maximize2, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSettings } from '../../app/settingsStore'
+import { recordTrial } from '../../app/sessionStore'
 import { tonePair } from '../../audio/synth'
 import { TIMBRES, TIMBRE_LABELS, type Timbre } from '../../audio/timbres'
 import { getDatabase } from '../../db/db'
-import { addTrial, getSkillState, saveSkillState } from '../../db/repo'
+import { getSkillState, saveSkillState } from '../../db/repo'
 import { correctedReactionMs } from '../../training/discrimination'
 import {
   answerDiscrim,
@@ -126,7 +127,7 @@ export function DiscrimPage() {
     const step = answerDiscrim(state, answer, defaultRng)
     const { trial } = step
     const db = getDatabase()
-    void addTrial(db, {
+    void recordTrial({
       module: 'discrim',
       exerciseType: state.mode,
       timbre: state.timbre,

@@ -2,6 +2,23 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M12 · Buổi tập hôm nay và Dashboard
+
+**Đã làm** (FR-SE-01, FR-SE-02, FR-PR-01)
+- Buổi tập hôm nay: bấm "Bắt đầu buổi tập" ở trang chủ, app dẫn qua Tầng 1 (2 phút) → Tầng 2 (4) → Tầng 3 (3) → Tầng 4 (4). Thanh điều phối trên đầu trang hiện phần đang tập, đếm ngược, viền sáng khi hết giờ, nút "Sang <tầng tiếp>" / "Kết thúc buổi tập". Buổi tập lưu vào `sessions`; mọi lượt trả lời và lượt kéo đàn trong buổi được gắn `sessionId`. Kết thúc thì về trang chủ với tóm tắt số phút và số lượt.
+- Nhắc nghỉ (FR-SE-02): sau 20 phút tập liên tục (các lượt cách nhau dưới 5 phút) hiện lời nhắc nghỉ 5 phút, ẩn được.
+- Trang Tiến bộ: ô số liệu (chuỗi ngày tập, số ngày tập tuần này / mục tiêu 5, ngưỡng gần nhất, % tự chấm khớp micro trong 50 lượt gần nhất); biểu đồ ngưỡng theo ngày cho sine và violin (lọc theo vùng, có đường mục tiêu 15 cent, có bảng xem dạng chữ); cột % đúng theo quãng ở Tầng 2 trong 30 ngày (mục tiêu 80%); đường % tự chấm khớp theo tuần (mục tiêu 70%); lịch 28 ngày gần nhất.
+- Màu biểu đồ (`#2a9d8f` sine, `#cf7f24` violin) đã chạy bộ kiểm tra bảng màu của skill dataviz cho nền tối: đủ độ sáng, độ bão hoà, phân biệt được với người mù màu và đủ tương phản.
+- `src/training/progress.ts`: chuỗi ngày, ngày trong tuần, lịch, chuỗi số liệu biểu đồ, tỉ lệ theo quãng, tỉ lệ khớp theo tuần, phát hiện tập liên tục; tất cả có unit test.
+
+**Cách thử**
+- Trang chủ → Bắt đầu buổi tập, tập vài lượt ở mỗi tầng, bấm sang phần tiếp, kết thúc. Mở Tiến bộ để xem số liệu (cần có bài đo ngưỡng để thấy biểu đồ ngưỡng).
+
+**Còn thiếu / rủi ro**
+- Tỉ lệ thời gian tự dịch về tầng yếu nhất là P1; hiện chia cố định 2/4/3/4 phút.
+- Buổi tập đang chạy chỉ nằm trong bộ nhớ: tải lại trang giữa buổi thì thanh điều phối mất (các lượt đã lưu vẫn còn).
+- Phát hiện thiên lệch trả lời (FR-PR-03) là P1.
+
 ## M11 · Sao lưu: xuất/nhập JSON
 
 **Đã làm** (FR-PR-02, FR-ST-03, FR-ST-04)
