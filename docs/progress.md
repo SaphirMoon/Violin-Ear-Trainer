@@ -18,6 +18,9 @@ Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, 
 - Mở khoá âm violin khi ngưỡng sine < 25 cent (FR-DI-05) và bài trượt cao độ (FR-DI-06) là P1.
 - Chưa random âm lượng giữa các lượt (FR-AU-05, P1).
 
+**Sự cố khi merge**
+- Lúc merge M6, `npm run check` có 5 test e2e trên Firefox bị quá thời gian nhưng lệnh merge vẫn chạy tiếp, nên `main` có một commit chưa qua check. Nguyên nhân là Firefox headless vẽ bằng CPU và bị nghẽn khi chạy 6 trang song song, không phải lỗi của app. Đã sửa thẳng trên `main`: giới hạn 3 worker và nới timeout (`playwright.config.ts`), chạy check và e2e hai lần đều pass. Từ giờ lệnh merge dừng lại ngay nếu check fail.
+
 ## M5 · Bài đo ngưỡng
 
 **Đã làm** (FR-AS-01, FR-AS-02, FR-AS-03, NFR-05; một phần NFR-03)
