@@ -89,7 +89,12 @@ Mỗi yêu cầu có mã FR để Claude Code tham chiếu khi lên plan và vi�
 - **FR-AS-03 (P0)** Đo riêng theo âm sắc (sine / violin) và theo vùng (G3–D4, D4–A4, A4–E5, E5–B5).
 - **FR-AS-04 (P1)** Gợi ý đo lại mỗi 7 ngày; hiện so sánh với lần trước.
 
-*Acceptance:* mô phỏng người dùng giả có ngưỡng thật 20 cent, bài đo trả về 15–27 cent trong ≥ 90% lần chạy (unit test).
+*Acceptance (sửa 2026-11-29):* mô phỏng người dùng giả có ngưỡng thật 20 cent (1000 lần chạy, unit test):
+- Không lệch tâm: trung bình hình học các kết quả nằm trong 18–22 cent.
+- Hàm tâm lý dốc (Weibull β = 4): kết quả trong 15–27 cent ở ≥ 90% lần chạy.
+- Hàm tâm lý thoải (β = 2, sát thực tế hơn): kết quả trong 15–27 cent ở ≥ 70% lần chạy.
+
+*Lý do sửa:* mô phỏng 2000 lần cho thấy với ~42 lượt (12 lần đảo chiều), bài đo đạt tiêu chí cũ (≥ 90% trong 15–27) chỉ khi β ≥ 4; với β = 2 chỉ đạt khoảng 75%, kéo dài lên 20 lần đảo chiều cũng chỉ đạt 83%. Vì một lần đo có sai số khoảng ±25%, màn kết quả và dashboard khuyên đo 2 lần rồi lấy trung bình.
 
 ### 4.3 Tầng 1 – Phân biệt cao độ (M-DISCRIM)
 

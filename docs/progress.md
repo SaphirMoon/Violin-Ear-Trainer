@@ -2,6 +2,23 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M2 · Staircase và người nghe giả lập
+
+**Đã làm** (nền cho FR-AS-01, FR-AS-02, FR-DI-04)
+- `src/training/staircase.ts`: staircase n-down/1-up dạng hàm thuần, state là JSON nên lưu/khôi phục được. Bước ×1,5 trước 4 lần đảo chiều, sau đó ×1,2; kẹp trong 0,5–100 cent; dừng ở 12 lần đảo chiều hoặc 80 lượt; ngưỡng = trung bình hình học 8 lần đảo chiều cuối.
+- Hai cấu hình: `ASSESSMENT_STAIRCASE` (2-down/1-up, hội tụ ~70,7%) và `TRAINING_STAIRCASE` (3-down/1-up, ~79,4%, không dừng).
+- `src/training/simulatedListener.ts`: người nghe giả theo hàm Weibull, chỉnh được độ dốc, tỉ lệ đoán và tỉ lệ sơ suất.
+- `src/training/rng.ts`: bộ sinh số ngẫu nhiên có seed (mulberry32) và các hàm tiện ích, để test luôn ra cùng kết quả.
+
+**Đổi requirement (đã hỏi và được đồng ý)**
+- Tiêu chí của FR-AS-02 được sửa trong `docs/requirements.md`. Thủ tục đo không lệch tâm, nhưng với ~42 lượt thì sai số khoảng ±25%: chỉ khoảng 75% số lần đo rơi vào 15–27 cent nếu β = 2. Tiêu chí mới: không lệch tâm (18–22), ≥ 90% với β = 4, ≥ 70% với β = 2. Màn kết quả (M5) sẽ khuyên đo 2 lần.
+
+**Cách thử**
+- `npx vitest src/training`. Chưa có màn hình nào dùng tới.
+
+**Còn thiếu / rủi ro**
+- Một lần đo ngưỡng có sai số đáng kể. Nên xem xu hướng qua nhiều lần đo thay vì một con số.
+
 ## UI · Giao diện kính lỏng (liquid glass)
 
 **Đã làm**
