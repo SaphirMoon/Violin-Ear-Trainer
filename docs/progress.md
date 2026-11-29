@@ -2,6 +2,27 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M3 · Audio engine: synth và drone
+
+**Đã làm** (FR-AU-01, FR-AU-02, FR-AU-03; phần cài đặt A4 của FR-AU-04 làm ở M4)
+- `src/audio/synth.ts`: phát chuỗi âm với tần số bất kỳ, envelope attack 15 ms / release 40 ms; cặp âm 600 ms cách 400 ms (FR-DI-01).
+- Ba âm sắc (`src/audio/timbres.ts`, `voice.ts`): sine; âm phức 8 hài bậc biên độ 1/n; violin tổng hợp từ sóng răng cưa qua chuỗi lọc cộng hưởng thân đàn (~280 Hz, ~1,1 kHz, ~2,8 kHz). Âm lượng ba âm sắc được cân về cùng mức RMS (lệch ≤ 0,2 dB) để độ to không thành manh mối.
+- `src/audio/drone.ts`: âm nền liên tục, chồng được nhiều nốt (G+D), đổi nốt và tắt bằng fade, không có tiếng click.
+- `src/audio/analysis.ts`, `measure.ts`: đo tần số chính xác (so pha giữa hai khung), RMS, phát hiện click; dựng âm bằng OfflineAudioContext để test.
+- Trang "Phòng thử âm" (thanh bên, nhóm Công cụ): nghe từng âm sắc, cặp âm cao hơn/thấp hơn theo độ lệch tuỳ chọn, bật âm nền G, D, A, E hoặc G+D.
+- Component `Segmented` (nhóm lựa chọn, dùng phím ← →).
+
+**Kết quả đo (e2e trên Chromium và Firefox)**
+- Sai số cao độ ≤ 0,5 cent ở mọi âm sắc, tần số 196–988 Hz, kể cả drone 2 nốt.
+- Mẫu đầu tiên bằng 0, đuôi sau release bằng 0, không có bước nhảy biên độ ở đầu/cuối âm.
+
+**Cách thử**
+- `npm run dev`, vào "Phòng thử âm". Đeo tai nghe có dây, bấm "Phát nốt" với từng âm sắc; thử cặp âm ở 20 cent rồi giảm dần; bật âm nền G + D.
+
+**Còn thiếu / rủi ro**
+- Âm violin là tổng hợp, chưa giống đàn thật (mẫu thu thật để ở v1, FR-AU-02 P1).
+- Cân âm lượng theo RMS chưa phải độ to cảm nhận; violin có nhiều hài bậc nên có thể nghe to hơn một chút.
+
 ## M2 · Staircase và người nghe giả lập
 
 **Đã làm** (nền cho FR-AS-01, FR-AS-02, FR-DI-04)

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { ChartLine, Crosshair, Gauge, House, Settings } from 'lucide-react'
+import { ChartLine, Crosshair, Gauge, Headphones, House, Settings } from 'lucide-react'
 import { Glass } from '../ui/Glass'
 import { TierBadge } from '../ui/TierBadge'
 import { hrefFor, navLabel, routeInfo, routesInGroup, type RouteId, type RouteInfo } from './routes'
@@ -10,6 +10,7 @@ const ICONS: Partial<Record<RouteId, LucideIcon>> = {
   tuner: Crosshair,
   progress: ChartLine,
   settings: Settings,
+  dev: Headphones,
 }
 
 function NavItem({ route, current }: { route: RouteInfo; current: RouteId }) {

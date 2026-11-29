@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { HomePage } from '../features/home/HomePage'
+import { AudioLabPage } from '../features/lab/AudioLabPage'
 import { Backdrop } from '../ui/Backdrop'
 import { Brand, NavDock, NavRail } from './Nav'
 import { PlaceholderPage } from './PlaceholderPage'
@@ -10,6 +11,8 @@ function Page({ route }: { route: RouteId }) {
   switch (route) {
     case 'home':
       return <HomePage />
+    case 'dev':
+      return <AudioLabPage />
     default:
       return <PlaceholderPage info={routeInfo(route)} />
   }

@@ -4,7 +4,7 @@ import type { Tier } from '../training/sessionPlan'
  * Route table for the app shell. Navigation is hash-based (`#/tuner`) so the app
  * works from any static host and offline without server-side rewrites.
  */
-export type RouteGroup = 'today' | 'practice' | 'tools' | 'you'
+export type RouteGroup = 'today' | 'practice' | 'tools' | 'you' | 'hidden'
 
 export interface RouteInfo {
   id: string
@@ -94,6 +94,14 @@ export const ROUTES = [
     summary: 'A4, cách gọi tên nốt, ngưỡng "đúng", độ trễ tai nghe và sao lưu dữ liệu.',
     group: 'you',
     milestone: 'M4',
+  },
+  {
+    id: 'dev',
+    title: 'Phòng thử âm',
+    heading: 'Phòng thử âm',
+    summary: 'Nghe thử các âm sắc, cặp âm và âm nền.',
+    group: 'tools',
+    milestone: 'M3',
   },
 ] as const satisfies readonly RouteInfo[]
 
