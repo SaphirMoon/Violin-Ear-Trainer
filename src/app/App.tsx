@@ -7,6 +7,7 @@ import { AudioLabPage } from '../features/lab/AudioLabPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { TunerPage } from '../features/tuner/TunerPage'
 import { PlayPage } from '../features/play/PlayPage'
+import { IdentPage } from '../features/ident/IdentPage'
 import { useSettings } from './settingsStore'
 import { Backdrop } from '../ui/Backdrop'
 import { Brand, NavDock, NavRail } from './Nav'
@@ -32,6 +33,8 @@ function Page({ route }: { route: RouteId }) {
       return <TunerPage />
     case 'play':
       return <PlayPage />
+    case 'ident':
+      return <IdentPage />
     default:
       return <PlaceholderPage info={routeInfo(route)} />
   }

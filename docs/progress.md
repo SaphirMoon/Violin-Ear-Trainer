@@ -2,6 +2,21 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M10 · Tầng 3: Nhận diện bậc (bản cơ bản)
+
+**Đã làm** (FR-ID-01, FR-ID-02)
+- `src/training/identification.ts`: chủ âm ở quãng 8 thứ 4 (G4, D4, A4) để cả 7 bậc nằm trong thế 1; chọn bậc ngẫu nhiên, không lặp bậc vừa hỏi.
+- Xác lập giọng bằng chuỗi hợp âm I–IV–V–I (âm phức) hoặc âm nền chủ âm, rồi phát nốt (âm violin). Hợp âm được phát lại mỗi 4 lượt; giữa các lần đó chỉ phát nốt.
+- 7 nút bậc kèm tên nốt viết đúng dấu hoá theo giọng (Sol trưởng có F♯, La trưởng có Đô♯...), theo kiểu tên đã chọn; phím 1–7.
+- Phản hồi: bậc đúng và tên nốt; khi sai có So sánh hai bậc (C), Nghe lại nốt (Space), Nghe lại giọng (K).
+- Giọng G, D, A mở sẵn; C, F, B♭ hiện nhưng khoá (mở ở v1 cùng giọng thứ). Mọi lượt lưu vào `trials` (module `ident`, kèm bậc).
+
+**Cách thử**
+- Vào Nhận diện, chọn Sol trưởng và Hợp âm I–IV–V–I, đoán bậc bằng phím 1–7. Thử lại với Âm nền chủ âm.
+
+**Còn thiếu / rủi ro**
+- Nhận diện quãng (FR-ID-03), kết hợp "nốt gì + có phô không" (FR-ID-04) và lặp lại ngắt quãng theo bậc hay sai (FR-ID-05) là P1. Hiện các bậc được chọn đều nhau.
+
 ## M9 · Tầng 4: Play & Judge nốt đơn
 
 **Đã làm** (FR-PL-02, FR-PL-03)
