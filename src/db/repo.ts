@@ -116,3 +116,14 @@ export async function saveSkillState(
   await db.skillState.put(record)
   return record
 }
+
+/** Earliest practice record (trial, assessment or take), for the backup reminder. */
+export async function oldestPracticeAt(db: VetDatabase): Promise<number | undefined> {
+  const firsts = await Promise.all([
+    db.trials.orderBy('createdAt').first(),
+    db.assessments.orderBy('createdAt').first(),
+    db.playTakes.orderBy('createdAt').first(),
+  ])
+  const times = firsts.filter((r) => r !== undefined).map((r) => r!.createdAt)
+  return times.length ? Math.min(...times) : undefined
+}

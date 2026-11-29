@@ -1,0 +1,161 @@
+import 'fake-indexeddb/auto'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  BACKUP_TABLES,
+  BackupError,
+  backupFileName,
+  exportData,
+  importData,
+  needsBackupReminder,
+  totalCount,
+  validateBackup,
+} from './backup'
+import { createDatabase, type VetDatabase } from './db'
+import { addAssessment, addTrial, saveSettings, saveSkillState } from './repo'
+import { SCHEMA_VERSION } from './schema'
+
+let db: VetDatabase
+let n = 0
+
+beforeEach(async () => {
+  db = createDatabase(`backup-${++n}`)
+  await db.open()
+})
+
+afterEach(async () => {
+  await db.delete()
+})
+
+async function seed(target: VetDatabase) {
+  await saveSettings(target, { a4Hz: 442, editedAt: 1 })
+  await addTrial(target, {
+    module: 'discrim',
+    exerciseType: 'higher-lower',
+    referenceHz: 440,
+    targetHz: 445,
+    deviationCents: 19.6,
+    correctAnswer: 'higher',
+    userAnswer: 'higher',
+    isCorrect: true,
+    reactionMs: 700,
+    staircaseLevel: 19.6,
+  })
+  await addAssessment(target, {
+    timbre: 'sine',
+    register: 'A4-E5',
+    thresholdCents: 24,
+    reversals: [30, 20],
+    trialCount: 40,
+  })
+  await saveSkillState(target, 'discrim:higher-lower:sine', { currentDeltaCents: 22 })
+}
+
+describe('export / import round trip (FR-ST-04)', () => {
+  it('exports every table with app id and schema version', async () => {
+    await seed(db)
+    const backup = await exportData(db, new Date('2026-11-29T10:00:00Z'))
+    expect(backup.app).toBe('violin-ear-trainer')
+    expect(backup.schemaVersion).toBe(SCHEMA_VERSION)
+    expect(backup.exportedAt).toBe('2026-11-29T10:00:00.000Z')
+    expect(Object.keys(backup.tables)).toEqual([...BACKUP_TABLES])
+    expect(backup.tables.trials).toHaveLength(1)
+  })
+
+  it('restores the same data after the database is wiped', async () => {
+    await seed(db)
+    const backup = validateBackup(JSON.parse(JSON.stringify(await exportData(db))))
+    const other = createDatabase(`backup-restore-${n}`)
+    await other.open()
+    const { added, skipped } = await importData(other, backup)
+    expect(totalCount(added)).toBe(4)
+    expect(totalCount(skipped)).toBe(0)
+    const again = await exportData(other)
+    for (const t of BACKUP_TABLES) expect(again.tables[t]).toEqual(backup.tables[t])
+    await other.delete()
+  })
+
+  it('importing twice adds nothing and never overwrites', async () => {
+    await seed(db)
+    const backup = await exportData(db)
+    await saveSettings(db, { a4Hz: 440, editedAt: 2 }) // user change after the backup
+    const result = await importData(db, backup)
+    expect(totalCount(result.added)).toBe(0)
+    expect(totalCount(result.skipped)).toBe(4)
+    expect((await db.settings.get('settings'))?.a4Hz).toBe(440)
+  })
+
+  it('restores settings over untouched defaults, but keeps settings the user changed', async () => {
+    await seed(db) // a4Hz 442, edited by the user
+    await db.settings.update('settings', { editedAt: 1 })
+    const backup = await exportData(db)
+
+    const fresh = createDatabase(`backup-fresh-${n}`)
+    await fresh.open()
+    await saveSettings(fresh, { persistRequestedAt: 5 }) // created on first open, never edited
+    const restored = await importData(fresh, backup)
+    expect(restored.added.settings).toBe(1)
+    expect(await fresh.settings.get('settings')).toMatchObject({ a4Hz: 442, persistRequestedAt: 5 })
+
+    await saveSettings(fresh, { a4Hz: 415, editedAt: 10 })
+    const second = await importData(fresh, backup)
+    expect(second.skipped.settings).toBe(1)
+    expect((await fresh.settings.get('settings'))?.a4Hz).toBe(415)
+    await fresh.delete()
+  })
+
+  it('merges records from another device by id', async () => {
+    await seed(db)
+    const other = createDatabase(`backup-other-${n}`)
+    await other.open()
+    await seed(other)
+    const result = await importData(db, await exportData(other))
+    expect(result.added.trials).toBe(1)
+    expect(result.added.assessments).toBe(1)
+    expect(result.skipped.settings).toBe(1)
+    expect(result.skipped.skillState).toBe(1)
+    expect(await db.trials.count()).toBe(2)
+    await other.delete()
+  })
+})
+
+describe('validateBackup', () => {
+  const good = () => ({
+    app: 'violin-ear-trainer',
+    schemaVersion: 1,
+    exportedAt: 'x',
+    tables: { trials: [{ id: 'a' }] },
+  })
+
+  it('accepts older or equal schema and fills missing tables', () => {
+    const b = validateBackup(good())
+    expect(b.tables.trials).toHaveLength(1)
+    expect(b.tables.sessions).toEqual([])
+  })
+
+  it.each([
+    ['null', null],
+    ['other app', { ...good(), app: 'something' }],
+    ['newer schema', { ...good(), schemaVersion: 99 }],
+    ['no tables', { ...good(), tables: undefined }],
+    ['table not an array', { ...good(), tables: { trials: {} } }],
+    ['record without id', { ...good(), tables: { trials: [{ x: 1 }] } }],
+  ])('rejects %s', (_, data) => {
+    expect(() => validateBackup(data)).toThrow(BackupError)
+  })
+})
+
+describe('helpers', () => {
+  it('names files by date', () => {
+    expect(backupFileName(new Date(2026, 10, 9))).toBe('violin-ear-trainer-2026-11-09.json')
+  })
+
+  it('reminds every 7 days, or a week after the first data without any backup', () => {
+    const day = 86_400_000
+    const now = 100 * day
+    expect(needsBackupReminder(undefined, undefined, now)).toBe(false)
+    expect(needsBackupReminder(undefined, now - 3 * day, now)).toBe(false)
+    expect(needsBackupReminder(undefined, now - 8 * day, now)).toBe(true)
+    expect(needsBackupReminder(now - 2 * day, now - 30 * day, now)).toBe(false)
+    expect(needsBackupReminder(now - 7 * day, now - 30 * day, now)).toBe(true)
+  })
+})

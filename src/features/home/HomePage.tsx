@@ -2,6 +2,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Gauge } from 'lucide-react'
 import { TIMBRE_LABELS } from '../../audio/timbres'
 import { getDatabase } from '../../db/db'
+import { needsBackupReminder } from '../../db/backup'
+import { oldestPracticeAt } from '../../db/repo'
+import { useSettings } from '../../app/settingsStore'
 import { REGISTERS } from '../../theory/ranges'
 import { hrefFor, routeInfo, TIER_ROUTES, type RouteId } from '../../app/routes'
 import { DEFAULT_SESSION_BLOCKS, totalMinutes, type Tier } from '../../training/sessionPlan'
@@ -55,9 +58,23 @@ export function HomePage() {
   const info = routeInfo('home')
   const total = totalMinutes(DEFAULT_SESSION_BLOCKS)
   const latest = useLiveQuery(() => getDatabase().assessments.orderBy('createdAt').last(), [])
+  const oldest = useLiveQuery(() => oldestPracticeAt(getDatabase()), [])
+  const lastBackupAt = useSettings((s) => s.settings.lastBackupAt)
+  const remindBackup = needsBackupReminder(lastBackupAt, oldest)
   return (
     <section aria-labelledby="page-title">
       <PageHeader heading={info.heading} summary={info.summary} />
+      {remindBackup && (
+        <Glass variant="card" className="mb-4 flex flex-wrap items-center gap-3 p-4" role="status">
+          <p className="flex-1 text-sm text-ivory-dim">
+            <span className="font-semibold text-ivory">Đã hơn 7 ngày chưa sao lưu.</span> Dữ liệu
+            chỉ nằm trong trình duyệt này; xuất ra file để không mất tiến độ.
+          </p>
+          <a href={hrefFor('settings')} className="btn btn--glass min-h-10 text-sm">
+            Sao lưu ngay
+          </a>
+        </Glass>
+      )}
 
       <Glass className="p-6 sm:p-8">
         <div className="flex items-baseline gap-2">

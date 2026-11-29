@@ -2,6 +2,22 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## M11 · Sao lưu: xuất/nhập JSON
+
+**Đã làm** (FR-PR-02, FR-ST-03, FR-ST-04)
+- `src/db/backup.ts`: xuất toàn bộ 6 bảng ra một file JSON (có `app`, `schemaVersion`, `exportedAt`); nhập thì gộp theo `id` trong một transaction, bản ghi đã có được giữ nguyên, chỉ thêm bản ghi mới; từ chối file không phải bản sao lưu hoặc từ phiên bản app mới hơn.
+- Riêng cài đặt (chỉ có một bản ghi, app tự tạo khi mở lần đầu): nếu bạn chưa từng sửa cài đặt trên máy này thì lấy cài đặt từ bản sao lưu; nếu đã sửa thì giữ nguyên. Nhờ vậy cài lại app rồi khôi phục vẫn lấy lại được A4, tên nốt... Store cài đặt giờ tách "bạn sửa" (`update`, ghi `editedAt`) với "app tự ghi" (`record`).
+- Cài đặt có mục Sao lưu dữ liệu: Xuất dữ liệu (trên điện thoại dùng bảng chia sẻ để lưu vào Files/Drive, trên máy tính thì tải file về), Nhập dữ liệu, ngày sao lưu gần nhất, kết quả "Đã thêm X bản ghi, bỏ qua Y bản ghi đã có".
+- Trang chủ nhắc "Đã hơn 7 ngày chưa sao lưu" (tính từ lần sao lưu gần nhất, hoặc từ lượt tập đầu tiên nếu chưa sao lưu lần nào).
+- Mục "Cài lên màn hình chính": hướng dẫn cho iPhone/iPad (kèm lưu ý Safari xoá dữ liệu sau ~7 ngày không mở) và Chrome/Edge.
+
+**Cách thử**
+- Cài đặt → Xuất dữ liệu, mở file JSON xem. Nhập lại chính file đó: báo "Đã thêm 0 bản ghi". Thử nhập trên trình duyệt khác (ví dụ Zen) để chuyển dữ liệu sang.
+
+**Còn thiếu / rủi ro**
+- Không tự đồng bộ giữa các thiết bị (FR-ST-06 là P2); phải xuất/nhập tay.
+- Khi một lượt tập được sửa trên hai máy rồi gộp, bản trên máy đang nhập được giữ (không có xử lý xung đột vì bản ghi tập không sửa sau khi tạo).
+
 ## M10 · Tầng 3: Nhận diện bậc (bản cơ bản)
 
 **Đã làm** (FR-ID-01, FR-ID-02)

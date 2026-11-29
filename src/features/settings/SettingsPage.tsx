@@ -8,6 +8,7 @@ import { A4_MAX_HZ, A4_MIN_HZ } from '../../theory/pitch'
 import { Glass } from '../../ui/Glass'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
+import { BackupSection, InstallGuide } from './BackupSection'
 
 function Setting({
   title,
@@ -203,10 +204,12 @@ export function SettingsPage() {
 
         <Setting
           title="Lưu trữ trên máy"
-          description="Khi được bảo vệ, trình duyệt sẽ không tự xoá dữ liệu tập của bạn lúc ổ đầy. Sao lưu ra file JSON có ở mốc M11."
+          description="Khi được bảo vệ, trình duyệt sẽ không tự xoá dữ liệu tập của bạn lúc ổ đầy."
         >
           <StorageStatus />
         </Setting>
+        <BackupSection />
+        <InstallGuide />
       </div>
     </section>
   )

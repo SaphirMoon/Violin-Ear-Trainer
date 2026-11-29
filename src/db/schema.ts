@@ -33,6 +33,8 @@ export interface SettingsRecord extends BaseRecord {
   persistRequestedAt?: number
   /** Last JSON export (FR-ST-04 backup reminder). */
   lastBackupAt?: number
+  /** Last time the user changed a setting (internal bookkeeping fields do not count). */
+  editedAt?: number
 }
 
 export interface SessionRecord extends BaseRecord {
