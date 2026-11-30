@@ -3,10 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSettings } from '../../app/settingsStore'
 import { recordTrial } from '../../app/sessionStore'
 import { DEGREES, KEYS, KEY_ORDER, degreeToMidi, type Degree, type KeyId } from '../../theory/keys'
+import type { NoteNaming } from '../../theory/notes'
 import { midiToHz } from '../../theory/pitch'
 import { correctedReactionMs } from '../../training/discrimination'
 import {
   IDENT_KEYS,
+  KEY_CONTEXT_LABELS,
   answerIdent,
   degreeName,
   identTones,
@@ -26,11 +28,55 @@ import { useDrone } from '../shared/useDrone'
 import { useTonePlayer } from '../shared/useTonePlayer'
 
 const AUTO_NEXT_MS = 900
+const KEY_CONTEXTS: readonly KeyContext[] = ['arpeggio', 'cadence', 'drone']
+const REPLAY_CONTEXT_LABELS: Record<KeyContext, string> = {
+  arpeggio: 'Nghe lại rải hợp âm',
+  cadence: 'Nghe lại hợp âm',
+  drone: 'Nghe lại chủ âm',
+}
+
+/** Answers "why play chords first?" (user feedback after the MVP). */
+function KeyContextExplainer({ keyId, naming }: { keyId: KeyId; naming: NoteNaming }) {
+  const n = (d: Degree) => degreeName(keyId, d, naming)
+  return (
+    <Glass variant="card" className="mb-4 p-5">
+      <details>
+        <summary className="cursor-pointer font-semibold">
+          Bậc là gì, vì sao phải nghe giọng trước?
+        </summary>
+        <div className="mt-3 grid gap-2 text-sm leading-relaxed text-ivory-dim">
+          <p>
+            Bậc là vị trí của nốt trong gam. Ở {KEYS[keyId].label}: {n(1)} là bậc 1 (chủ âm), {n(2)}{' '}
+            bậc 2, {n(3)} bậc 3 … {n(7)} bậc 7.
+          </p>
+          <p>
+            Cùng một nốt có thể là bậc khác nhau tuỳ giọng, và mỗi bậc có "cảm giác" riêng so với
+            chủ âm: bậc 1 nghe như về nhà, bậc 7 nghe như muốn đi tiếp lên chủ âm. Vì vậy tai cần
+            biết chủ âm trước khi đoán.
+          </p>
+          <p>
+            <span className="font-medium text-ivory">Rải hợp âm 1–3–5–8</span>: chơi lần lượt {n(1)}
+            , {n(3)}, {n(5)} rồi {n(1)} cao hơn một quãng 8. Dễ nghe nhất nếu chưa quen hợp âm.
+          </p>
+          <p>
+            <span className="font-medium text-ivory">Hợp âm I–IV–V–I</span>: hợp âm là nhiều nốt
+            vang cùng lúc. Chuỗi bốn hợp âm này là cách quen thuộc nhất để "chốt" giọng.
+          </p>
+          <p>
+            <span className="font-medium text-ivory">Âm nền chủ âm</span>: nốt {n(1)} vang liên tục,
+            giống như kéo dây buông.
+          </p>
+          <p>Mẹo: hát thầm từ chủ âm đi lên từng bậc tới nốt vừa nghe rồi đếm.</p>
+        </div>
+      </details>
+    </Glass>
+  )
+}
 
 export function IdentPage() {
   const { a4Hz, noteNaming, outputLatencyMs } = useSettings((s) => s.settings)
   const [key, setKey] = useState<KeyId>('G')
-  const [context, setContext] = useState<KeyContext>('cadence')
+  const [context, setContext] = useState<KeyContext>('arpeggio')
   const [trial, setTrial] = useState<IdentTrial | null>(null)
   const [feedback, setFeedback] = useState<IdentResult | null>(null)
   const [results, setResults] = useState<IdentResult[]>([])
@@ -204,7 +250,7 @@ export function IdentPage() {
             </button>
             <button type="button" className="btn btn--glass" onClick={replayContext}>
               <Music aria-hidden="true" className="size-4" />
-              {context === 'cadence' ? 'Nghe lại hợp âm' : 'Nghe lại chủ âm'}
+              {REPLAY_CONTEXT_LABELS[context]}
             </button>
             {feedback && !feedback.correct && (
               <button type="button" className="btn btn--glass" onClick={compare}>
@@ -234,8 +280,9 @@ export function IdentPage() {
       <PageHeader
         heading="Nhận diện"
         tier={3}
-        summary="App xác lập giọng bằng chuỗi hợp âm I–IV–V–I hoặc âm nền chủ âm, rồi phát một nốt. Bạn chọn nốt đó là bậc mấy (1 đến 7)."
+        summary="App cho tai bạn nghe chủ âm của giọng trước, rồi phát một nốt. Bạn chọn nốt đó là bậc mấy (1 đến 7)."
       />
+      <KeyContextExplainer keyId={key} naming={noteNaming} />
       <Glass className="grid gap-6 p-6 sm:p-8">
         <div>
           <p className="mb-2 text-sm text-ivory-dim">Giọng</p>
@@ -267,10 +314,7 @@ export function IdentPage() {
         </div>
         <Segmented<KeyContext>
           label="Xác lập giọng bằng"
-          options={[
-            { value: 'cadence', label: 'Hợp âm I–IV–V–I' },
-            { value: 'drone', label: 'Âm nền chủ âm' },
-          ]}
+          options={KEY_CONTEXTS.map((c) => ({ value: c, label: KEY_CONTEXT_LABELS[c] }))}
           value={context}
           onChange={setContext}
         />

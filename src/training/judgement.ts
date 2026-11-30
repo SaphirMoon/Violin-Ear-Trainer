@@ -9,6 +9,19 @@ export const JUDGEMENT_LABELS: Readonly<Record<Judgement, string>> = {
   sharp: 'Già',
 }
 
+/** Plain-language hint shown with every label (user feedback: non/già are easy to mix up). */
+export const JUDGEMENT_HINTS: Readonly<Record<Judgement, string>> = {
+  flat: 'thấp hơn ♭',
+  'in-tune': 'khớp nốt',
+  sharp: 'cao hơn ♯',
+}
+
+/** "non (thấp hơn)", "đúng", "già (cao hơn)" for use inside sentences. */
+export function judgementText(j: Judgement): string {
+  if (j === 'in-tune') return 'đúng'
+  return `${JUDGEMENT_LABELS[j].toLowerCase()} (${j === 'flat' ? 'thấp hơn' : 'cao hơn'})`
+}
+
 /** Classifies a deviation: within ±tolerance is in tune (tolerance inclusive). */
 export function judgementOf(deviationCents: number, toleranceCents: number): Judgement {
   if (deviationCents < -toleranceCents) return 'flat'

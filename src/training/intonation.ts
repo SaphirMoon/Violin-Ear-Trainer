@@ -2,7 +2,7 @@ import { TIMBRE_PARTIALS, type Timbre } from '../audio/timbres'
 import { beatRate } from '../theory/beats'
 import { INTERVALS, intervalRatio, type IntervalName } from '../theory/intervals'
 import { hzFromCents, midiToHz } from '../theory/pitch'
-import type { Judgement } from './judgement'
+import { judgementText, type Judgement } from './judgement'
 import { pick, type Rng } from './rng'
 import {
   TRAINING_STAIRCASE,
@@ -153,7 +153,7 @@ export function describeInton(trial: IntonTrial, timbre: Timbre): string {
   }
   const size = Math.abs(trial.offsetCents)
   const amount = size < 10 ? formatNumber(size) : Math.round(size).toString()
-  const direction = trial.offsetCents < 0 ? 'non' : 'già'
+  const direction = judgementText(trial.offsetCents < 0 ? 'flat' : 'sharp')
   const beats = beatsPerSecond(trial, trial.targetHz, timbre)
   const beatText =
     beats === null

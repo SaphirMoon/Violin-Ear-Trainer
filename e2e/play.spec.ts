@@ -27,6 +27,7 @@ test('Play & Judge hides the measurement until the self-judgement (FR-PL-02, FR-
   await expect(page.getByTestId('play-cents')).toHaveCount(0) // hidden before judging
 
   await page.waitForTimeout(2200) // "play" the held note
+  await expect(page.getByRole('button', { name: /Già/ })).toContainText('cao hơn ♯')
   await page.keyboard.press('ArrowRight') // A4 +12 cents is sharp at ±10
   await expect(page.getByText('Khớp với micro')).toBeVisible()
   const cents = Number(
@@ -37,6 +38,22 @@ test('Play & Judge hides the measurement until the self-judgement (FR-PL-02, FR-
   expect(cents).toBeGreaterThanOrEqual(9)
   expect(cents).toBeLessThanOrEqual(15)
   await expect(page.getByRole('img', { name: /Cao độ theo thời gian/ })).toBeVisible()
+
+  // FR-PL-06: replay the take next to the in-tune note.
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await expect(page.getByText('So sánh với nốt đúng')).toBeVisible()
+  const seconds = Number(
+    (await page.getByTestId('play-recording-seconds').textContent())!.replace(',', '.'),
+  )
+  expect(seconds).toBeGreaterThan(1)
+  for (const name of ['Nghe lại bạn kéo', 'Nghe nốt đúng', 'Xen kẽ', 'Chồng hai âm']) {
+    await page.getByRole('button', { name }).click()
+    await page.waitForTimeout(200)
+  }
+  await page.keyboard.press('o')
+  expect(errors).toEqual([])
+  await expect(page.getByRole('button', { name: 'Nghe nốt mẫu' })).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Kết thúc buổi' }).click()
   await expect(page.getByText(/Độ khớp \d+ lượt gần nhất: \d+%/)).toBeVisible()

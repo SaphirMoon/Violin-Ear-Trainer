@@ -19,11 +19,12 @@ import {
   type IntonStep,
   type IntonTrial,
 } from '../../training/intonation'
-import { JUDGEMENT_LABELS, type Judgement } from '../../training/judgement'
+import { judgementText, type Judgement } from '../../training/judgement'
 import { defaultRng } from '../../training/rng'
 import type { StaircaseState } from '../../training/staircase'
 import { formatCents, formatPercent } from '../../ui/format'
 import { Glass } from '../../ui/Glass'
+import { JudgementLabel } from '../../ui/JudgementLabel'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
 import { StatStrip } from '../../ui/StatStrip'
@@ -205,7 +206,7 @@ export function IntonPage() {
                 >
                   {feedback.correct
                     ? 'Đúng'
-                    : `Chưa đúng, đáp án là ${JUDGEMENT_LABELS[feedback.trial.correctAnswer].toLowerCase()}`}
+                    : `Chưa đúng, đáp án là ${judgementText(feedback.trial.correctAnswer)}`}
                 </p>
                 <p className="mx-auto max-w-[52ch] text-ivory-dim">
                   {describeInton(feedback.trial, state.timbre)}
@@ -228,7 +229,7 @@ export function IntonPage() {
                 onClick={() => respond(judgement)}
               >
                 <Icon aria-hidden="true" className={`size-5 ${tone}`} />
-                {JUDGEMENT_LABELS[judgement]}
+                <JudgementLabel judgement={judgement} />
               </button>
             ))}
           </div>

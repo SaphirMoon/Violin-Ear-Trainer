@@ -24,7 +24,7 @@ PWA luyện cảm âm cho người học violin. Requirement và functional spec
   2. Hướng dẫn cách tôi tự thử (lệnh chạy, màn hình nào, thử gì trên đàn).
   3. Những gì còn thiếu hoặc rủi ro.
 - Tôi thử xong và đồng ý thì mới squash merge vào `main` rồi xoá nhánh.
-- Ngoại lệ đang áp dụng (từ 2026-11-29, cho tới khi xong MVP): làm liên tục các milestone. Khi `npm run check` pass thì tự squash merge vào `main`, push `main`, xoá nhánh rồi làm milestone tiếp theo. Báo cáo 3 mục ở trên của mỗi milestone ghi vào `docs/progress.md` để tôi xem sau.
+- Ngoại lệ đang áp dụng (MVP từ 2026-11-29; gia hạn cho giai đoạn v1 từ 2026-11-30, theo `docs/plan-v1.md`): làm liên tục các milestone. Khi `npm run check` pass thì tự squash merge vào `main`, push `main`, xoá nhánh rồi làm milestone tiếp theo. Báo cáo 3 mục ở trên của mỗi milestone ghi vào `docs/progress.md` để tôi xem sau.
 - Khi tôi xác nhận một bản dùng ổn, gắn tag theo dạng `v0.1-mvp`, `v0.2`, ...
 - Không bao giờ force push lên `main`, không rewrite lịch sử của `main`.
 - Nếu thấy cần đổi requirement hoặc phát hiện mâu thuẫn trong `docs/requirements.md`, hỏi tôi trước rồi cập nhật docs trong cùng nhánh.
@@ -41,3 +41,6 @@ PWA luyện cảm âm cho người học violin. Requirement và functional spec
 - Bài có drone (Tầng 2, Play & Judge có drone): "Đúng" theo tỉ lệ thuần (unison 1:1, quãng 8 2:1, quãng 5 3:2). Tuner tự do và bài không có drone: cent tính theo bình quân.
 - Tầng 3 bản cơ bản (FR-ID-01/02: drone/cadence chủ âm, đoán bậc 1–7, giọng G/D/A) nằm trong MVP, làm thành milestone cuối MVP.
 - Local-first, không backend: IndexedDB + `navigator.storage.persist()` + xuất/nhập JSON.
+- Trình duyệt chính của tôi là Zen (engine Gecko như Firefox), phụ là Chrome/Edge. Test Playwright "firefox" đại diện cho Zen.
+- Nút Non / Đúng / Già luôn kèm chú thích "thấp hơn ♭" / "cao hơn ♯".
+- Ghi âm ở Tự nghe chỉ giữ cho lượt hiện tại, không lưu vào máy và không vào file sao lưu.

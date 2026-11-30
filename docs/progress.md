@@ -2,6 +2,22 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## V1 · Sửa theo góp ý sau MVP
+
+**Đã làm** (FR-PL-06 và góp ý ngày 2026-11-30; kế hoạch v1 ở `docs/plan-v1.md`)
+- Non / Già: mọi nút trả lời (Nghe phô, Tự nghe) có chú thích "thấp hơn ♭" / "khớp nốt" / "cao hơn ♯"; phản hồi và kết quả viết "non (thấp hơn)", "già (cao hơn)".
+- Tầng 3: thêm cách xác lập giọng **Rải hợp âm 1–3–5–8** (chơi lần lượt chủ âm, bậc 3, bậc 5, chủ âm cao), đặt làm mặc định; giữ Hợp âm I–IV–V–I và Âm nền chủ âm. Thêm khung "Bậc là gì, vì sao phải nghe giọng trước?" giải thích bậc, hợp âm và rải hợp âm, với tên nốt theo đúng giọng đang chọn.
+- Tự nghe: ghi âm lượt kéo (ghép từ chính các khung micro dùng để dò cao độ, chỉ giữ đoạn nốt được giữ). Sau khi tự chấm có khung **So sánh với nốt đúng**: Nghe lại bạn kéo (P), Nghe nốt đúng (N), Xen kẽ bạn → nốt đúng (A), Chồng hai âm (O) để nghe tiếng phách khi lệch. Bản ghi chỉ giữ cho nốt hiện tại, không lưu vào máy, không vào file sao lưu.
+- CLAUDE.md: ghi các quyết định mới (Zen là trình duyệt chính, chú thích Non/Già, không lưu bản ghi âm) và gia hạn quy trình làm liên tục cho v1. Tag `v0.1-mvp` đã gắn cho bản MVP.
+
+**Cách thử**
+- Tự nghe: kéo một nốt hơi lệch, tự chấm, rồi bấm "Chồng hai âm" và "Xen kẽ" để nghe chỗ khác.
+- Nhận diện: mở khung giải thích, tập với "Rải hợp âm 1–3–5–8".
+
+**Còn thiếu / rủi ro**
+- Khi nghe lại qua loa, tiếng phát ra có thể lọt vào micro; app đã tắt thu khi đang so sánh nên không ảnh hưởng điểm.
+- Bản ghi lấy từ luồng micro đã tắt khử ồn/tự chỉnh âm lượng, nên nghe sẽ "thô" hơn máy ghi âm thường.
+
 ## Tổng kết MVP (sau M13)
 
 Đã làm đủ các FR P0 trong `docs/requirements.md`, cộng Tầng 3 bản cơ bản theo quyết định đã chốt. Chất lượng: ~200 unit test (Vitest), ~40 test trình duyệt trên Chromium và Firefox (Playwright), coverage `src/training` trên 80%.

@@ -16,6 +16,9 @@ export class MicError extends Error {
   }
 }
 
+/** Samples between analysis frames; each frame's newest MIC_HOP samples are new audio. */
+export const MIC_HOP = 1024
+
 const loaded = new WeakSet<BaseAudioContext>()
 
 /**
@@ -24,7 +27,7 @@ const loaded = new WeakSet<BaseAudioContext>()
  */
 export async function startMicFrames(
   onFrame: (frame: Float32Array, sampleRate: number) => void,
-  { frameSize = 2048, hop = 1024 } = {},
+  { frameSize = 2048, hop = MIC_HOP } = {},
 ): Promise<MicSession> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new MicError('unsupported', 'Microphone access is not available')

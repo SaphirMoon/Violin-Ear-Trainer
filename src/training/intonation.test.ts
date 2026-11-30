@@ -12,7 +12,7 @@ import {
   skillKey,
   startInton,
 } from './intonation'
-import { JUDGEMENT_LABELS, judgementOf } from './judgement'
+import { JUDGEMENT_HINTS, JUDGEMENT_LABELS, judgementOf, judgementText } from './judgement'
 import { mulberry32 } from './rng'
 import { createStaircase, recordAnswer } from './staircase'
 
@@ -23,6 +23,10 @@ describe('judgementOf', () => {
     expect(judgementOf(10, 10)).toBe('in-tune')
     expect(judgementOf(10.1, 10)).toBe('sharp')
     expect(JUDGEMENT_LABELS['in-tune']).toBe('Đúng')
+    expect(JUDGEMENT_HINTS.flat).toBe('thấp hơn ♭')
+    expect(judgementText('flat')).toBe('non (thấp hơn)')
+    expect(judgementText('sharp')).toBe('già (cao hơn)')
+    expect(judgementText('in-tune')).toBe('đúng')
   })
 })
 
@@ -118,9 +122,9 @@ describe('feedback (FR-IN-03)', () => {
     const beats = beatsPerSecond(t, t.targetHz, 'complex')!
     expect(beats).toBeGreaterThan(0)
     expect(describeInton(t, 'complex')).toMatch(
-      /^Nốt đè non 18 cent so với đồng âm thuần\. Nghe tiếng phách khoảng [\d,]+ lần\/giây\.$/,
+      /^Nốt đè non \(thấp hơn\) 18 cent so với đồng âm thuần\. Nghe tiếng phách khoảng [\d,]+ lần\/giây\.$/,
     )
-    expect(describeInton(trial(6.5), 'violin')).toContain('già 6,5 cent')
+    expect(describeInton(trial(6.5), 'violin')).toContain('già (cao hơn) 6,5 cent')
   })
 
   it('warns that a sine fifth cannot beat', () => {

@@ -3,6 +3,7 @@ import { degreeOfMidi } from '../theory/keys'
 import { midiToHz } from '../theory/pitch'
 import {
   IDENT_KEYS,
+  KEY_CONTEXT_LABELS,
   TARGET_S,
   accuracyByDegree,
   answerIdent,
@@ -78,6 +79,18 @@ describe('identTones', () => {
     expect(target.hz).toBeCloseTo(midiToHz(74), 9)
     expect(target.duration).toBe(TARGET_S)
     expect(target.offset!).toBeGreaterThan(tones[15]!.offset! + tones[15]!.duration)
+  })
+
+  it('plays the tonic arpeggio 1-3-5-8 before the note', () => {
+    const { tones, targetIndex } = identTones(trial, 'arpeggio', 440)
+    expect(tones).toHaveLength(5)
+    expect(targetIndex).toBe(4)
+    const steps = tones
+      .slice(0, 4)
+      .map((x) => Math.round(12 * Math.log2(x.hz / midiToHz(trial.tonicMidi))))
+    expect(steps).toEqual([0, 4, 7, 12])
+    expect(tones[4]!.offset!).toBeGreaterThan(tones[3]!.offset! + tones[3]!.duration)
+    expect(KEY_CONTEXT_LABELS.arpeggio).toContain('1–3–5–8')
   })
 
   it('waits for the drone in the drone context and can skip the context', () => {

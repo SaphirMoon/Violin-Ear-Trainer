@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PitchTracker, type PitchFrame } from '../../audio/detector'
-import { MicError, startMicFrames, type MicErrorKind, type MicSession } from '../../audio/mic'
+import {
+  MIC_HOP,
+  MicError,
+  startMicFrames,
+  type MicErrorKind,
+  type MicSession,
+} from '../../audio/mic'
+import { newestSamples, type AudioChunk } from '../../audio/recording'
 
 export type MicStatus = 'idle' | 'starting' | 'listening' | MicErrorKind
 
@@ -13,7 +20,11 @@ export interface PitchSample extends PitchFrame {
  * Microphone pitch tracking for the tuner and Play & Judge. `onSample` receives every frame
  * (~47 per second); `latest` is refreshed once per animation frame for rendering.
  */
-export function useMicPitch(onSample?: (s: PitchSample) => void) {
+export function useMicPitch(
+  onSample?: (s: PitchSample) => void,
+  /** Raw audio: the new samples of each frame (FR-PL-06 recordings). */
+  onAudio?: (chunk: AudioChunk, sampleRate: number) => void,
+) {
   const [status, setStatus] = useState<MicStatus>('idle')
   const [latest, setLatest] = useState<PitchSample | null>(null)
   const session = useRef<MicSession | null>(null)
@@ -21,8 +32,10 @@ export function useMicPitch(onSample?: (s: PitchSample) => void) {
   const pending = useRef<PitchSample | null>(null)
   const raf = useRef(0)
   const listener = useRef(onSample)
+  const audioListener = useRef(onAudio)
   useEffect(() => {
     listener.current = onSample
+    audioListener.current = onAudio
   })
 
   const stop = useCallback(() => {
@@ -40,7 +53,9 @@ export function useMicPitch(onSample?: (s: PitchSample) => void) {
     try {
       session.current = await startMicFrames((frame, sampleRate) => {
         tracker.current ??= new PitchTracker({ sampleRate, frameSize: frame.length })
-        const sample: PitchSample = { ...tracker.current.process(frame), at: performance.now() }
+        const at = performance.now()
+        audioListener.current?.({ at, samples: newestSamples(frame, MIC_HOP) }, sampleRate)
+        const sample: PitchSample = { ...tracker.current.process(frame), at }
         listener.current?.(sample)
         pending.current = sample
       })

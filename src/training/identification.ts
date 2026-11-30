@@ -14,7 +14,13 @@ import { midiToHz } from '../theory/pitch'
 import { pick, type Rng } from './rng'
 
 /** How the key is established before each note (FR-ID-01). */
-export type KeyContext = 'cadence' | 'drone'
+export type KeyContext = 'cadence' | 'arpeggio' | 'drone'
+
+export const KEY_CONTEXT_LABELS: Readonly<Record<KeyContext, string>> = {
+  arpeggio: 'Rải hợp âm 1–3–5–8',
+  cadence: 'Hợp âm I–IV–V–I',
+  drone: 'Âm nền chủ âm',
+}
 
 /** Tonic octave per key: keeps tonic and the seven degrees inside first position (G3–B5). */
 const TONIC_OCTAVE: Readonly<Record<KeyId, number>> = { G: 4, D: 4, A: 4, C: 4, F: 4, Bb: 4 }
@@ -55,6 +61,9 @@ export function degreeName(key: KeyId, degree: Degree, naming: NoteNaming): stri
 const CHORD_S = 0.7
 const CHORD_GAP_S = 0.08
 const CONTEXT_PAUSE_S = 0.6
+const ARPEGGIO_NOTE_S = 0.42
+/** Tonic arpeggio up to the octave: degrees 1, 3, 5 and 8. */
+const ARPEGGIO_STEPS = [0, 4, 7, 12]
 export const TARGET_S = 1.2
 
 /**
@@ -83,6 +92,18 @@ export function identTones(
       t += CHORD_S + CHORD_GAP_S
     }
     t += CONTEXT_PAUSE_S - CHORD_GAP_S
+  } else if (context === 'arpeggio' && includeContext) {
+    for (const step of ARPEGGIO_STEPS) {
+      tones.push({
+        hz: midiToHz(trial.tonicMidi + step, a4Hz),
+        duration: ARPEGGIO_NOTE_S,
+        timbre: 'complex',
+        offset: t,
+        gainDb: -3,
+      })
+      t += ARPEGGIO_NOTE_S
+    }
+    t += CONTEXT_PAUSE_S
   } else if (context === 'drone' && includeContext) {
     t = 1.0 // let the drone settle before the note
   }
