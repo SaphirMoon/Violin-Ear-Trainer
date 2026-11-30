@@ -18,6 +18,11 @@ declare global {
         hz: number[],
         timbre: string,
       ) => Promise<{ errorsCents: number[]; tailPeak: number; onsetStepRatio: number }>
+      measureGlide: (
+        hz: number,
+        cents: number,
+        timbre: string,
+      ) => Promise<{ startCents: number; endCents: number }>
     }
   }
 }
@@ -79,6 +84,22 @@ test('stacked drone holds both pitches and fades cleanly (FR-AU-03)', async ({ p
     for (const e of m.errorsCents) expect(Math.abs(e)).toBeLessThanOrEqual(0.5)
     expect(m.tailPeak).toBeLessThan(1e-3)
     expect(m.onsetStepRatio).toBeLessThanOrEqual(1.1)
+  }
+})
+
+test('glides start and land on the right pitch (FR-DI-06)', async ({ page }) => {
+  await page.goto('/#/dev')
+  await page.waitForFunction(() => !!window.__audioLab)
+  for (const [hz, cents] of [
+    [440, 20],
+    [293.66, -35],
+  ] as const) {
+    const m = await page.evaluate(([h, c]) => window.__audioLab!.measureGlide(h, c, 'violin'), [
+      hz,
+      cents,
+    ] as const)
+    expect(Math.abs(m.startCents)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(m.endCents)).toBeLessThanOrEqual(0.5)
   }
 })
 

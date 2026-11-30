@@ -118,3 +118,29 @@ describe('feedback (FR-DI-03)', () => {
     expect([...offsets].sort((a, b) => a - b)).toEqual(offsets)
   })
 })
+
+describe('glide mode (FR-DI-06)', () => {
+  it('slides up or down by the staircase level from a random start', () => {
+    const rng = mulberry32(31)
+    let up = 0
+    for (let i = 0; i < 300; i++) {
+      const t = makeDiscrimTrial('glide', 14, 440, rng)
+      expect(t.catch).toBe(false)
+      expect(Math.abs(cents(t.targetHz, t.referenceHz))).toBeCloseTo(14, 9)
+      expect(t.correctAnswer).toBe(t.deviationCents > 0 ? 'higher' : 'lower')
+      if (t.correctAnswer === 'higher') up++
+    }
+    expect(up / 300).toBeGreaterThan(0.4)
+    expect(up / 300).toBeLessThan(0.6)
+  })
+
+  it('describes and exaggerates glides', () => {
+    const t = { ...makeDiscrimTrial('glide', 8, 440, mulberry32(32)), deviationCents: -8 }
+    expect(describeTrial(t)).toBe('Âm trượt xuống 8,0 cent.')
+    const tones = exaggeratedTones(t, 'sine')
+    expect(tones).toHaveLength(2)
+    expect(tones[0]!.glide!.cents).toBe(-24)
+    expect(tones[1]!.glide!.cents).toBe(-8)
+    expect(tones[1]!.offset!).toBeGreaterThan(tones[0]!.duration)
+  })
+})

@@ -1,5 +1,5 @@
 import type { Timbre } from '../audio/timbres'
-import type { ToneSpec } from '../audio/synth'
+import { glideTone, type ToneSpec } from '../audio/synth'
 import { hzFromCents } from '../theory/pitch'
 import type { MidiRange } from '../theory/ranges'
 import { makePairTrial, type PairTrial, type PitchDirection } from './discrimination'
@@ -13,7 +13,7 @@ import {
 } from './staircase'
 
 /** Tier 1 modes (FR-DI-01, FR-DI-02). */
-export type DiscrimMode = 'higher-lower' | 'same-different'
+export type DiscrimMode = 'higher-lower' | 'same-different' | 'glide'
 export type SameDifferent = 'same' | 'different'
 export type DiscrimAnswer = PitchDirection | SameDifferent
 
@@ -52,7 +52,8 @@ export function makeDiscrimTrial(
   rng: Rng,
 ): DiscrimTrial {
   const pair = makePairTrial(TIER1_RANGE, levelCents, a4Hz, rng)
-  if (mode === 'higher-lower') {
+  // Glide (FR-DI-06): the reference is where the tone starts, the target where it ends.
+  if (mode === 'higher-lower' || mode === 'glide') {
     return { ...pair, mode, catch: false, correctAnswer: pair.answer }
   }
   if (chance(rng, CATCH_RATE)) {
@@ -127,6 +128,14 @@ export function recentAccuracy(state: DiscrimState): number | null {
 /** Feedback sentence describing what was actually played (FR-DI-03). */
 export function describeTrial(trial: DiscrimTrial): string {
   if (trial.catch) return 'Hai âm giống hệt nhau.'
+  if (trial.mode === 'glide') {
+    const size = Math.abs(trial.deviationCents)
+    const amount =
+      size < 10
+        ? size.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+        : Math.round(size).toString()
+    return `Âm trượt ${trial.deviationCents > 0 ? 'lên' : 'xuống'} ${amount} cent.`
+  }
   const size = Math.abs(trial.deviationCents)
   const amount =
     size < 10
@@ -140,6 +149,11 @@ export function describeTrial(trial: DiscrimTrial): string {
  * so the ear can lock onto the direction before hearing the real size again.
  */
 export function exaggeratedTones(trial: DiscrimTrial, timbre: Timbre, factor = 3): ToneSpec[] {
+  if (trial.mode === 'glide') {
+    const big = glideTone(trial.referenceHz, trial.deviationCents * factor, timbre)
+    const real = glideTone(trial.referenceHz, trial.deviationCents, timbre)
+    return [big, { ...real, offset: big.duration + 0.6 }]
+  }
   const big = hzFromCents(trial.referenceHz, trial.deviationCents * factor)
   const t = 0.6
   const gap = 0.4

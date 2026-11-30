@@ -12,6 +12,15 @@ export interface ToneSpec {
   /** Level change in dB (0 = nominal). */
   gainDb?: number
   envelope?: EnvelopeShape
+  /** Pitch glide within the tone (FR-DI-06): `cents` up (+) or down (−) between two times. */
+  glide?: ToneGlide
+}
+
+export interface ToneGlide {
+  cents: number
+  /** Seconds after the tone starts. */
+  startAt: number
+  duration: number
 }
 
 export interface ScheduledSound {
@@ -51,6 +60,16 @@ export function scheduleTones(
     env.gain.setValueAtTime(0, points[0]!.time)
     for (const p of points.slice(1)) env.gain.linearRampToValueAtTime(p.value, p.time)
 
+    if (tone.glide && tone.glide.cents !== 0) {
+      // Exponential ramp = linear in cents, like sliding a finger along the string.
+      const g = tone.glide
+      oscillator.frequency.setValueAtTime(tone.hz, start + g.startAt)
+      oscillator.frequency.exponentialRampToValueAtTime(
+        tone.hz * 2 ** (g.cents / 1200),
+        start + g.startAt + g.duration,
+      )
+    }
+
     output.connect(env)
     env.connect(destination)
     oscillator.start(start)
@@ -73,6 +92,23 @@ export function scheduleTones(
   }
 
   return { endTime, cancel }
+}
+
+/** FR-DI-06: one tone that holds, slides by `cents`, then holds again. */
+export function glideTone(
+  hz: number,
+  cents: number,
+  timbre: Timbre,
+  { gainDb = 0, hold = 0.35, slide = 0.6 } = {},
+): ToneSpec {
+  return {
+    hz,
+    duration: hold * 2 + slide,
+    timbre,
+    gainDb,
+    offset: 0,
+    glide: { cents, startAt: hold, duration: slide },
+  }
 }
 
 /** Two tones separated by a gap (FR-DI-01: 600 ms tones, 400 ms apart). */

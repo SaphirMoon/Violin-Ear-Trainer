@@ -40,3 +40,13 @@ test('same/different mode offers Giống and Khác (FR-DI-02)', async ({ page })
   await page.keyboard.press('ArrowRight')
   await expect(page.getByText(/Đúng|Chưa đúng/).first()).toBeVisible()
 })
+
+test('glide mode asks for the slide direction (FR-DI-06)', async ({ page }) => {
+  await page.goto('/#/discrim')
+  await page.getByRole('radio', { name: 'Trượt lên hay xuống' }).click()
+  await page.getByRole('button', { name: 'Bắt đầu' }).click()
+  await expect(page.getByText('Âm trượt lên hay trượt xuống?')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Trượt lên/ })).toBeVisible()
+  await page.keyboard.press('ArrowUp')
+  await expect(page.getByText(/^Âm trượt (lên|xuống) [\d,]+ cent\.$/)).toBeVisible()
+})

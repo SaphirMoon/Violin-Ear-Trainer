@@ -3,7 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Maximize2, RotateCcw } from 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSettings } from '../../app/settingsStore'
 import { recordTrial } from '../../app/sessionStore'
-import { tonePair } from '../../audio/synth'
+import { glideTone, tonePair } from '../../audio/synth'
 import { TIMBRES, TIMBRE_LABELS, type Timbre } from '../../audio/timbres'
 import { getDatabase } from '../../db/db'
 import { getSkillState, saveSkillState } from '../../db/repo'
@@ -60,11 +60,21 @@ const ANSWERS: Record<DiscrimMode, [AnswerButton, AnswerButton]> = {
       key: 'ArrowRight',
     },
   ],
+  glide: [
+    {
+      answer: 'lower',
+      label: 'Trượt xuống',
+      icon: <ArrowDown className="size-6" />,
+      key: 'ArrowDown',
+    },
+    { answer: 'higher', label: 'Trượt lên', icon: <ArrowUp className="size-6" />, key: 'ArrowUp' },
+  ],
 }
 
 const QUESTION: Record<DiscrimMode, string> = {
   'higher-lower': 'Âm thứ hai cao hơn hay thấp hơn?',
   'same-different': 'Hai âm giống hay khác nhau?',
+  glide: 'Âm trượt lên hay trượt xuống?',
 }
 
 export function DiscrimPage() {
@@ -103,6 +113,15 @@ export function DiscrimPage() {
 
   const playTrial = useCallback(
     async (trial: DiscrimTrial, t: Timbre) => {
+      if (trial.mode === 'glide') {
+        const tone = glideTone(trial.referenceHz, trial.deviationCents, t, {
+          gainDb: trial.gainsDb[0],
+        })
+        const handle = await play([tone])
+        // Reaction time counts from the start of the slide.
+        onset.current = handle.onsetAt(0) + tone.glide!.startAt * 1000
+        return
+      }
       const handle = await play(
         tonePair(trial.referenceHz, trial.targetHz, t, { gainDb: trial.gainsDb }),
       )
@@ -256,8 +275,8 @@ export function DiscrimPage() {
             )}
           </div>
           <p className="mt-4 text-sm text-ivory-faint">
-            Phím {state.mode === 'higher-lower' ? '↑ ↓' : '← →'} để trả lời, Space nghe lại, E nghe
-            phóng đại, Enter sang lượt tiếp.
+            Phím {state.mode === 'same-different' ? '← →' : '↑ ↓'} để trả lời, Space nghe lại, E
+            nghe phóng đại, Enter sang lượt tiếp.
           </p>
         </Glass>
         <button type="button" className="btn btn--glass mt-4" onClick={finish}>
@@ -272,7 +291,7 @@ export function DiscrimPage() {
       <PageHeader
         heading="Phân biệt"
         tier={1}
-        summary="Hai âm dài 600 ms phát cách nhau 400 ms. Độ lệch tự nhỏ dần khi bạn trả lời đúng, để luôn ở mức khoảng 79% đúng."
+        summary="Cao hay thấp, giống hay khác: hai âm 600 ms cách nhau 400 ms. Trượt: một âm trượt nhẹ lên hoặc xuống, như khi chỉnh ngón trên dây. Độ lệch tự nhỏ dần khi bạn trả lời đúng, để luôn ở mức khoảng 79% đúng."
       />
       <div className="grid gap-3">
         <HeadphoneNotice />
@@ -282,6 +301,7 @@ export function DiscrimPage() {
             options={[
               { value: 'higher-lower', label: 'Cao hay thấp' },
               { value: 'same-different', label: 'Giống hay khác' },
+              { value: 'glide', label: 'Trượt lên hay xuống' },
             ]}
             value={mode}
             onChange={setMode}

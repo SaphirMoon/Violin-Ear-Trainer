@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getMasterBus, unlockAudio } from '../../audio/context'
 import { Drone } from '../../audio/drone'
-import { measureDrone, measureTone } from '../../audio/measure'
+import { measureDrone, measureGlide, measureTone } from '../../audio/measure'
 import { scheduleTones, tonePair, type ScheduledSound } from '../../audio/synth'
 import { TIMBRES, TIMBRE_LABELS, type Timbre } from '../../audio/timbres'
 import { formatNote, spellMidi } from '../../theory/notes'
@@ -14,7 +14,11 @@ import { Segmented } from '../../ui/Segmented'
 declare global {
   interface Window {
     /** Test hook used by e2e/audio.spec.ts. */
-    __audioLab?: { measureTone: typeof measureTone; measureDrone: typeof measureDrone }
+    __audioLab?: {
+      measureTone: typeof measureTone
+      measureDrone: typeof measureDrone
+      measureGlide: typeof measureGlide
+    }
   }
 }
 
@@ -51,7 +55,7 @@ export function AudioLabPage() {
   const drone = useRef<Drone | null>(null)
 
   useEffect(() => {
-    window.__audioLab = { measureTone, measureDrone }
+    window.__audioLab = { measureTone, measureDrone, measureGlide }
     return () => {
       delete window.__audioLab
       drone.current?.stop()

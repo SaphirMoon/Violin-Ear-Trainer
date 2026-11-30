@@ -2,6 +2,19 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## V4 · Tầng 1: bài trượt cao độ
+
+**Đã làm** (FR-DI-06)
+- Synth hỗ trợ trượt cao độ trong một âm (đường cong theo cent, như trượt ngón trên dây). e2e đo cao độ trước và sau đoạn trượt trên Chromium và Firefox: sai ≤ 0,5 cent.
+- Tầng 1 thêm kiểu bài **Trượt lên hay xuống**: một âm giữ 0,35 s, trượt trong 0,6 s rồi giữ 0,35 s; trả lời bằng ↑/↓; độ trượt thích nghi riêng (3-down/1-up, lưu theo kiểu bài × âm sắc); thời gian phản ứng tính từ lúc bắt đầu trượt; âm lượng ngẫu nhiên ±2 dB như các bài khác.
+- Phản hồi "Âm trượt lên 12 cent."; Nghe phóng đại phát cú trượt ×3 rồi ×1.
+
+**Cách thử**
+- Phân biệt → Kiểu bài "Trượt lên hay xuống", tập với sóng sine rồi âm phức.
+
+**Còn thiếu / rủi ro**
+- Chưa có biến thể trượt rồi quay về (ví dụ lên rồi xuống), có thể thêm nếu bạn thấy hữu ích.
+
 ## V3 · Tầng 2 mở rộng và Tuner theo âm nền
 
 **Đã làm** (FR-IN-04, FR-IN-05, FR-AU-04 phần just intonation)

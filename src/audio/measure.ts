@@ -1,6 +1,6 @@
 import { estimateFrequency, maxStepRatio, rms } from './analysis'
 import { Drone } from './drone'
-import { scheduleTones, type ToneSpec } from './synth'
+import { glideTone, scheduleTones, type ToneSpec } from './synth'
 
 export interface ToneMeasurement {
   estimatedHz: number
@@ -83,4 +83,24 @@ export async function measureDrone(frequencies: number[], timbre: ToneSpec['timb
     tailPeak,
     onsetStepRatio: maxStepRatio(x, [onset - 10, onset + Math.round(0.4 * SR)], steady),
   } satisfies DroneMeasurement
+}
+
+/** Renders a glide offline and measures the pitch before and after the slide (FR-DI-06). */
+export async function measureGlide(hz: number, cents: number, timbre: ToneSpec['timbre']) {
+  const tone = glideTone(hz, cents, timbre, { hold: 0.5, slide: 0.4 })
+  const ctx = new OfflineAudioContext(1, Math.ceil((LEAD + tone.duration + 0.1) * SR), SR)
+  scheduleTones(ctx, ctx.destination, [tone], LEAD)
+  const x = (await ctx.startRendering()).getChannelData(0)
+  const endHz = hz * 2 ** (cents / 1200)
+  const startEst = estimateFrequency(x, SR, hz, {
+    from: Math.round((LEAD + 0.08) * SR),
+    spanSeconds: 0.2,
+    frameSeconds: 0.1,
+  })
+  const endEst = estimateFrequency(x, SR, endHz, {
+    from: Math.round((LEAD + 0.95) * SR),
+    spanSeconds: 0.2,
+    frameSeconds: 0.1,
+  })
+  return { startCents: 1200 * Math.log2(startEst / hz), endCents: 1200 * Math.log2(endEst / endHz) }
 }
