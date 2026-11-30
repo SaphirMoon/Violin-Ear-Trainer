@@ -34,6 +34,19 @@ export const INTERVALS: Readonly<Record<IntervalName, IntervalInfo>> = {
 /** Intervals used against the drone in the MVP (FR-IN-01). */
 export const DRONE_INTERVALS_MVP = ['P1', 'P8', 'P5'] as const satisfies readonly IntervalName[]
 
+/** Intervals added in v1 (FR-IN-04), judged by just ratios over the drone like the rest. */
+export const DRONE_INTERVALS_EXTENDED = [
+  'P4',
+  'M3',
+  'm3',
+  'M6',
+] as const satisfies readonly IntervalName[]
+
+export const DRONE_INTERVALS: readonly IntervalName[] = [
+  ...DRONE_INTERVALS_MVP,
+  ...DRONE_INTERVALS_EXTENDED,
+]
+
 /** Frequency ratio upper/lower of an interval. */
 export function intervalRatio(name: IntervalName, temperament: Temperament): number {
   const info = INTERVALS[name]

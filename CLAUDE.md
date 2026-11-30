@@ -38,7 +38,8 @@ PWA luyện cảm âm cho người học violin. Requirement và functional spec
 ## Quyết định đã chốt
 
 - A4 mặc định 440 Hz, có cài đặt để đổi (415–446 Hz).
-- Bài có drone (Tầng 2, Play & Judge có drone): "Đúng" theo tỉ lệ thuần (unison 1:1, quãng 8 2:1, quãng 5 3:2). Tuner tự do và bài không có drone: cent tính theo bình quân.
+- Bài có drone (Tầng 2, Play & Judge có drone): "Đúng" theo tỉ lệ thuần (unison 1:1, quãng 8 2:1, quãng 5 3:2; từ v1 thêm quãng 4 4:3, 3 trưởng 5:4, 3 thứ 6:5, 6 trưởng 5:3). Tuner tự do và bài không có drone: cent tính theo bình quân; Tuner có tuỳ chọn "Âm nền (thuần)" khi bật âm nền.
+- Tầng 1 giữ khoá âm violin tới khi ngưỡng sine < 25 cent.
 - Tầng 3 bản cơ bản (FR-ID-01/02: drone/cadence chủ âm, đoán bậc 1–7, giọng G/D/A) nằm trong MVP, làm thành milestone cuối MVP.
 - Local-first, không backend: IndexedDB + `navigator.storage.persist()` + xuất/nhập JSON.
 - Trình duyệt chính của tôi là Zen (engine Gecko như Firefox), phụ là Chrome/Edge. Test Playwright "firefox" đại diện cho Zen.

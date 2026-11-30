@@ -1,6 +1,13 @@
 import { TIMBRE_PARTIALS, type Timbre } from '../audio/timbres'
 import { beatRate } from '../theory/beats'
-import { INTERVALS, intervalRatio, type IntervalName } from '../theory/intervals'
+import {
+  DRONE_INTERVALS,
+  DRONE_INTERVALS_EXTENDED,
+  DRONE_INTERVALS_MVP,
+  INTERVALS,
+  intervalRatio,
+  type IntervalName,
+} from '../theory/intervals'
 import { hzFromCents, midiToHz } from '../theory/pitch'
 import { judgementText, type Judgement } from './judgement'
 import { loudnessJitter } from './discrimination'
@@ -31,6 +38,26 @@ export function droneRootsFor(interval: IntervalName): readonly number[] {
   return DRONE_ROOTS[interval] ?? [55, 62, 69]
 }
 
+/** Open strings G3, D4, A4, E5. */
+export const OPEN_STRINGS: readonly number[] = [55, 62, 69, 76]
+
+export type IntonSetId = 'basic' | 'extended' | 'resonance' | 'all'
+
+export interface IntonSet {
+  label: string
+  intervals: readonly IntervalName[]
+  /** Drone roots override; default per interval. */
+  roots?: readonly number[]
+}
+
+export const INTON_SETS: Readonly<Record<IntonSetId, IntonSet>> = {
+  basic: { label: 'Đồng âm, quãng 8, quãng 5', intervals: DRONE_INTERVALS_MVP },
+  extended: { label: 'Quãng 4, 3 trưởng, 3 thứ, 6 trưởng', intervals: DRONE_INTERVALS_EXTENDED },
+  // FR-IN-04: notes that make an open string ring along when in tune (same pitch or an octave up).
+  resonance: { label: 'Cộng hưởng dây buông', intervals: ['P1', 'P8'], roots: OPEN_STRINGS },
+  all: { label: 'Tất cả các quãng', intervals: DRONE_INTERVALS },
+}
+
 export interface IntonTrial {
   interval: IntervalName
   droneMidi: number
@@ -50,8 +77,9 @@ export function makeIntonTrial(
   levelCents: number,
   a4Hz: number,
   rng: Rng,
+  roots: readonly number[] = droneRootsFor(interval),
 ): IntonTrial {
-  const droneMidi = pick(rng, droneRootsFor(interval))
+  const droneMidi = pick(rng, roots)
   const droneHz = midiToHz(droneMidi, a4Hz)
   const inTuneHz = droneHz * intervalRatio(interval, 'just')
   // FR-IN-01: one third each of flat, in tune and sharp.
@@ -76,6 +104,8 @@ export interface IntonState {
   a4Hz: number
   /** One adaptive Δ per interval (FR-IN-02). */
   staircases: Partial<Record<IntervalName, StaircaseState>>
+  /** Drone roots override (resonance set). */
+  roots?: readonly number[]
   current: IntonTrial
 }
 
@@ -93,6 +123,7 @@ export function startInton(
   a4Hz: number,
   rng: Rng,
   saved: Partial<Record<IntervalName, StaircaseState>> = {},
+  roots?: readonly number[],
 ): IntonState {
   if (intervals.length === 0) throw new RangeError('Choose at least one interval')
   const staircases = { ...saved }
@@ -102,7 +133,14 @@ export function startInton(
     timbre,
     a4Hz,
     staircases,
-    current: makeIntonTrial(interval, staircaseFor({ staircases }, interval).level, a4Hz, rng),
+    roots,
+    current: makeIntonTrial(
+      interval,
+      staircaseFor({ staircases }, interval).level,
+      a4Hz,
+      rng,
+      roots ?? droneRootsFor(interval),
+    ),
   }
 }
 
@@ -124,7 +162,17 @@ export function answerInton(state: IntonState, answer: Judgement, rng: Rng): Int
     trial,
     correct,
     levelCents: before.level,
-    state: { ...state, staircases, current: makeIntonTrial(interval, nextLevel, state.a4Hz, rng) },
+    state: {
+      ...state,
+      staircases,
+      current: makeIntonTrial(
+        interval,
+        nextLevel,
+        state.a4Hz,
+        rng,
+        state.roots ?? droneRootsFor(interval),
+      ),
+    },
   }
 }
 
@@ -139,7 +187,11 @@ export function recentIntonAccuracy(state: IntonState): number | null {
 }
 
 /** Beats per second of an overlay against the drone, or null if the timbre cannot beat (FR-IN-03). */
-export function beatsPerSecond(trial: IntonTrial, hz: number, timbre: Timbre): number | null {
+export function beatsPerSecond(
+  trial: Pick<IntonTrial, 'droneHz' | 'interval'>,
+  hz: number,
+  timbre: Timbre,
+): number | null {
   const info = beatRate(trial.droneHz, hz, trial.interval)
   const needed = Math.max(info.lowerPartial, info.upperPartial)
   return needed <= TIMBRE_PARTIALS[timbre] ? info.rate : null

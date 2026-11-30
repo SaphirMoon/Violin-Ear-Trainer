@@ -50,6 +50,17 @@ export class Drone {
     })
   }
 
+  /**
+   * Glides the sounding voices to new frequencies without restarting them (used by the slider
+   * exercise, FR-IN-05). Extra frequencies beyond the voice count are ignored.
+   */
+  retune(frequencies: readonly number[], at: number = this.ctx.currentTime): void {
+    this.voices.forEach((v, i) => {
+      const hz = frequencies[i]
+      if (hz !== undefined) v.oscillator.frequency.setTargetAtTime(hz, at, 0.015)
+    })
+  }
+
   setVolumeDb(db: number, at: number = this.ctx.currentTime): void {
     this.bus.gain.setTargetAtTime(dbToGain(db), at, 0.05)
   }

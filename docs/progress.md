@@ -2,6 +2,23 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## V3 · Tầng 2 mở rộng và Tuner theo âm nền
+
+**Đã làm** (FR-IN-04, FR-IN-05, FR-AU-04 phần just intonation)
+- Tầng 2 thêm quãng 4 đúng (4:3), 3 trưởng (5:4), 3 thứ (6:5), 6 trưởng (5:3) trên âm nền dây buông, chấm theo tỉ lệ thuần (không phách) như đã chốt; mỗi quãng có Δ thích nghi riêng. Gợi ý tiếng phách tính đúng cho các quãng mới.
+- Chọn bài theo nhóm (Đồng âm, quãng 8, quãng 5 / Quãng 4, 3, 6 / Cộng hưởng dây buông / Tất cả) hoặc từng quãng. "Cộng hưởng dây buông" (FR-IN-04): âm nền là một trong bốn dây buông G, D, A, E và nốt đè cùng tên ở đồng âm hoặc cao hơn một quãng 8, tức những nốt làm dây buông rung theo khi đúng.
+- Kiểu bài **Tự chỉnh nốt** (FR-IN-05): nốt đè vang liên tục, lệch sẵn 15–45 cent (ẩn); kéo thanh trượt hoặc dùng ← → (1 cent), ↓ ↑ (5 cent) cho tới khi hết phách, Enter để chấm. Kết quả: còn lệch bao nhiêu cent, non/già, còn bao nhiêu phách mỗi giây, mức Rất sát (≤ 3) / Gần đúng (≤ 8) / Còn lệch; có Nghe bản đúng (C). Lượt được lưu với `exerciseType: slider-<quãng>`.
+- Tuner: khi bật âm nền có thêm lựa chọn "Tính cent theo: Âm nền (thuần)". Kim về 0 khi nốt hòa với âm nền theo quãng thuần gần nhất, và ghi rõ đang so với quãng nào.
+- Biểu đồ Nghe phô ở trang Tiến bộ hiện thêm các quãng mới khi đã tập.
+
+**Cách thử**
+- Nghe phô: chọn "Quãng 4, 3 trưởng, 3 thứ, 6 trưởng", nghe phách ở quãng 3. Đổi Kiểu bài sang Tự chỉnh nốt và chỉnh tới khi hết phách.
+- Tuner: bật âm nền Sol, chọn "Âm nền (thuần)", kéo gam Sol trưởng chậm; nốt Si sẽ "đúng" ở chỗ thấp hơn piano.
+
+**Còn thiếu / rủi ro**
+- Tuner chế độ thuần chọn quãng thuần gần nhất, nên với nốt lệch nhiều (gần nửa cung) có thể nhảy sang quãng bên cạnh.
+- Quãng 6 thứ, 7 và quãng ghép (12, 15) chưa có trong Tầng 2.
+
 ## V2 · Chống đoán mò và đo lại
 
 **Đã làm** (FR-AU-05, FR-AS-04, FR-DI-05)

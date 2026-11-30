@@ -24,6 +24,11 @@ export function useDrone(gainDb = -8) {
     [gainDb],
   )
 
+  /** Glides the playing notes to new frequencies (no restart, no click). */
+  const retune = useCallback((frequencies: number[]) => {
+    drone.current?.retune(frequencies)
+  }, [])
+
   const stop = useCallback(() => {
     drone.current?.stop()
     notes.current = ''
@@ -32,5 +37,5 @@ export function useDrone(gainDb = -8) {
 
   useEffect(() => stop, [stop])
 
-  return useMemo(() => ({ play, stop, playing }), [play, stop, playing])
+  return useMemo(() => ({ play, retune, stop, playing }), [play, retune, stop, playing])
 }

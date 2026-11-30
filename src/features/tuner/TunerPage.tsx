@@ -1,8 +1,11 @@
 import { Mic, MicOff } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useSettings } from '../../app/settingsStore'
 import { formatNote, hzToNearestNote, spellMidi } from '../../theory/notes'
+import { INTERVALS } from '../../theory/intervals'
+import { nearestJust } from '../../theory/justTuning'
 import { midiToHz } from '../../theory/pitch'
+import { Segmented } from '../../ui/Segmented'
 import { TUNER_ZONE_COLORS, tunerZone } from '../../training/judgement'
 import { Glass } from '../../ui/Glass'
 import { PageHeader } from '../../ui/PageHeader'
@@ -19,20 +22,38 @@ function signed(cents: number) {
   return r > 0 ? `+${r}` : r < 0 ? `−${-r}` : '0'
 }
 
-/** Free tuner with an optional drone (FR-PL-04). Cents are equal-tempered, per project decision. */
+/**
+ * Free tuner with an optional drone (FR-PL-04). Cents are equal-tempered by default (project
+ * decision); with a drone the player can switch to pure intervals over the drone (FR-AU-04).
+ */
 export function TunerPage() {
   const { a4Hz, noteNaming } = useSettings((s) => s.settings)
   const history = useRef<HistoryPoint[]>([])
-  const mic = useMicPitch((sample) => {
-    history.current.push({
-      at: sample.at,
-      cents: sample.hz === null ? null : hzToNearestNote(sample.hz, a4Hz).cents,
-    })
-  })
   const drone = useDrone(-10)
   const [droneMidi, setDroneMidi] = useState<number | null>(null)
+  const [centsMode, setCentsMode] = useState<'equal' | 'just'>('equal')
+  const justDroneHz = centsMode === 'just' && droneMidi !== null ? midiToHz(droneMidi, a4Hz) : null
 
-  const reading = mic.latest?.hz ? hzToNearestNote(mic.latest.hz, a4Hz) : null
+  /** Deviation shown by the needle: equal temperament, or the nearest pure interval over the drone. */
+  const measure = useCallback(
+    (hz: number) => (justDroneHz ? nearestJust(hz, justDroneHz) : null),
+    [justDroneHz],
+  )
+  const measureRef = useRef(measure)
+  useLayoutEffect(() => {
+    measureRef.current = measure
+  })
+  const mic = useMicPitch((sample) => {
+    const just = sample.hz === null ? null : measureRef.current(sample.hz)
+    history.current.push({
+      at: sample.at,
+      cents: sample.hz === null ? null : just ? just.cents : hzToNearestNote(sample.hz, a4Hz).cents,
+    })
+  })
+
+  const nearest = mic.latest?.hz ? hzToNearestNote(mic.latest.hz, a4Hz) : null
+  const just = mic.latest?.hz ? measure(mic.latest.hz) : null
+  const reading = nearest ? { note: nearest.note, cents: just ? just.cents : nearest.cents } : null
   const listening = mic.status === 'listening'
   const message = MIC_STATUS_MESSAGES[mic.status]
 
@@ -71,6 +92,9 @@ export function TunerPage() {
           </p>
           <p className="mt-1 text-sm text-ivory-dim tabular-nums">
             {mic.latest?.hz ? `${mic.latest.hz.toFixed(1)} Hz` : ' '}
+            {just
+              ? `, so với ${INTERVALS[just.interval].label.toLowerCase()} thuần trên âm nền`
+              : ''}
           </p>
         </div>
 
@@ -114,9 +138,26 @@ export function TunerPage() {
         </div>
         {message && <p className="mt-4 text-sm text-sharp">{message}</p>}
         {droneMidi !== null && (
-          <p className="mt-4 text-sm text-ivory-dim">
-            Nghe âm nền qua tai nghe một bên để loa không lọt vào micro.
-          </p>
+          <div className="mt-5 grid gap-3">
+            <Segmented<'equal' | 'just'>
+              label="Tính cent theo"
+              options={[
+                { value: 'equal', label: 'Bình quân (như piano)' },
+                { value: 'just', label: 'Âm nền (thuần)' },
+              ]}
+              value={centsMode}
+              onChange={(m) => {
+                setCentsMode(m)
+                history.current = []
+              }}
+            />
+            <p className="text-sm text-ivory-dim">
+              {centsMode === 'just'
+                ? 'Kim về 0 khi nốt hòa với âm nền theo quãng thuần, ví dụ quãng 3 trưởng thấp hơn piano khoảng 14 cent. '
+                : ''}
+              Nghe âm nền qua tai nghe một bên để loa không lọt vào micro.
+            </p>
+          </div>
         )}
       </Glass>
     </section>

@@ -6,7 +6,7 @@ import { recordTrial } from '../../app/sessionStore'
 import { TIMBRE_LABELS, type Timbre } from '../../audio/timbres'
 import { getDatabase } from '../../db/db'
 import { saveSkillState } from '../../db/repo'
-import { DRONE_INTERVALS_MVP, INTERVALS, type IntervalName } from '../../theory/intervals'
+import { DRONE_INTERVALS, INTERVALS, type IntervalName } from '../../theory/intervals'
 import { correctedReactionMs } from '../../training/discrimination'
 import {
   answerInton,
@@ -18,6 +18,8 @@ import {
   type IntonState,
   type IntonStep,
   type IntonTrial,
+  INTON_SETS,
+  type IntonSetId,
 } from '../../training/intonation'
 import { judgementText, type Judgement } from '../../training/judgement'
 import { defaultRng } from '../../training/rng'
@@ -30,13 +32,23 @@ import { Segmented } from '../../ui/Segmented'
 import { StatStrip } from '../../ui/StatStrip'
 import { useHotkeys } from '../../ui/useHotkeys'
 import { useDrone } from '../shared/useDrone'
+import { SliderPractice } from './SliderPractice'
 import { useTonePlayer } from '../shared/useTonePlayer'
 
 const NOTE_SECONDS = 1.8
 const AUTO_NEXT_MS = 900
 const INTON_TIMBRES: readonly Timbre[] = ['complex', 'violin']
 
-type IntervalChoice = 'mixed' | IntervalName
+/** A practice set ('set:basic') or a single interval ('P5'). */
+type IntervalChoice = `set:${IntonSetId}` | IntervalName
+
+function resolveChoice(choice: IntervalChoice): {
+  intervals: readonly IntervalName[]
+  roots?: readonly number[]
+} {
+  if (choice.startsWith('set:')) return INTON_SETS[choice.slice(4) as IntonSetId]
+  return { intervals: [choice as IntervalName] }
+}
 
 const ANSWERS: { judgement: Judgement; key: string; icon: typeof ArrowLeft; tone: string }[] = [
   { judgement: 'flat', key: 'ArrowLeft', icon: ArrowLeft, tone: 'text-flat' },
@@ -50,13 +62,15 @@ function intervalLabel(i: IntervalName) {
 
 export function IntonPage() {
   const { a4Hz, outputLatencyMs } = useSettings((s) => s.settings)
-  const [choice, setChoice] = useState<IntervalChoice>('mixed')
+  const [choice, setChoice] = useState<IntervalChoice>('set:basic')
+  const [mode, setMode] = useState<'judge' | 'slider'>('judge')
+  const [sliderRun, setSliderRun] = useState<ReturnType<typeof resolveChoice> | null>(null)
   const [timbre, setTimbre] = useState<Timbre>('complex')
   const [state, setState] = useState<IntonState | null>(null)
   const [feedback, setFeedback] = useState<IntonStep | null>(null)
   const [answered, setAnswered] = useState(0)
   const saved = useLiveQuery(
-    () => getDatabase().skillState.bulkGet(DRONE_INTERVALS_MVP.map(skillKey)),
+    () => getDatabase().skillState.bulkGet(DRONE_INTERVALS.map(skillKey)),
     [],
   )
   const drone = useDrone()
@@ -94,13 +108,17 @@ export function IntonPage() {
   )
 
   const begin = () => {
-    const intervals = choice === 'mixed' ? DRONE_INTERVALS_MVP : [choice]
+    const { intervals, roots } = resolveChoice(choice)
+    if (mode === 'slider') {
+      setSliderRun({ intervals, roots })
+      return
+    }
     const savedStairs: Partial<Record<IntervalName, StaircaseState>> = {}
-    DRONE_INTERVALS_MVP.forEach((i, idx) => {
+    DRONE_INTERVALS.forEach((i, idx) => {
       const st = saved?.[idx]?.staircase
       if (st) savedStairs[i] = st
     })
-    const s = startInton(intervals, timbre, a4Hz, defaultRng, savedStairs)
+    const s = startInton(intervals, timbre, a4Hz, defaultRng, savedStairs, roots)
     setState(s)
     setAnswered(0)
     present(s)
@@ -183,6 +201,22 @@ export function IntonPage() {
     },
     state !== null,
   )
+
+  if (sliderRun) {
+    return (
+      <section aria-labelledby="page-title">
+        <PageHeader heading="Nghe phô" tier={2} />
+        <SliderPractice
+          intervals={sliderRun.intervals}
+          roots={sliderRun.roots}
+          timbre={timbre}
+          a4Hz={a4Hz}
+          outputLatencyMs={outputLatencyMs}
+          onExit={() => setSliderRun(null)}
+        />
+      </section>
+    )
+  }
 
   if (state) {
     const accuracy = recentIntonAccuracy(state)
@@ -283,18 +317,43 @@ export function IntonPage() {
           />
           <p className="text-sm leading-relaxed text-ivory-dim">
             <span className="font-semibold text-ivory">Đeo tai nghe có dây.</span> Chấm theo tỉ lệ
-            thuần (đồng âm 1:1, quãng 8 2:1, quãng 5 3:2), đúng cách lên dây violin.
+            thuần: đồng âm 1:1, quãng 8 2:1, quãng 5 3:2, quãng 4 4:3, quãng 3 trưởng 5:4, quãng 3
+            thứ 6:5, quãng 6 trưởng 5:3. Đúng là khi hai âm hòa vào nhau, không còn phách. Quãng 3
+            và 6 thuần thấp hoặc cao hơn piano tới ~16 cent, đúng như khi chơi hai dây.
           </p>
         </Glass>
         <Glass className="grid gap-6 p-6 sm:p-8">
-          <Segmented<IntervalChoice>
-            label="Quãng"
+          <label className="block">
+            <span className="mb-2 block text-sm text-ivory-dim">Quãng</span>
+            <select
+              className="min-h-11 w-full max-w-md rounded-[12px] border border-white/14 bg-black/20 px-3 text-ivory"
+              value={choice}
+              onChange={(e) => setChoice(e.target.value as IntervalChoice)}
+            >
+              <optgroup label="Nhóm bài">
+                {(Object.keys(INTON_SETS) as IntonSetId[]).map((id) => (
+                  <option key={id} value={`set:${id}`}>
+                    {INTON_SETS[id].label}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Từng quãng">
+                {DRONE_INTERVALS.map((i) => (
+                  <option key={i} value={i}>
+                    {intervalLabel(i)}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+          </label>
+          <Segmented<'judge' | 'slider'>
+            label="Kiểu bài"
             options={[
-              { value: 'mixed', label: 'Trộn cả ba' },
-              ...DRONE_INTERVALS_MVP.map((i) => ({ value: i, label: intervalLabel(i) })),
+              { value: 'judge', label: 'Non / Đúng / Già' },
+              { value: 'slider', label: 'Tự chỉnh nốt' },
             ]}
-            value={choice}
-            onChange={setChoice}
+            value={mode}
+            onChange={setMode}
           />
           <Segmented
             label="Âm sắc"
@@ -307,10 +366,12 @@ export function IntonPage() {
               Bắt đầu
             </button>
             <p className="text-sm text-ivory-dim">
-              {DRONE_INTERVALS_MVP.map((i, idx) => {
-                const level = saved?.[idx]?.currentDeltaCents
-                return `${intervalLabel(i)}: ${level ? formatCents(level) : '30'} cent`
-              }).join('; ')}
+              {resolveChoice(choice)
+                .intervals.map((i) => {
+                  const level = saved?.[DRONE_INTERVALS.indexOf(i)]?.currentDeltaCents
+                  return `${intervalLabel(i)}: ${level ? formatCents(level) : '30'} cent`
+                })
+                .join('; ')}
             </p>
           </div>
         </Glass>

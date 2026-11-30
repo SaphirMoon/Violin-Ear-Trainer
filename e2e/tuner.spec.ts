@@ -24,6 +24,19 @@ test('tuner reads the microphone (FR-PL-01, FR-PL-04)', async ({ page, browserNa
   }
   await expect(page.getByRole('img', { name: 'Độ lệch cent trong 10 giây gần nhất' })).toBeVisible()
 
+  if (browserName === 'chromium') {
+    // FR-AU-04: over a D4 drone, A4 +12 cents (equal) is about +10 cents from a pure fifth.
+    await page.getByRole('combobox', { name: 'Âm nền' }).selectOption({ label: 'D4' })
+    await page.getByRole('radio', { name: 'Âm nền (thuần)' }).click()
+    await expect(page.getByText(/so với quãng 5 đúng thuần trên âm nền/)).toBeVisible()
+    await expect
+      .poll(async () =>
+        Number((await cents.textContent())?.replace(/[^\d+−-]/g, '').replace('−', '-')),
+      )
+      .toBeLessThanOrEqual(12)
+    const pure = Number((await cents.textContent())!.replace(/[^\d+−-]/g, '').replace('−', '-'))
+    expect(pure).toBeGreaterThanOrEqual(7)
+  }
   await page.getByRole('combobox', { name: 'Âm nền' }).selectOption({ label: 'A4' })
   await expect(page.getByText('Nghe âm nền qua tai nghe một bên')).toBeVisible()
   await page.getByRole('button', { name: 'Tắt micro' }).click()

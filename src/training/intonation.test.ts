@@ -145,3 +145,37 @@ describe('tunerZone (FR-PL-04)', () => {
     expect(TUNER_ZONE_COLORS.good).toContain('in-tune')
   })
 })
+
+describe('extended intervals and sets (FR-IN-04)', () => {
+  it('judges thirds, fourths and sixths by just ratios over open-string drones', async () => {
+    const { INTON_SETS } = await import('./intonation')
+    const rng = mulberry32(21)
+    const ratios = { P4: 4 / 3, M3: 5 / 4, m3: 6 / 5, M6: 5 / 3 } as const
+    for (const interval of INTON_SETS.extended.intervals) {
+      const t = makeIntonTrial(interval, 10, 440, rng)
+      expect(t.inTuneHz / t.droneHz).toBeCloseTo(ratios[interval as keyof typeof ratios], 12)
+      expect(beatsPerSecond(t, t.targetHz, 'complex')).not.toBeNull()
+    }
+  })
+
+  it('resonance set uses all four open strings with unison and octave', async () => {
+    const { INTON_SETS, OPEN_STRINGS } = await import('./intonation')
+    const rng = mulberry32(22)
+    let s = startInton(
+      INTON_SETS.resonance.intervals,
+      'violin',
+      440,
+      rng,
+      {},
+      INTON_SETS.resonance.roots,
+    )
+    const roots = new Set<number>()
+    for (let i = 0; i < 80; i++) {
+      expect(['P1', 'P8']).toContain(s.current.interval)
+      roots.add(s.current.droneMidi)
+      s = answerInton(s, s.current.correctAnswer, rng).state
+    }
+    expect([...roots].sort()).toEqual([...OPEN_STRINGS])
+    expect(INTON_SETS.all.intervals).toHaveLength(7)
+  })
+})

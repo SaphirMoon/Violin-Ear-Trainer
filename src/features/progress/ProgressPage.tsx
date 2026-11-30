@@ -15,7 +15,7 @@ import {
 } from 'recharts'
 import { hrefFor } from '../../app/routes'
 import { getDatabase } from '../../db/db'
-import { DRONE_INTERVALS_MVP, INTERVALS } from '../../theory/intervals'
+import { DRONE_INTERVALS, DRONE_INTERVALS_MVP, INTERVALS } from '../../theory/intervals'
 import { REGISTERS, REGISTER_ORDER, type RegisterId } from '../../theory/ranges'
 import { calibration } from '../../training/playJudge'
 import {
@@ -118,8 +118,11 @@ export function ProgressPage() {
     assessments.filter((a) => a.timbre === timbre).at(-1)
   const recentTakes = takes.slice(-50)
   const calib = calibration(recentTakes)
-  const intervalAcc = accuracyByInterval(intonTrials, DRONE_INTERVALS_MVP)
-  const intervalData = DRONE_INTERVALS_MVP.map((i) => ({
+  const intervalAcc = accuracyByInterval(intonTrials, DRONE_INTERVALS)
+  const shownIntervals = DRONE_INTERVALS.filter(
+    (i) => (DRONE_INTERVALS_MVP as readonly string[]).includes(i) || intervalAcc[i]!.total > 0,
+  )
+  const intervalData = shownIntervals.map((i) => ({
     name: INTERVALS[i].label,
     value: rate(intervalAcc[i]!) === null ? null : Math.round(rate(intervalAcc[i]!)! * 100),
     total: intervalAcc[i]!.total,
