@@ -3,6 +3,7 @@ import { beatRate } from '../theory/beats'
 import { INTERVALS, intervalRatio, type IntervalName } from '../theory/intervals'
 import { hzFromCents, midiToHz } from '../theory/pitch'
 import { judgementText, type Judgement } from './judgement'
+import { loudnessJitter } from './discrimination'
 import { pick, type Rng } from './rng'
 import {
   TRAINING_STAIRCASE,
@@ -40,6 +41,8 @@ export interface IntonTrial {
   /** Offset from the pure interval: −Δ, 0 or +Δ. */
   offsetCents: number
   correctAnswer: Judgement
+  /** Overlay level change in dB (FR-AU-05). */
+  gainDb: number
 }
 
 export function makeIntonTrial(
@@ -63,6 +66,7 @@ export function makeIntonTrial(
     targetHz: hzFromCents(inTuneHz, offsetCents),
     offsetCents,
     correctAnswer,
+    gainDb: loudnessJitter(rng),
   }
 }
 

@@ -95,6 +95,7 @@ describe('feedback (FR-DI-03)', () => {
       targetHz: 445,
       answer: 'higher' as const,
       mode: 'higher-lower' as const,
+      gainsDb: [0, 0] as [number, number],
     }
     expect(
       describeTrial({ ...base, deviationCents: 18.4, catch: false, correctAnswer: 'higher' }),

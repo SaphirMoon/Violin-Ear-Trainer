@@ -71,7 +71,13 @@ export function IntonPage() {
     async (trial: IntonTrial, t: Timbre) => {
       const restarted = await drone.play([trial.droneHz], t)
       const handle = await play([
-        { hz: trial.targetHz, duration: NOTE_SECONDS, timbre: t, offset: restarted ? 0.9 : 0.15 },
+        {
+          hz: trial.targetHz,
+          duration: NOTE_SECONDS,
+          timbre: t,
+          offset: restarted ? 0.9 : 0.15,
+          gainDb: trial.gainDb,
+        },
       ])
       onset.current = handle.onsetAt(0)
     },

@@ -20,6 +20,7 @@ import {
   type AssessmentState,
 } from '../../training/assessment'
 import { correctedReactionMs, type PitchDirection } from '../../training/discrimination'
+import { reassessment } from '../../training/milestones'
 import { defaultRng } from '../../training/rng'
 import { Glass } from '../../ui/Glass'
 import { HeadphoneNotice } from '../../ui/HeadphoneNotice'
@@ -57,6 +58,7 @@ export function AssessPage() {
   const [phase, setPhase] = useState<Phase>({ kind: 'setup' })
   const [feedback, setFeedback] = useState<boolean | null>(null)
   const records = useLiveQuery(() => listAssessments(getDatabase()), [])
+  const reassess = reassessment(records ?? [])
   const { play, stop } = useTonePlayer()
   const onset = useRef(0)
   const accepting = useRef(false)
@@ -67,7 +69,9 @@ export function AssessPage() {
   const playTrial = useCallback(
     async (state: AssessmentState) => {
       const t = state.current
-      const handle = await play(tonePair(t.referenceHz, t.targetHz, state.timbre))
+      const handle = await play(
+        tonePair(t.referenceHz, t.targetHz, state.timbre, { gainDb: t.gainsDb }),
+      )
       onset.current = handle.onsetAt(1)
       accepting.current = true
     },
@@ -245,6 +249,15 @@ export function AssessPage() {
         summary="Hai âm phát liên tiếp, bạn chọn âm thứ hai cao hơn hay thấp hơn. Độ lệch bắt đầu từ 50 cent và nhỏ dần khi bạn trả lời đúng. Mất khoảng 2 phút."
       />
       <div className="grid gap-3">
+        {reassess.due && (
+          <Glass variant="card" className="p-4 ring-2 ring-amber" role="status">
+            <p className="text-sm text-ivory-dim">
+              <span className="font-semibold text-ivory">Đến lúc đo lại.</span> Lần đo gần nhất cách
+              đây {reassess.daysSince} ngày. Đo cùng âm sắc và vùng như lần trước để so sánh; kết
+              quả sẽ hiện kèm số của lần trước.
+            </p>
+          </Glass>
+        )}
         <HeadphoneNotice />
         <Glass className="grid gap-6 p-6 sm:p-8">
           <Segmented

@@ -21,6 +21,7 @@ import {
   type DiscrimStep,
   type DiscrimTrial,
 } from '../../training/discrimTraining'
+import { VIOLIN_UNLOCK_CENTS, violinUnlock } from '../../training/milestones'
 import { defaultRng } from '../../training/rng'
 import { formatCents, formatPercent } from '../../ui/format'
 import { Glass } from '../../ui/Glass'
@@ -73,6 +74,22 @@ export function DiscrimPage() {
   const [state, setState] = useState<DiscrimState | null>(null)
   const [feedback, setFeedback] = useState<DiscrimStep | null>(null)
   const [answered, setAnswered] = useState(0)
+  const unlock = useLiveQuery(async () => {
+    const db = getDatabase()
+    const [assessments, hl, sd, violinHl, violinSd] = await Promise.all([
+      db.assessments.toArray(),
+      getSkillState(db, skillKey('higher-lower', 'sine')),
+      getSkillState(db, skillKey('same-different', 'sine')),
+      getSkillState(db, skillKey('higher-lower', 'violin')),
+      getSkillState(db, skillKey('same-different', 'violin')),
+    ])
+    const practice = [hl, sd].filter((x) => x !== undefined).map((x) => x!.currentDeltaCents)
+    return violinUnlock(
+      assessments.filter((a) => a.timbre === 'sine').map((a) => a.thresholdCents),
+      practice.length ? Math.min(...practice) : undefined,
+      violinHl !== undefined || violinSd !== undefined,
+    )
+  }, [])
   const saved = useLiveQuery(
     () => getSkillState(getDatabase(), skillKey(mode, timbre)),
     [mode, timbre],
@@ -86,7 +103,9 @@ export function DiscrimPage() {
 
   const playTrial = useCallback(
     async (trial: DiscrimTrial, t: Timbre) => {
-      const handle = await play(tonePair(trial.referenceHz, trial.targetHz, t))
+      const handle = await play(
+        tonePair(trial.referenceHz, trial.targetHz, t, { gainDb: trial.gainsDb }),
+      )
       onset.current = handle.onsetAt(1)
     },
     [play],
@@ -269,10 +288,26 @@ export function DiscrimPage() {
           />
           <Segmented
             label="Âm sắc"
-            options={TIMBRES.map((t) => ({ value: t, label: TIMBRE_LABELS[t] }))}
+            options={TIMBRES.map((t) => ({
+              value: t,
+              label:
+                t === 'violin' && !unlock?.unlocked
+                  ? `${TIMBRE_LABELS[t]} (khoá)`
+                  : TIMBRE_LABELS[t],
+              disabled: t === 'violin' && !unlock?.unlocked,
+            }))}
             value={timbre}
             onChange={setTimbre}
           />
+          {unlock && !unlock.unlocked && (
+            <p className="-mt-3 text-sm text-ivory-dim">
+              Âm violin mở khi ngưỡng với sóng sine dưới {VIOLIN_UNLOCK_CENTS} cent
+              {unlock.bestSineCents !== undefined
+                ? ` (tốt nhất hiện tại: ${formatCents(unlock.bestSineCents)} cent)`
+                : ''}
+              . Tập Cao hay thấp với sóng sine hoặc làm bài Đo ngưỡng.
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-4">
             <button type="button" className="btn btn--primary" onClick={begin}>
               {saved ? 'Tập tiếp' : 'Bắt đầu'}

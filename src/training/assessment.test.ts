@@ -17,6 +17,7 @@ describe('makePairTrial', () => {
     const rng = mulberry32(1)
     const reg = REGISTERS['D4-A4']
     let higher = 0
+    const gains: number[] = []
     for (let i = 0; i < 500; i++) {
       const t = makePairTrial(reg, 25, 440, rng)
       expect(t.referenceHz).toBeGreaterThanOrEqual(midiToHz(reg.low) - 1e-9)
@@ -24,8 +25,11 @@ describe('makePairTrial', () => {
       expect(Math.abs(cents(t.targetHz, t.referenceHz))).toBeCloseTo(25, 9)
       expect(t.deviationCents).toBe(t.answer === 'higher' ? 25 : -25)
       if (t.answer === 'higher') higher++
+      gains.push(...t.gainsDb)
     }
     expect(higher / 500).toBeGreaterThan(0.42)
+    expect(gains.every((g) => g >= -2 && g <= 2)).toBe(true)
+    expect(Math.max(...gains) - Math.min(...gains)).toBeGreaterThan(3)
     expect(higher / 500).toBeLessThan(0.58)
   })
 

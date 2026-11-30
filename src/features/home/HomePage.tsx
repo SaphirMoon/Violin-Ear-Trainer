@@ -5,6 +5,7 @@ import { getDatabase } from '../../db/db'
 import { needsBackupReminder } from '../../db/backup'
 import { oldestPracticeAt } from '../../db/repo'
 import { useSettings } from '../../app/settingsStore'
+import { reassessment } from '../../training/milestones'
 import { routeForTier, useSession } from '../../app/sessionStore'
 import { REGISTERS } from '../../theory/ranges'
 import { hrefFor, routeInfo, TIER_ROUTES, type RouteId } from '../../app/routes'
@@ -59,6 +60,7 @@ export function HomePage() {
   const info = routeInfo('home')
   const total = totalMinutes(DEFAULT_SESSION_BLOCKS)
   const latest = useLiveQuery(() => getDatabase().assessments.orderBy('createdAt').last(), [])
+  const reassess = reassessment(latest ? [latest] : [])
   const oldest = useLiveQuery(() => oldestPracticeAt(getDatabase()), [])
   const lastBackupAt = useSettings((s) => s.settings.lastBackupAt)
   const remindBackup = needsBackupReminder(lastBackupAt, oldest)
@@ -150,7 +152,10 @@ export function HomePage() {
         ))}
       </ol>
 
-      <Glass variant="card" className="mt-3 flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+      <Glass
+        variant="card"
+        className={`mt-3 flex flex-col gap-4 p-5 sm:flex-row sm:items-center ${reassess.due ? 'ring-2 ring-amber' : ''}`}
+      >
         <Gauge aria-hidden="true" className="size-6 shrink-0 text-amber" strokeWidth={1.75} />
         <p className="flex-1 text-sm leading-relaxed text-ivory-dim">
           {latest ? (
@@ -162,8 +167,10 @@ export function HomePage() {
                   : Math.round(latest.thresholdCents)}{' '}
                 cent
               </span>
-              {TIMBRE_LABELS[latest.timbre]}, vùng {REGISTERS[latest.register].label}. Đo lại sau
-              mỗi tuần để thấy tiến bộ.
+              {TIMBRE_LABELS[latest.timbre]}, vùng {REGISTERS[latest.register].label}.{' '}
+              {reassess.due
+                ? `Đã ${reassess.daysSince} ngày từ lần đo gần nhất: đến lúc đo lại để xem tiến bộ.`
+                : 'Đo lại sau mỗi tuần để thấy tiến bộ.'}
             </>
           ) : (
             <>
@@ -172,8 +179,11 @@ export function HomePage() {
             </>
           )}
         </p>
-        <a href={hrefFor('assess')} className="btn btn--glass">
-          Đo ngưỡng
+        <a
+          href={hrefFor('assess')}
+          className={`btn ${reassess.due ? 'btn--primary' : 'btn--glass'}`}
+        >
+          {reassess.due ? 'Đo lại' : 'Đo ngưỡng'}
         </a>
       </Glass>
     </section>

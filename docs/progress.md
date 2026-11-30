@@ -2,6 +2,21 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## V2 · Chống đoán mò và đo lại
+
+**Đã làm** (FR-AU-05, FR-AS-04, FR-DI-05)
+- Mỗi âm trong cặp (Đo ngưỡng, Tầng 1) và nốt đè ở Tầng 2 to hoặc nhỏ ngẫu nhiên tới ±2 dB, để độ to không thành manh mối. Cao độ gốc vốn đã ngẫu nhiên trong vùng từ MVP.
+- Nhắc đo lại: khi lần đo gần nhất đã từ 7 ngày, trang chủ viền sáng thẻ đo ngưỡng, ghi "Đã N ngày từ lần đo gần nhất" và đổi nút thành "Đo lại"; trang Đo ngưỡng hiện lời nhắc đo cùng âm sắc và vùng để so sánh (màn kết quả đã có số lần trước từ MVP).
+- Tầng 1 khoá âm violin cho tới khi ngưỡng với sóng sine dưới 25 cent, lấy theo bài đo sine tốt nhất hoặc mức đang tập với sine ở Tầng 1; hiện rõ điều kiện và mức tốt nhất hiện tại. Ai đã từng tập Tầng 1 với violin thì không bị khoá lại. Bài Đo ngưỡng vẫn đo được violin bất cứ lúc nào.
+- `Segmented` hỗ trợ lựa chọn bị khoá (phím mũi tên bỏ qua lựa chọn khoá).
+
+**Cách thử**
+- Tầng 1: thấy "Violin (khoá)" và dòng điều kiện. Tập Cao hay thấp với sóng sine tới dưới 25 cent thì violin tự mở.
+- Sau 7 ngày kể từ lần đo gần nhất, trang chủ nhắc đo lại.
+
+**Còn thiếu / rủi ro**
+- Nếu bạn thấy khoá violin gây khó chịu (ví dụ muốn tập violin ngay), có thể bỏ điều kiện này trong một bản sau.
+
 ## V1 · Sửa theo góp ý sau MVP
 
 **Đã làm** (FR-PL-06 và góp ý ngày 2026-11-30; kế hoạch v1 ở `docs/plan-v1.md`)
