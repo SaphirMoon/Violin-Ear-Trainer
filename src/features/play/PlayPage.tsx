@@ -40,6 +40,9 @@ import { useDrone } from '../shared/useDrone'
 import { MIC_STATUS_MESSAGES, useMicPitch } from '../shared/useMicPitch'
 import { useTonePlayer } from '../shared/useTonePlayer'
 import { TakeChart } from './TakeChart'
+import { ScalePractice } from './ScalePractice'
+import type { ScaleOctaves } from '../../training/scale'
+import { DEFAULT_UNLOCKED_KEYS, KEYS, type KeyId } from '../../theory/keys'
 import { useComparison, type CompareMode, type Recording } from './useComparison'
 import { sliceRecording, type AudioChunk } from '../../audio/recording'
 
@@ -69,6 +72,10 @@ type Phase = 'setup' | 'take' | 'result'
 export function PlayPage() {
   const { a4Hz, noteNaming, inTuneToleranceCents } = useSettings((s) => s.settings)
   const [set, setSet] = useState<NoteSet>('open')
+  const [exercise, setExercise] = useState<'single' | 'scale'>('single')
+  const [scaleKey, setScaleKey] = useState<KeyId>('G')
+  const [scaleOctaves, setScaleOctaves] = useState<ScaleOctaves>(1)
+  const [scaleRun, setScaleRun] = useState(false)
   const [withDrone, setWithDrone] = useState(false)
   const [phase, setPhase] = useState<Phase>('setup')
   const [target, setTarget] = useState<PlayTarget | null>(null)
@@ -219,6 +226,21 @@ export function PlayPage() {
 
   const overall = calibration(recent ?? [])
   const message = MIC_STATUS_MESSAGES[mic.status]
+
+  if (scaleRun) {
+    return (
+      <section aria-labelledby="page-title">
+        <PageHeader heading="Tự nghe" tier={4} />
+        <ScalePractice
+          keyId={scaleKey}
+          octaves={scaleOctaves}
+          a4Hz={a4Hz}
+          naming={noteNaming}
+          onExit={() => setScaleRun(false)}
+        />
+      </section>
+    )
+  }
 
   if (phase !== 'setup' && target) {
     const sessionMatch = calibration(session.map((matched) => ({ matched })))
@@ -390,36 +412,76 @@ export function PlayPage() {
           </p>
         </Glass>
         <Glass className="grid gap-6 p-6 sm:p-8">
-          <Segmented
-            label="Nhóm nốt"
-            options={PLAY_NOTE_SETS.map((s) => ({ value: s, label: NOTE_SET_LABELS[s] }))}
-            value={set}
-            onChange={setSet}
-          />
-          <Segmented<'off' | 'on'>
-            label="Âm nền"
+          <Segmented<'single' | 'scale'>
+            label="Bài"
             options={[
-              { value: 'off', label: 'Không' },
-              { value: 'on', label: 'Có (chủ âm)' },
+              { value: 'single', label: 'Nốt đơn, tự chấm' },
+              { value: 'scale', label: 'Gam, chấm từng nốt' },
             ]}
-            value={withDrone ? 'on' : 'off'}
-            onChange={(v) => setWithDrone(v === 'on')}
+            value={exercise}
+            onChange={setExercise}
           />
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={() => void start()}
-              disabled={mic.status === 'starting'}
-            >
-              <Mic aria-hidden="true" className="size-4" /> Bắt đầu
-            </button>
-            <p className="text-sm text-ivory-dim">
-              {overall === null
-                ? 'Chưa có lượt nào.'
-                : `Độ khớp ${(recent ?? []).length} lượt gần nhất: ${formatPercent(overall)}`}
-            </p>
-          </div>
+          {exercise === 'scale' ? (
+            <>
+              <Segmented<KeyId>
+                label="Giọng"
+                options={DEFAULT_UNLOCKED_KEYS.map((k) => ({ value: k, label: KEYS[k].label }))}
+                value={scaleKey}
+                onChange={setScaleKey}
+              />
+              <Segmented<'1' | '2'>
+                label="Số quãng 8"
+                options={[
+                  { value: '1', label: '1 quãng 8' },
+                  { value: '2', label: '2 quãng 8' },
+                ]}
+                value={String(scaleOctaves) as '1' | '2'}
+                onChange={(v) => setScaleOctaves(Number(v) as ScaleOctaves)}
+              />
+              <div>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={() => setScaleRun(true)}
+                >
+                  <Mic aria-hidden="true" className="size-4" /> Bắt đầu gam
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <Segmented
+                label="Nhóm nốt"
+                options={PLAY_NOTE_SETS.map((s) => ({ value: s, label: NOTE_SET_LABELS[s] }))}
+                value={set}
+                onChange={setSet}
+              />
+              <Segmented<'off' | 'on'>
+                label="Âm nền"
+                options={[
+                  { value: 'off', label: 'Không' },
+                  { value: 'on', label: 'Có (chủ âm)' },
+                ]}
+                value={withDrone ? 'on' : 'off'}
+                onChange={(v) => setWithDrone(v === 'on')}
+              />
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={() => void start()}
+                  disabled={mic.status === 'starting'}
+                >
+                  <Mic aria-hidden="true" className="size-4" /> Bắt đầu
+                </button>
+                <p className="text-sm text-ivory-dim">
+                  {overall === null
+                    ? 'Chưa có lượt nào.'
+                    : `Độ khớp ${(recent ?? []).length} lượt gần nhất: ${formatPercent(overall)}`}
+                </p>
+              </div>
+            </>
+          )}
           {message && <p className="text-sm text-sharp">{message}</p>}
         </Glass>
       </div>

@@ -9,6 +9,7 @@ export const BACKUP_TABLES = [
   'assessments',
   'playTakes',
   'skillState',
+  'scaleTakes',
 ] as const
 
 export type BackupTable = (typeof BACKUP_TABLES)[number]

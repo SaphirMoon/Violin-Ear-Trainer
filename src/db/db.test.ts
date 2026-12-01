@@ -168,3 +168,23 @@ describe('recentTrials', () => {
     expect(recent.map((t) => t.reactionMs)).toEqual([4, 3, 2])
   })
 })
+
+describe('scale takes (schema v2)', () => {
+  it('stores scale takes and includes them in backups', async () => {
+    const { addScaleTake } = await import('./repo')
+    const { exportData } = await import('./backup')
+    const take = await addScaleTake(db, {
+      key: 'D',
+      octaves: 1,
+      notes: [
+        { midi: 62, cents: -4 },
+        { midi: 64, cents: null },
+      ],
+      found: 1,
+      total: 2,
+      meanAbsCents: 4,
+    })
+    expect(await db.scaleTakes.get(take.id)).toEqual(take)
+    expect((await exportData(db)).tables.scaleTakes).toHaveLength(1)
+  })
+})

@@ -2,6 +2,21 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## V6 · Bài gam và heatmap nốt hay phô
+
+**Đã làm** (FR-PL-05)
+- Tự nghe có thêm bài **Gam, chấm từng nốt**: chọn Sol / Rê / La trưởng, 1 hoặc 2 quãng 8, kéo lên rồi xuống (bắt đầu từ G3, D4, A3). Trong lúc kéo chỉ hiện số nốt đã nhận ra; bấm Xong (Enter) mới hiện từng nốt kèm số cent và màu (xanh ±5, vàng ±15, đỏ lệch hơn, ? là nốt không nhận ra), cùng số nốt nhận ra và độ lệch trung bình. Không có âm nền nên tính theo bình quân.
+- `src/training/scale.ts`: tách chuỗi cao độ thành từng nốt (theo bước nhảy cao độ hoặc khoảng lặng, bỏ đoạn vào cung, giữ vibrato trong một nốt), khớp lần lượt với gam (chịu được nốt bị bỏ sót hoặc nốt sai chen vào), quy nốt về dây và ngón ở thế 1.
+- **Heatmap** dây × ngón (dây buông, ngón 1–4) với độ lệch trung bình của mọi lượt gam: màu lạnh là hay non, màu ấm là hay già, có in số trong từng ô. Hiện dưới bài gam và trong trang Tiến bộ.
+- Lưu mỗi lượt gam vào bảng mới `scaleTakes` (Dexie phiên bản 2, dữ liệu cũ giữ nguyên) và đưa vào file sao lưu. File sao lưu cũ vẫn nhập được.
+
+**Cách thử**
+- Tự nghe → Bài: Gam, chọn Sol trưởng 2 quãng 8, kéo chậm mỗi nốt khoảng nửa giây, bấm Xong. Sau vài lượt mở Tiến bộ xem heatmap.
+
+**Còn thiếu / rủi ro**
+- e2e chỉ kiểm được luồng màn hình (micro giả phát một nốt); việc tách nốt được kiểm bằng unit test với chuỗi cao độ tổng hợp. Cần bạn thử trên đàn thật, nhất là kéo legato nhanh.
+- Quy ngón theo cách bấm thế 1 phổ biến (ưu tiên dây buông); nếu bạn bấm ngón 4 thay dây buông thì ô hiển thị vẫn là dây buông.
+
 ## V5 · Tầng 3 đầy đủ
 
 **Đã làm** (FR-ID-03, FR-ID-04, FR-ID-05)

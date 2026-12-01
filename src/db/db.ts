@@ -3,6 +3,7 @@ import type {
   AssessmentRecord,
   PlayTakeRecord,
   SessionRecord,
+  ScaleTakeRecord,
   SettingsRecord,
   SkillStateRecord,
   TrialRecord,
@@ -15,6 +16,7 @@ export type VetDatabase = Dexie & {
   assessments: EntityTable<AssessmentRecord, 'id'>
   playTakes: EntityTable<PlayTakeRecord, 'id'>
   skillState: EntityTable<SkillStateRecord, 'id'>
+  scaleTakes: EntityTable<ScaleTakeRecord, 'id'>
 }
 
 export const DB_NAME = 'violin-ear-trainer'
@@ -30,6 +32,8 @@ export function createDatabase(name: string = DB_NAME): VetDatabase {
     playTakes: 'id, sessionId, createdAt',
     skillState: 'id',
   })
+  // v1 (2026-12): scale takes for FR-PL-05. Existing tables are unchanged.
+  db.version(2).stores({ scaleTakes: 'id, createdAt' })
   return db
 }
 

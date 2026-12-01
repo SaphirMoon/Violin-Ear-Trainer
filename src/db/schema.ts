@@ -1,6 +1,7 @@
 import type { Timbre } from '../audio/timbres'
 import type { IntervalName, Temperament } from '../theory/intervals'
 import type { NoteNaming } from '../theory/notes'
+import type { KeyId } from '../theory/keys'
 import type { RegisterId } from '../theory/ranges'
 import type { SessionBlock } from '../training/sessionPlan'
 import type { Judgement } from '../training/judgement'
@@ -84,6 +85,18 @@ export interface PlayTakeRecord extends BaseRecord {
   selfJudgement: Judgement
   actualJudgement: Judgement
   matched: boolean
+}
+
+/** One played scale (FR-PL-05). */
+export interface ScaleTakeRecord extends BaseRecord {
+  sessionId?: string
+  key: KeyId
+  octaves: 1 | 2
+  /** Every expected note with its deviation from equal temperament (null = not found). */
+  notes: { midi: number; cents: number | null }[]
+  found: number
+  total: number
+  meanAbsCents: number | null
 }
 
 export interface SkillStateRecord extends BaseRecord {

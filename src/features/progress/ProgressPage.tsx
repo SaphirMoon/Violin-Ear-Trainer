@@ -32,6 +32,8 @@ import { formatCents, formatPercent, formatShortDate } from '../../ui/format'
 import { Glass } from '../../ui/Glass'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
+import { FingerHeatmap } from '../play/FingerHeatmap'
+import { fingerHeatmap } from '../../training/scale'
 
 /** Series colours, validated for the dark surface (dataviz validate_palette: all checks pass). */
 const SERIES = { sine: '#2a9d8f', violin: '#cf7f24' } as const
@@ -93,6 +95,7 @@ export function ProgressPage() {
     [],
   )
   const takes = useLiveQuery(() => db.playTakes.orderBy('createdAt').toArray(), [])
+  const scaleTakes = useLiveQuery(() => db.scaleTakes.toArray(), [])
   const activity = useLiveQuery(async () => {
     const [t, p] = await Promise.all([
       db.trials.orderBy('createdAt').keys(),
@@ -360,6 +363,14 @@ export function ProgressPage() {
                 </LineChart>
               </ResponsiveContainer>
             </div>
+          )}
+        </Section>
+
+        <Section title="Bài gam: nốt hay phô theo dây và ngón">
+          {(scaleTakes ?? []).length === 0 ? (
+            <Empty text="Chưa có lượt gam nào." href={hrefFor('play')} action="Tập gam" />
+          ) : (
+            <FingerHeatmap cells={fingerHeatmap((scaleTakes ?? []).flatMap((t) => t.notes))} />
           )}
         </Section>
 

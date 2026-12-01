@@ -7,6 +7,7 @@ import {
   type BaseRecord,
   type ModuleId,
   type PlayTakeRecord,
+  type ScaleTakeRecord,
   type SessionRecord,
   type SettingsRecord,
   type SkillStateRecord,
@@ -109,6 +110,15 @@ export async function startSession(
 
 export async function endSession(db: VetDatabase, id: string, now: number = Date.now()) {
   await db.sessions.update(id, { endedAt: now, updatedAt: now })
+}
+
+export async function addScaleTake(
+  db: VetDatabase,
+  fields: Fields<ScaleTakeRecord>,
+): Promise<ScaleTakeRecord> {
+  const record = newRecord<ScaleTakeRecord>(fields)
+  await db.scaleTakes.add(record)
+  return record
 }
 
 // ---------- Adaptive state ----------

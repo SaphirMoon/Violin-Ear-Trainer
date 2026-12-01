@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { getDatabase } from '../db/db'
-import { addPlayTake, addTrial, endSession, startSession } from '../db/repo'
-import type { PlayTakeRecord, TrialRecord } from '../db/schema'
+import { addPlayTake, addScaleTake, addTrial, endSession, startSession } from '../db/repo'
+import type { PlayTakeRecord, ScaleTakeRecord, TrialRecord } from '../db/schema'
 import { BREAK_AFTER_MS, continuousPracticeStart } from '../training/progress'
 import { DEFAULT_SESSION_BLOCKS, type SessionBlock } from '../training/sessionPlan'
 import { TIER_ROUTES, hrefFor, type RouteId } from './routes'
@@ -107,6 +107,12 @@ export function recordTrial(fields: Fields<TrialRecord>) {
   const { active, noteActivity } = useSession.getState()
   noteActivity()
   return addTrial(getDatabase(), { ...fields, sessionId: active?.id })
+}
+
+export function recordScaleTake(fields: Fields<ScaleTakeRecord>) {
+  const { active, noteActivity } = useSession.getState()
+  noteActivity()
+  return addScaleTake(getDatabase(), { ...fields, sessionId: active?.id })
 }
 
 export function recordTake(fields: Fields<PlayTakeRecord>) {
