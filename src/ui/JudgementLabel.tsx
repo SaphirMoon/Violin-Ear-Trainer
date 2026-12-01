@@ -5,7 +5,7 @@ export function JudgementLabel({ judgement }: { judgement: Judgement }) {
   return (
     <span className="flex flex-col items-center leading-tight">
       <span>{JUDGEMENT_LABELS[judgement]}</span>
-      <span className="text-xs font-medium text-ivory-dim">{JUDGEMENT_HINTS[judgement]}</span>
+      <span className="text-xs font-medium text-fg-dim">{JUDGEMENT_HINTS[judgement]}</span>
     </span>
   )
 }

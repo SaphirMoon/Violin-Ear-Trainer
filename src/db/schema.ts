@@ -21,6 +21,9 @@ export interface BaseRecord {
 
 export type ModuleId = 'assess' | 'discrim' | 'inton' | 'ident' | 'play'
 
+/** Colour theme: follow the operating system, or force dark / light. */
+export type ThemePreference = 'system' | 'dark' | 'light'
+
 export interface SettingsRecord extends BaseRecord {
   id: 'settings'
   a4Hz: number
@@ -34,6 +37,8 @@ export interface SettingsRecord extends BaseRecord {
   persistRequestedAt?: number
   /** Last JSON export (FR-ST-04 backup reminder). */
   lastBackupAt?: number
+  /** Colour theme; missing in records saved before the theme setting existed (= system). */
+  theme?: ThemePreference
   /** Last time the user changed a setting (internal bookkeeping fields do not count). */
   editedAt?: number
 }
@@ -114,4 +119,5 @@ export const DEFAULT_SETTINGS: Omit<SettingsRecord, keyof BaseRecord> = {
   noteNaming: 'letter',
   inTuneToleranceCents: 10,
   outputLatencyMs: 0,
+  theme: 'system',
 }

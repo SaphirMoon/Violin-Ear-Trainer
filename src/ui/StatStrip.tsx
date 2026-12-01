@@ -1,20 +1,18 @@
-import { Glass } from './Glass'
-
 export interface Stat {
   label: string
   value: string
 }
 
-/** Compact row of session numbers shown above an exercise. */
+/** Session numbers shown above an exercise: big narrow figures, small labels, no box. */
 export function StatStrip({ stats }: { stats: readonly Stat[] }) {
   return (
-    <Glass variant="card" className="mb-4 grid grid-cols-3 divide-x divide-white/10 py-3">
+    <dl className="mb-8 flex flex-wrap gap-x-10 gap-y-4">
       {stats.map((s) => (
-        <div key={s.label} className="px-4 text-center">
-          <p className="display-number text-2xl font-semibold">{s.value}</p>
-          <p className="text-xs text-ivory-dim">{s.label}</p>
+        <div key={s.label} className="flex flex-col-reverse">
+          <dt className="text-xs text-fg-dim">{s.label}</dt>
+          <dd className="display-number m-0 text-[2rem] leading-tight font-semibold">{s.value}</dd>
         </div>
       ))}
-    </Glass>
+    </dl>
   )
 }

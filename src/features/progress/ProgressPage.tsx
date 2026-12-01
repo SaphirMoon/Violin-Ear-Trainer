@@ -31,7 +31,7 @@ import {
   thresholdSeries,
 } from '../../training/progress'
 import { formatCents, formatPercent, formatShortDate } from '../../ui/format'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
 import { FingerHeatmap } from '../play/FingerHeatmap'
@@ -39,45 +39,45 @@ import { fingerHeatmap } from '../../training/scale'
 
 /** Series colours, validated for the dark surface (dataviz validate_palette: all checks pass). */
 const SERIES = { sine: '#2a9d8f', violin: '#cf7f24' } as const
-const AXIS = { fill: 'rgb(245 237 225 / 0.6)', fontSize: 12 }
-const GRID = 'rgb(245 237 225 / 0.08)'
+const AXIS = { fill: 'var(--c-fg-dim)', fontSize: 12 }
+const GRID = 'var(--c-line)'
 const DAY_MS = 86_400_000
 
 const tooltipStyle = {
   contentStyle: {
-    background: 'rgb(28 20 17 / 0.92)',
-    border: '1px solid rgb(255 245 230 / 0.16)',
+    background: 'var(--c-surface)',
+    border: '1px solid var(--c-line)',
     borderRadius: 12,
-    color: 'var(--color-ivory)',
+    color: 'var(--c-fg)',
   },
-  labelStyle: { color: 'var(--color-ivory)' },
-  itemStyle: { color: 'var(--color-ivory)' },
+  labelStyle: { color: 'var(--c-fg)' },
+  itemStyle: { color: 'var(--c-fg)' },
 }
 
 function StatTile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <Glass variant="card" className="p-4">
-      <p className="text-sm text-ivory-dim">{label}</p>
+    <Surface variant="card" className="p-4">
+      <p className="text-sm text-fg-dim">{label}</p>
       <p className="display-number mt-1 text-3xl font-semibold">{value}</p>
-      {note && <p className="mt-1 text-xs text-ivory-faint">{note}</p>}
-    </Glass>
+      {note && <p className="mt-1 text-xs text-fg-faint">{note}</p>}
+    </Surface>
   )
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Glass className="p-5 sm:p-6">
+    <Surface className="p-5 sm:p-6">
       <h2 className="mb-4 font-display text-xl font-semibold tracking-tight">{title}</h2>
       {children}
-    </Glass>
+    </Surface>
   )
 }
 
 function Empty({ text, href, action }: { text: string; href: string; action: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-[16px] border border-dashed border-white/15 p-4">
-      <p className="flex-1 text-sm text-ivory-dim">{text}</p>
-      <a href={href} className="btn btn--glass min-h-10 text-sm">
+    <div className="flex flex-wrap items-center gap-3 rounded-[16px] border border-dashed border-line p-4">
+      <p className="flex-1 text-sm text-fg-dim">{text}</p>
+      <a href={href} className="btn btn--quiet min-h-10 text-sm">
         {action}
       </a>
     </div>
@@ -207,7 +207,7 @@ export function ProgressPage() {
                     <YAxis tick={AXIS} stroke={GRID} unit="" width={40} domain={[0, 'auto']} />
                     <ReferenceLine
                       y={15}
-                      stroke="rgb(245 237 225 / 0.35)"
+                      stroke="var(--c-line-strong)"
                       strokeDasharray="4 4"
                       label={{
                         value: 'Mục tiêu 15',
@@ -233,7 +233,7 @@ export function ProgressPage() {
                       dataKey="sine"
                       stroke={SERIES.sine}
                       strokeWidth={2}
-                      dot={{ r: 4, strokeWidth: 2, stroke: 'rgb(28 20 17)', fill: SERIES.sine }}
+                      dot={{ r: 4, strokeWidth: 2, stroke: 'var(--c-ground)', fill: SERIES.sine }}
                       connectNulls
                     />
                     <Line
@@ -241,17 +241,17 @@ export function ProgressPage() {
                       dataKey="violin"
                       stroke={SERIES.violin}
                       strokeWidth={2}
-                      dot={{ r: 4, strokeWidth: 2, stroke: 'rgb(28 20 17)', fill: SERIES.violin }}
+                      dot={{ r: 4, strokeWidth: 2, stroke: 'var(--c-ground)', fill: SERIES.violin }}
                       connectNulls
                     />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
-              <details className="mt-3 text-sm text-ivory-dim">
+              <details className="mt-3 text-sm text-fg-dim">
                 <summary className="cursor-pointer">Xem dạng bảng</summary>
                 <table className="mt-2 w-full">
                   <thead>
-                    <tr className="text-left text-ivory-faint">
+                    <tr className="text-left text-fg-faint">
                       <th className="py-1 font-medium">Ngày</th>
                       <th className="py-1 text-right font-medium">Sóng sine</th>
                       <th className="py-1 text-right font-medium">Violin</th>
@@ -259,7 +259,7 @@ export function ProgressPage() {
                   </thead>
                   <tbody>
                     {series.map((p) => (
-                      <tr key={p.date} className="border-t border-white/8">
+                      <tr key={p.date} className="border-t border-line">
                         <td className="py-1">{formatShortDate(p.date)}</td>
                         <td className="py-1 text-right tabular-nums">
                           {p.sine ? `${formatCents(p.sine)} cent` : '–'}
@@ -292,7 +292,7 @@ export function ProgressPage() {
                   <YAxis tick={AXIS} stroke={GRID} domain={[0, 100]} unit="%" width={52} />
                   <ReferenceLine
                     y={80}
-                    stroke="rgb(245 237 225 / 0.35)"
+                    stroke="var(--c-line-strong)"
                     strokeDasharray="4 4"
                     label={{
                       value: 'Mục tiêu 80%',
@@ -303,7 +303,7 @@ export function ProgressPage() {
                   />
                   <Tooltip
                     {...tooltipStyle}
-                    cursor={{ fill: 'rgb(255 255 255 / 0.05)' }}
+                    cursor={{ fill: 'var(--c-raised)' }}
                     formatter={(v, _n, item) => [
                       v === null
                         ? 'Chưa có lượt'
@@ -339,7 +339,7 @@ export function ProgressPage() {
                   <YAxis tick={AXIS} stroke={GRID} domain={[0, 100]} unit="%" width={52} />
                   <ReferenceLine
                     y={70}
-                    stroke="rgb(245 237 225 / 0.35)"
+                    stroke="var(--c-line-strong)"
                     strokeDasharray="4 4"
                     label={{
                       value: 'Mục tiêu 70%',
@@ -361,7 +361,7 @@ export function ProgressPage() {
                     dataKey="pct"
                     stroke={SERIES.violin}
                     strokeWidth={2}
-                    dot={{ r: 4, strokeWidth: 2, stroke: 'rgb(28 20 17)', fill: SERIES.violin }}
+                    dot={{ r: 4, strokeWidth: 2, stroke: 'var(--c-ground)', fill: SERIES.violin }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -378,13 +378,13 @@ export function ProgressPage() {
         </Section>
 
         <Section title="Thiên lệch khi trả lời">
-          <p className="mb-4 text-sm text-ivory-dim">
+          <p className="mb-4 text-sm text-fg-dim">
             Thiên lệch là thói quen nghiêng về một đáp án khi chưa chắc, ví dụ hay chọn "Già" dù nốt
             đúng. Biết mình nghiêng về phía nào giúp bạn nghe kỹ hơn trước khi chọn.
           </p>
           {(biases ?? []).length === 0 ? (
             <p
-              className="rounded-[16px] border border-dashed border-white/15 p-4 text-sm text-ivory-dim"
+              className="rounded-[16px] border border-dashed border-line p-4 text-sm text-fg-dim"
               data-testid="bias-empty"
             >
               Chưa thấy thiên lệch rõ. App cần khoảng {MIN_ANSWERS} câu trả lời cho mỗi loại bài mới
@@ -393,9 +393,9 @@ export function ProgressPage() {
           ) : (
             <ul className="grid gap-2" data-testid="bias-list">
               {(biases ?? []).map((b) => (
-                <li key={b.id} className="rounded-[16px] bg-white/6 p-4 text-sm">
+                <li key={b.id} className="rounded-[16px] bg-raised p-4 text-sm">
                   <span className="block">{b.message}</span>
-                  <span className="mt-1 block text-xs text-ivory-faint">
+                  <span className="mt-1 block text-xs text-fg-faint">
                     Dựa trên {b.n} câu trả lời gần đây.
                   </span>
                 </li>
@@ -413,7 +413,7 @@ export function ProgressPage() {
               <li
                 key={d.key}
                 title={`${formatShortDate(d.date)}: ${d.practiced ? 'có tập' : 'không tập'}`}
-                className={`aspect-square rounded-[6px] ${d.practiced ? '' : 'bg-white/8'}`}
+                className={`aspect-square rounded-[6px] ${d.practiced ? '' : 'bg-raised'}`}
                 style={d.practiced ? { background: SERIES.sine } : undefined}
               >
                 <span className="sr-only">
@@ -422,7 +422,7 @@ export function ProgressPage() {
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-xs text-ivory-faint">Mỗi ô là một ngày, ô màu là ngày có tập.</p>
+          <p className="mt-3 text-xs text-fg-faint">Mỗi ô là một ngày, ô màu là ngày có tập.</p>
         </Section>
       </div>
     </section>

@@ -10,9 +10,9 @@ const STRING_LABELS = { G: 'Dây Sol', D: 'Dây Rê', A: 'Dây La', E: 'Dây Mi'
  */
 function cellStyle(cents: number) {
   const t = Math.min(1, Math.abs(cents) / 20)
-  if (t < 0.15) return { background: 'rgb(245 237 225 / 0.08)' }
-  const rgb = cents < 0 ? '125 180 230' : '240 140 106'
-  return { background: `rgb(${rgb} / ${0.15 + 0.55 * t})` }
+  if (t < 0.15) return { background: 'var(--c-raised)' }
+  const hue = cents < 0 ? 'var(--c-flat)' : 'var(--c-sharp)'
+  return { background: `color-mix(in srgb, ${hue} ${Math.round(15 + 55 * t)}%, transparent)` }
 }
 
 /** FR-PL-05: which string/finger combinations tend to be flat or sharp. */
@@ -24,7 +24,7 @@ export function FingerHeatmap({ cells }: { cells: readonly HeatCell[] }) {
       <table className="w-full table-fixed border-separate border-spacing-1 text-center text-sm">
         <caption className="sr-only">Độ lệch trung bình theo dây và ngón, cent</caption>
         <thead>
-          <tr className="text-xs text-ivory-faint">
+          <tr className="text-xs text-fg-faint">
             <th className="w-20 font-medium" />
             {FINGERS.map((f) => (
               <th key={f} className="font-medium">
@@ -36,14 +36,14 @@ export function FingerHeatmap({ cells }: { cells: readonly HeatCell[] }) {
         <tbody>
           {[...STRINGS].reverse().map((s) => (
             <tr key={s}>
-              <th className="text-left text-xs font-medium text-ivory-dim">{STRING_LABELS[s]}</th>
+              <th className="text-left text-xs font-medium text-fg-dim">{STRING_LABELS[s]}</th>
               {FINGERS.map((f) => {
                 const cell = find(s, f)
                 return (
                   <td
                     key={f}
                     className="h-12 rounded-[10px]"
-                    style={cell ? cellStyle(cell.meanCents) : { background: 'rgb(0 0 0 / 0.12)' }}
+                    style={cell ? cellStyle(cell.meanCents) : { background: 'var(--c-sunken)' }}
                     title={
                       cell
                         ? `${STRING_LABELS[s]}, ${FINGER_LABELS[f]}: ${cell.count} nốt`
@@ -56,12 +56,10 @@ export function FingerHeatmap({ cells }: { cells: readonly HeatCell[] }) {
                           {cell.meanCents > 0.5 ? '+' : cell.meanCents < -0.5 ? '−' : ''}
                           {formatCents(cell.meanCents)}
                         </span>
-                        <span className="block text-[0.65rem] text-ivory-dim">
-                          {cell.count} nốt
-                        </span>
+                        <span className="block text-[0.65rem] text-fg-dim">{cell.count} nốt</span>
                       </>
                     ) : (
-                      <span className="text-ivory-faint">–</span>
+                      <span className="text-fg-faint">–</span>
                     )}
                   </td>
                 )
@@ -70,7 +68,7 @@ export function FingerHeatmap({ cells }: { cells: readonly HeatCell[] }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-ivory-dim">
+      <p className="mt-2 text-xs text-fg-dim">
         Số là độ lệch trung bình (cent). Ô xanh lạnh: hay non (thấp hơn ♭); ô cam: hay già (cao hơn
         ♯); ô nhạt: gần đúng.
       </p>

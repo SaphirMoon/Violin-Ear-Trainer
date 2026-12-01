@@ -15,13 +15,15 @@ export function TunerHistory({ points }: { points: { current: HistoryPoint[] } }
 
   useEffect(() => {
     let raf = 0
-    const css = getComputedStyle(document.documentElement)
-    const color = {
-      good: css.getPropertyValue('--color-in-tune').trim(),
-      close: css.getPropertyValue('--color-caution').trim(),
-      off: css.getPropertyValue('--color-sharp').trim(),
-    }
     const draw = () => {
+      // Read the theme's colours every frame so a dark/light switch applies at once.
+      const css = getComputedStyle(document.documentElement)
+      const token = (name: string) => css.getPropertyValue(name).trim()
+      const color = {
+        good: token('--c-in-tune'),
+        close: token('--c-caution'),
+        off: token('--c-sharp'),
+      }
       const el = canvas.current
       const ctx = el?.getContext('2d')
       if (el && ctx) {
@@ -37,9 +39,11 @@ export function TunerHistory({ points }: { points: { current: HistoryPoint[] } }
         const y = (c: number) =>
           h / 2 - (Math.max(-RANGE, Math.min(RANGE, c)) / RANGE) * (h / 2 - 4)
         // ±5 band and centre line.
-        ctx.fillStyle = 'rgba(139, 212, 154, 0.12)'
+        ctx.globalAlpha = 0.14
+        ctx.fillStyle = color.good
         ctx.fillRect(0, y(5), w, y(-5) - y(5))
-        ctx.strokeStyle = 'rgba(245, 237, 225, 0.18)'
+        ctx.globalAlpha = 1
+        ctx.strokeStyle = token('--c-line-strong')
         ctx.beginPath()
         ctx.moveTo(0, h / 2)
         ctx.lineTo(w, h / 2)
@@ -71,7 +75,7 @@ export function TunerHistory({ points }: { points: { current: HistoryPoint[] } }
   return (
     <canvas
       ref={canvas}
-      className="h-32 w-full rounded-[16px] bg-black/20"
+      className="h-32 w-full rounded-[16px] bg-sunken"
       role="img"
       aria-label="Độ lệch cent trong 10 giây gần nhất"
     />

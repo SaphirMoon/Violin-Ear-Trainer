@@ -24,5 +24,6 @@ test('a full threshold assessment runs, saves and shows on home (FR-AS-01..03)',
   await expect(page.getByRole('img', { name: /Độ lệch qua \d+ lượt/ })).toBeVisible()
 
   await page.getByRole('link', { name: 'Về trang chủ' }).click()
-  await expect(page.getByText(/Ngưỡng gần nhất: [\d.]+ cent/)).toBeVisible()
+  await expect(page.getByText('Ngưỡng gần nhất')).toBeVisible()
+  await expect(page.getByText(/^[\d,]+ cent$/)).toBeVisible()
 })

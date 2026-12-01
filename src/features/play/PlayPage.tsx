@@ -30,7 +30,7 @@ import {
 } from '../../training/playJudge'
 import { defaultRng } from '../../training/rng'
 import { formatPercent } from '../../ui/format'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { JudgementLabel } from '../../ui/JudgementLabel'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
@@ -54,9 +54,9 @@ const COMPARE_BUTTONS: { mode: CompareMode; label: string; icon: typeof Mic }[] 
 ]
 
 const ANSWERS: { judgement: Judgement; key: string; icon: typeof ArrowLeft; tone: string }[] = [
-  { judgement: 'flat', key: 'ArrowLeft', icon: ArrowLeft, tone: 'text-flat' },
-  { judgement: 'in-tune', key: 'ArrowDown', icon: ArrowDown, tone: 'text-in-tune' },
-  { judgement: 'sharp', key: 'ArrowRight', icon: ArrowRight, tone: 'text-sharp' },
+  { judgement: 'flat', key: 'ArrowLeft', icon: ArrowLeft, tone: 'text-fg-faint' },
+  { judgement: 'in-tune', key: 'ArrowDown', icon: ArrowDown, tone: 'text-fg-faint' },
+  { judgement: 'sharp', key: 'ArrowRight', icon: ArrowRight, tone: 'text-fg-faint' },
 ]
 
 /** Detection window around the target: wide enough for bad intonation, narrow enough to ignore a fifth-below drone. */
@@ -230,7 +230,7 @@ export function PlayPage() {
   if (scaleRun) {
     return (
       <section aria-labelledby="page-title">
-        <PageHeader heading="Tự nghe" tier={4} />
+        <PageHeader heading="Tự nghe" />
         <ScalePractice
           keyId={scaleKey}
           octaves={scaleOctaves}
@@ -247,7 +247,7 @@ export function PlayPage() {
     const hearing = mic.latest?.hz != null
     return (
       <section aria-labelledby="page-title">
-        <PageHeader heading="Tự nghe" tier={4} />
+        <PageHeader heading="Tự nghe" />
         <StatStrip
           stats={[
             { label: 'Nốt trong buổi', value: String(session.length) },
@@ -258,9 +258,9 @@ export function PlayPage() {
             { label: 'Ngưỡng đúng (cent)', value: `±${inTuneToleranceCents}` },
           ]}
         />
-        <Glass className="p-6 sm:p-8">
+        <Surface className="p-6 sm:p-8">
           <div className="text-center">
-            <p className="text-sm text-ivory-dim">
+            <p className="text-sm text-fg-dim">
               {target.droneInterval ? 'Kéo nốt này trên âm nền' : 'Kéo nốt này'}
             </p>
             <p
@@ -274,12 +274,12 @@ export function PlayPage() {
           {phase === 'take' && (
             <>
               <p
-                className="mt-5 flex items-center justify-center gap-2 text-sm text-ivory-dim"
+                className="mt-5 flex items-center justify-center gap-2 text-sm text-fg-dim"
                 aria-live="polite"
               >
                 <span
                   aria-hidden="true"
-                  className={`size-2.5 rounded-full ${hearing ? 'bg-in-tune' : 'bg-white/20'}`}
+                  className={`size-2.5 rounded-full ${hearing ? 'bg-in-tune' : 'bg-raised'}`}
                 />
                 {hearing ? 'Đang nghe thấy nốt' : 'Kéo và giữ khoảng 2 giây, rồi tự chấm'}
               </p>
@@ -289,7 +289,7 @@ export function PlayPage() {
                   <button
                     key={judgement}
                     type="button"
-                    className="btn btn--glass btn--answer flex-col gap-1"
+                    className="btn btn--quiet btn--answer flex-col gap-1"
                     onClick={() => judge(judgement)}
                   >
                     <Icon aria-hidden="true" className={`size-5 ${tone}`} />
@@ -309,19 +309,19 @@ export function PlayPage() {
               </p>
               <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
                 <div>
-                  <dt className="text-xs text-ivory-dim">Bạn chấm</dt>
+                  <dt className="text-xs text-fg-dim">Bạn chấm</dt>
                   <dd className="text-lg font-semibold">
                     {judgementText(result.take.selfJudgement)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-ivory-dim">Micro đo</dt>
+                  <dt className="text-xs text-fg-dim">Micro đo</dt>
                   <dd className="display-number text-2xl font-semibold" data-testid="play-cents">
                     {signedCents(result.take.medianCents)} cent
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-ivory-dim">Tức là</dt>
+                  <dt className="text-xs text-fg-dim">Tức là</dt>
                   <dd className="text-lg font-semibold">
                     {judgementText(result.take.actualJudgement)}
                   </dd>
@@ -334,21 +334,21 @@ export function PlayPage() {
                   medianCents={result.take.medianCents}
                 />
               </div>
-              <div className="mt-5 rounded-[18px] border border-white/10 bg-black/15 p-4">
+              <div className="mt-5 rounded-[18px] border border-line bg-sunken p-4">
                 <p className="text-sm font-semibold">So sánh với nốt đúng</p>
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {COMPARE_BUTTONS.map(({ mode, label, icon: Icon }) => (
                     <button
                       key={mode}
                       type="button"
-                      className="btn btn--glass min-h-12 px-3 text-sm"
+                      className="btn btn--quiet min-h-12 px-3 text-sm"
                       onClick={() => compare(mode)}
                     >
                       <Icon aria-hidden="true" className="size-4" /> {label}
                     </button>
                   ))}
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-ivory-dim">
+                <p className="mt-3 text-xs leading-relaxed text-fg-dim">
                   Khi chồng hai âm, nếu nghe tiếng "đập" nhịp nhàng là bạn đang lệch; đập càng nhanh
                   thì lệch càng nhiều. Bản ghi dài{' '}
                   <span data-testid="play-recording-seconds">
@@ -364,13 +364,13 @@ export function PlayPage() {
             {phase === 'take' && (
               <button
                 type="button"
-                className="btn btn--glass"
+                className="btn btn--quiet"
                 onClick={() => void listenToReference()}
               >
                 <Volume2 aria-hidden="true" className="size-4" /> Nghe nốt mẫu
               </button>
             )}
-            <button type="button" className="btn btn--glass" onClick={retry}>
+            <button type="button" className="btn btn--quiet" onClick={retry}>
               <RotateCcw aria-hidden="true" className="size-4" /> Kéo lại
             </button>
             {phase === 'result' && (
@@ -379,13 +379,13 @@ export function PlayPage() {
               </button>
             )}
           </div>
-          <p className="mt-4 text-sm text-ivory-faint">
+          <p className="mt-4 text-sm text-fg-faint">
             Phím ← non, ↓ đúng, → già. R kéo lại, Enter sang nốt tiếp. Sau khi chấm: P nghe lại bạn
             kéo, N nghe nốt đúng, A xen kẽ, O chồng hai âm.
           </p>
           {message && <p className="mt-3 text-sm text-sharp">{message}</p>}
-        </Glass>
-        <button type="button" className="btn btn--glass mt-4" onClick={finish}>
+        </Surface>
+        <button type="button" className="btn btn--quiet mt-4" onClick={finish}>
           Kết thúc buổi
         </button>
       </section>
@@ -396,22 +396,22 @@ export function PlayPage() {
     <section aria-labelledby="page-title">
       <PageHeader
         heading="Tự nghe"
-        tier={4}
+
         summary="App chọn một nốt, bạn kéo và giữ nốt đó, tự chấm non, đúng hay già. Chỉ sau khi bạn chấm, app mới hiện số cent micro đo được."
       />
       <div className="grid gap-3">
-        <Glass variant="card" className="flex items-start gap-3 p-4">
+        <Surface variant="card" className="flex items-start gap-3 p-4">
           <Headphones
             aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0 text-amber"
+            className="mt-0.5 size-5 shrink-0 text-brand-text"
             strokeWidth={1.75}
           />
-          <p className="text-sm leading-relaxed text-ivory-dim">
+          <p className="text-sm leading-relaxed text-fg-dim">
             Đặt máy gần đàn. Nếu bật âm nền, hãy nghe âm nền qua tai nghe một bên để loa không lọt
             vào micro. Với âm nền, nốt đúng được tính theo tỉ lệ thuần.
           </p>
-        </Glass>
-        <Glass className="grid gap-6 p-6 sm:p-8">
+        </Surface>
+        <Surface className="grid gap-6 p-6 sm:p-8">
           <Segmented<'single' | 'scale'>
             label="Bài"
             options={[
@@ -474,7 +474,7 @@ export function PlayPage() {
                 >
                   <Mic aria-hidden="true" className="size-4" /> Bắt đầu
                 </button>
-                <p className="text-sm text-ivory-dim">
+                <p className="text-sm text-fg-dim">
                   {overall === null
                     ? 'Chưa có lượt nào.'
                     : `Độ khớp ${(recent ?? []).length} lượt gần nhất: ${formatPercent(overall)}`}
@@ -483,7 +483,7 @@ export function PlayPage() {
             </>
           )}
           {message && <p className="text-sm text-sharp">{message}</p>}
-        </Glass>
+        </Surface>
       </div>
     </section>
   )

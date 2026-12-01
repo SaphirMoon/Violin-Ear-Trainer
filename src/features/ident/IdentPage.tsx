@@ -34,7 +34,7 @@ import { defaultRng } from '../../training/rng'
 import { itemWeights } from '../../training/spaced'
 import { createStaircase, recordAnswer, type StaircaseState } from '../../training/staircase'
 import { formatCents, formatPercent } from '../../ui/format'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { JudgementLabel } from '../../ui/JudgementLabel'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
@@ -81,12 +81,12 @@ interface Feedback {
 function KeyContextExplainer({ keyId, naming }: { keyId: KeyId; naming: NoteNaming }) {
   const n = (d: Degree) => degreeName(keyId, d, naming)
   return (
-    <Glass variant="card" className="mb-4 p-5">
+    <Surface variant="card" className="mb-4 p-5">
       <details>
         <summary className="cursor-pointer font-semibold">
           Bậc là gì, vì sao phải nghe giọng trước?
         </summary>
-        <div className="mt-3 grid gap-2 text-sm leading-relaxed text-ivory-dim">
+        <div className="mt-3 grid gap-2 text-sm leading-relaxed text-fg-dim">
           <p>
             Bậc là vị trí của nốt trong gam. Ở {KEYS[keyId].label}: {n(1)} là bậc 1 (chủ âm), {n(2)}{' '}
             bậc 2, {n(3)} bậc 3 … {n(7)} bậc 7.
@@ -97,21 +97,21 @@ function KeyContextExplainer({ keyId, naming }: { keyId: KeyId; naming: NoteNami
             biết chủ âm trước khi đoán.
           </p>
           <p>
-            <span className="font-medium text-ivory">Rải hợp âm 1–3–5–8</span>: chơi lần lượt {n(1)}
-            , {n(3)}, {n(5)} rồi {n(1)} cao hơn một quãng 8. Dễ nghe nhất nếu chưa quen hợp âm.
+            <span className="font-medium text-fg">Rải hợp âm 1–3–5–8</span>: chơi lần lượt {n(1)},{' '}
+            {n(3)}, {n(5)} rồi {n(1)} cao hơn một quãng 8. Dễ nghe nhất nếu chưa quen hợp âm.
           </p>
           <p>
-            <span className="font-medium text-ivory">Hợp âm I–IV–V–I</span>: hợp âm là nhiều nốt
-            vang cùng lúc. Chuỗi bốn hợp âm này là cách quen thuộc nhất để "chốt" giọng.
+            <span className="font-medium text-fg">Hợp âm I–IV–V–I</span>: hợp âm là nhiều nốt vang
+            cùng lúc. Chuỗi bốn hợp âm này là cách quen thuộc nhất để "chốt" giọng.
           </p>
           <p>
-            <span className="font-medium text-ivory">Âm nền chủ âm</span>: nốt {n(1)} vang liên tục,
+            <span className="font-medium text-fg">Âm nền chủ âm</span>: nốt {n(1)} vang liên tục,
             giống như kéo dây buông.
           </p>
           <p>Mẹo: hát thầm từ chủ âm đi lên từng bậc tới nốt vừa nghe rồi đếm.</p>
         </div>
       </details>
-    </Glass>
+    </Surface>
   )
 }
 
@@ -329,7 +329,7 @@ export function IdentPage() {
   if (intervalRun) {
     return (
       <section aria-labelledby="page-title">
-        <PageHeader heading="Nhận diện" tier={3} />
+        <PageHeader heading="Nhận diện" />
         <IntervalPractice
           intervals={INTERVAL_ID_SETS[intervalSet].intervals}
           direction={direction}
@@ -347,7 +347,7 @@ export function IdentPage() {
     const name = (d: Degree) => degreeName(trial.key, d, noteNaming)
     return (
       <section aria-labelledby="page-title">
-        <PageHeader heading="Nhận diện" tier={3} />
+        <PageHeader heading="Nhận diện" />
         <StatStrip
           stats={[
             { label: 'Lượt trong buổi', value: String(results.length) },
@@ -360,7 +360,7 @@ export function IdentPage() {
               : { label: 'Giọng', value: KEYS[trial.key].label.split(' (')[0]! },
           ]}
         />
-        <Glass className="p-6 sm:p-8">
+        <Surface className="p-6 sm:p-8">
           <div className="min-h-14 text-center" aria-live="polite">
             {feedback ? (
               <>
@@ -370,7 +370,7 @@ export function IdentPage() {
                   {feedback.correct ? 'Đúng' : 'Chưa đúng'}
                 </p>
                 {tune ? (
-                  <p className="text-ivory-dim">
+                  <p className="text-fg-dim">
                     Bậc: {feedback.degreeCorrect ? 'đúng' : 'sai'}, đó là bậc {trial.degree} (
                     {name(trial.degree)}). Cao độ: {feedback.tuneCorrect ? 'đúng' : 'sai'}, nốt{' '}
                     {tune.offsetCents === 0
@@ -379,7 +379,7 @@ export function IdentPage() {
                     .
                   </p>
                 ) : (
-                  <p className="text-ivory-dim">
+                  <p className="text-fg-dim">
                     {feedback.correct
                       ? `Bậc ${trial.degree} (${name(trial.degree)}).`
                       : `Đó là bậc ${trial.degree} (${name(trial.degree)}), bạn chọn bậc ${feedback.answer} (${name(feedback.answer)}).`}
@@ -406,13 +406,13 @@ export function IdentPage() {
                   key={d}
                   type="button"
                   className={
-                    'btn btn--glass btn--answer flex-col gap-0 px-2 ' +
+                    'btn btn--quiet btn--answer flex-col gap-0 px-2 ' +
                     (isAnswer
                       ? 'ring-2 ring-in-tune'
                       : isWrongPick
                         ? 'ring-2 ring-sharp'
                         : isPending
-                          ? 'ring-2 ring-amber'
+                          ? 'ring-2 ring-brand'
                           : '')
                   }
                   disabled={feedback !== null}
@@ -421,7 +421,7 @@ export function IdentPage() {
                   aria-label={`Bậc ${d}, ${name(d)}`}
                 >
                   <span className="display-number text-2xl">{d}</span>
-                  <span className="text-xs font-medium text-ivory-dim">{name(d)}</span>
+                  <span className="text-xs font-medium text-fg-dim">{name(d)}</span>
                 </button>
               )
             })}
@@ -434,8 +434,8 @@ export function IdentPage() {
                   key={judgement}
                   type="button"
                   className={
-                    'btn btn--glass btn--answer flex-col gap-1 ' +
-                    (!feedback && pendingJudgement === judgement ? 'ring-2 ring-amber' : '')
+                    'btn btn--quiet btn--answer flex-col gap-1 ' +
+                    (!feedback && pendingJudgement === judgement ? 'ring-2 ring-brand' : '')
                   }
                   disabled={feedback !== null}
                   aria-pressed={pendingJudgement === judgement}
@@ -449,15 +449,15 @@ export function IdentPage() {
           )}
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button type="button" className="btn btn--glass" onClick={replayNote}>
+            <button type="button" className="btn btn--quiet" onClick={replayNote}>
               <RotateCcw aria-hidden="true" className="size-4" /> Nghe lại nốt
             </button>
-            <button type="button" className="btn btn--glass" onClick={replayContext}>
+            <button type="button" className="btn btn--quiet" onClick={replayContext}>
               <Music aria-hidden="true" className="size-4" />
               {REPLAY_CONTEXT_LABELS[context]}
             </button>
             {feedback && !feedback.correct && (
-              <button type="button" className="btn btn--glass" onClick={compare}>
+              <button type="button" className="btn btn--quiet" onClick={compare}>
                 {tune && feedback.degreeCorrect ? 'Nghe lệch rồi đúng' : 'So sánh hai bậc'}
               </button>
             )}
@@ -467,14 +467,14 @@ export function IdentPage() {
               </button>
             )}
           </div>
-          <p className="mt-4 text-sm text-ivory-faint">
+          <p className="mt-4 text-sm text-fg-faint">
             {tune
               ? 'Phím 1–7 chọn bậc, ← ↓ → chọn non / đúng / già (chọn đủ hai phần là chấm). '
               : 'Phím 1–7 để trả lời. '}
             Space nghe lại nốt, K nghe lại giọng, C so sánh, Enter sang lượt tiếp.
           </p>
-        </Glass>
-        <button type="button" className="btn btn--glass mt-4" onClick={finish}>
+        </Surface>
+        <button type="button" className="btn btn--quiet mt-4" onClick={finish}>
           Kết thúc buổi
         </button>
       </section>
@@ -485,11 +485,11 @@ export function IdentPage() {
     <section aria-labelledby="page-title">
       <PageHeader
         heading="Nhận diện"
-        tier={3}
+
         summary="Đoán bậc của nốt trong giọng sau khi nghe chủ âm, vừa đoán bậc vừa nghe phô, hoặc đoán quãng giữa hai nốt."
       />
       {mode !== 'interval' && <KeyContextExplainer keyId={key} naming={noteNaming} />}
-      <Glass className="grid gap-6 p-6 sm:p-8">
+      <Surface className="grid gap-6 p-6 sm:p-8">
         <Segmented<Mode>
           label="Kiểu bài"
           options={(Object.keys(MODE_LABELS) as Mode[]).map((m) => ({
@@ -523,7 +523,7 @@ export function IdentPage() {
         ) : (
           <>
             <div>
-              <p className="mb-2 text-sm text-ivory-dim">Giọng</p>
+              <p className="mb-2 text-sm text-fg-dim">Giọng</p>
               <div className="flex flex-wrap gap-2">
                 {KEY_ORDER.map((k) => {
                   const unlocked = IDENT_KEYS.includes(k)
@@ -536,7 +536,7 @@ export function IdentPage() {
                       onClick={() => setKey(k)}
                       className={
                         'btn min-h-11 px-4 text-sm ' +
-                        (key === k ? 'btn--primary' : 'btn--glass') +
+                        (key === k ? 'btn--primary' : 'btn--quiet') +
                         (unlocked ? '' : ' gap-1.5')
                       }
                     >
@@ -546,7 +546,7 @@ export function IdentPage() {
                   )
                 })}
               </div>
-              <p className="mt-2 text-xs text-ivory-faint">
+              <p className="mt-2 text-xs text-fg-faint">
                 Đô, Fa, Si♭ trưởng và các giọng thứ mở ở bản sau.
               </p>
             </div>
@@ -557,7 +557,7 @@ export function IdentPage() {
               onChange={setContext}
             />
             {mode === 'degree-tune' && (
-              <p className="-mt-3 text-sm text-ivory-dim">
+              <p className="-mt-3 text-sm text-fg-dim">
                 Nốt có thể non, đúng hoặc già. Với âm nền chủ âm, "đúng" theo tỉ lệ thuần; với hợp
                 âm hoặc rải hợp âm, theo bình quân.
               </p>
@@ -568,9 +568,9 @@ export function IdentPage() {
           <button type="button" className="btn btn--primary" onClick={() => void begin()}>
             Bắt đầu
           </button>
-          <p className="text-sm text-ivory-dim">Bậc hoặc quãng hay sai sẽ được hỏi nhiều hơn.</p>
+          <p className="text-sm text-fg-dim">Bậc hoặc quãng hay sai sẽ được hỏi nhiều hơn.</p>
         </div>
-      </Glass>
+      </Surface>
     </section>
   )
 }

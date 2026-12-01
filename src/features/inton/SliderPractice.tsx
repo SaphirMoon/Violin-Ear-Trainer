@@ -17,7 +17,7 @@ import {
   type SliderTrial,
 } from '../../training/sliderTuning'
 import { formatCents } from '../../ui/format'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { StatStrip } from '../../ui/StatStrip'
 import { useHotkeys } from '../../ui/useHotkeys'
 import { useDrone } from '../shared/useDrone'
@@ -151,7 +151,7 @@ export function SliderPractice({
           { label: 'Quãng', value: name.replace('Quãng ', '') },
         ]}
       />
-      <Glass className="p-6 sm:p-8">
+      <Surface className="p-6 sm:p-8">
         <p className="text-center text-lg">
           {name} trên âm nền. Kéo thanh trượt tới khi hai âm hòa vào nhau, hết tiếng phách.
         </p>
@@ -165,9 +165,9 @@ export function SliderPractice({
             disabled={done !== null}
             onChange={(e) => move(Number(e.target.value))}
             aria-label="Chỉnh cao độ nốt đè"
-            className="h-10 w-full accent-amber"
+            className="h-10 w-full accent-brand"
           />
-          <div className="mt-1 flex justify-between text-xs text-ivory-faint" aria-hidden="true">
+          <div className="mt-1 flex justify-between text-xs text-fg-faint" aria-hidden="true">
             <span>thấp hơn ♭</span>
             <span>cao hơn ♯</span>
           </div>
@@ -178,7 +178,7 @@ export function SliderPractice({
             <p className={`text-lg font-semibold ${GRADE_TONE[gradeSlider(done)]}`}>
               {SLIDER_GRADE_LABELS[gradeSlider(done)]}
             </p>
-            <p className="text-ivory-dim" data-testid="slider-result">
+            <p className="text-fg-dim" data-testid="slider-result">
               Bạn dừng ở {signed(done)} cent so với {name.toLowerCase()} thuần
               {judgementOf(done, 3) === 'in-tune'
                 ? ''
@@ -198,7 +198,7 @@ export function SliderPractice({
             </button>
           ) : (
             <>
-              <button type="button" className="btn btn--glass" onClick={previewInTune}>
+              <button type="button" className="btn btn--quiet" onClick={previewInTune}>
                 <Volume2 aria-hidden="true" className="size-4" /> Nghe bản đúng
               </button>
               <button type="button" className="btn btn--primary ml-auto" onClick={next}>
@@ -207,11 +207,11 @@ export function SliderPractice({
             </>
           )}
         </div>
-        <p className="mt-4 text-sm text-ivory-faint">
+        <p className="mt-4 text-sm text-fg-faint">
           Phím ← → chỉnh 1 cent, ↓ ↑ chỉnh 5 cent, Enter xong hoặc sang bài tiếp, C nghe bản đúng.
         </p>
-      </Glass>
-      <button type="button" className="btn btn--glass mt-4" onClick={exit}>
+      </Surface>
+      <button type="button" className="btn btn--quiet mt-4" onClick={exit}>
         Kết thúc buổi
       </button>
     </>

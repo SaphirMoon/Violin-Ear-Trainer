@@ -22,7 +22,7 @@ import {
 import { correctedReactionMs, type PitchDirection } from '../../training/discrimination'
 import { reassessment } from '../../training/milestones'
 import { defaultRng } from '../../training/rng'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { HeadphoneNotice } from '../../ui/HeadphoneNotice'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
@@ -142,7 +142,7 @@ export function AssessPage() {
           summary={`${TIMBRE_LABELS[phase.state.timbre]}, vùng ${REGISTERS[phase.state.register].label}`}
         />
         <div
-          className="mb-6 h-1.5 overflow-hidden rounded-full bg-white/10"
+          className="mb-6 h-1.5 overflow-hidden rounded-full bg-raised"
           role="progressbar"
           aria-label="Tiến độ bài đo"
           aria-valuenow={Math.round(progress * 100)}
@@ -150,11 +150,11 @@ export function AssessPage() {
           aria-valuemax={100}
         >
           <div
-            className="h-full rounded-full bg-amber transition-[width] duration-300"
+            className="h-full rounded-full bg-brand transition-[width] duration-300"
             style={{ width: `${progress * 100}%` }}
           />
         </div>
-        <Glass className="p-6 sm:p-8">
+        <Surface className="p-6 sm:p-8">
           <p className="text-center text-lg" aria-live="polite">
             {feedback === null ? (
               <>Lượt {phase.state.staircase.trials.length + 1}. Âm thứ hai cao hơn hay thấp hơn?</>
@@ -167,26 +167,26 @@ export function AssessPage() {
           <div className="mt-6 grid grid-cols-2 gap-3">
             <button
               type="button"
-              className="btn btn--glass btn--answer"
+              className="btn btn--quiet btn--answer"
               onClick={() => respond('lower')}
             >
               <ArrowDown aria-hidden="true" className="size-6" /> Thấp hơn
             </button>
             <button
               type="button"
-              className="btn btn--glass btn--answer"
+              className="btn btn--quiet btn--answer"
               onClick={() => respond('higher')}
             >
               <ArrowUp aria-hidden="true" className="size-6" /> Cao hơn
             </button>
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
-            <button type="button" className="btn btn--glass" onClick={replay}>
+            <button type="button" className="btn btn--quiet" onClick={replay}>
               <RotateCcw aria-hidden="true" className="size-4" /> Nghe lại
             </button>
-            <p className="text-sm text-ivory-faint">Phím ↑ ↓ để trả lời, Space để nghe lại</p>
+            <p className="text-sm text-fg-faint">Phím ↑ ↓ để trả lời, Space để nghe lại</p>
           </div>
-        </Glass>
+        </Surface>
       </section>
     )
   }
@@ -199,16 +199,16 @@ export function AssessPage() {
           heading="Kết quả đo"
           summary={`${TIMBRE_LABELS[state.timbre]}, vùng ${REGISTERS[state.register].label}, ${result.trialCount} lượt`}
         />
-        <Glass className="p-6 sm:p-8">
+        <Surface className="p-6 sm:p-8">
           <p className="flex items-baseline gap-2">
             <span className="display-number text-[4rem] leading-none font-semibold">
               {formatCents(result.thresholdCents)}
             </span>
-            <span className="text-lg text-ivory-dim">cent</span>
+            <span className="text-lg text-fg-dim">cent</span>
           </p>
           <p className="mt-2 font-medium">{thresholdBand(result.thresholdCents)}</p>
           {previous && (
-            <p className="mt-1 text-sm text-ivory-dim">
+            <p className="mt-1 text-sm text-fg-dim">
               Lần trước ({formatDate(previous.createdAt)}): {formatCents(previous.thresholdCents)}{' '}
               cent
             </p>
@@ -219,7 +219,7 @@ export function AssessPage() {
               thresholdCents={result.thresholdCents}
             />
           </div>
-          <p className="mt-4 text-sm leading-relaxed text-ivory-dim">
+          <p className="mt-4 text-sm leading-relaxed text-fg-dim">
             Một lần đo có sai số khoảng ±25%. Đo thêm một lần rồi lấy trung bình sẽ đáng tin hơn.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -228,16 +228,16 @@ export function AssessPage() {
             </button>
             <button
               type="button"
-              className="btn btn--glass"
+              className="btn btn--quiet"
               onClick={() => setPhase({ kind: 'setup' })}
             >
               Đổi âm sắc hoặc vùng
             </button>
-            <a href={hrefFor('home')} className="btn btn--glass">
+            <a href={hrefFor('home')} className="btn btn--quiet">
               Về trang chủ
             </a>
           </div>
-        </Glass>
+        </Surface>
       </section>
     )
   }
@@ -250,16 +250,16 @@ export function AssessPage() {
       />
       <div className="grid gap-3">
         {reassess.due && (
-          <Glass variant="card" className="p-4 ring-2 ring-amber" role="status">
-            <p className="text-sm text-ivory-dim">
-              <span className="font-semibold text-ivory">Đến lúc đo lại.</span> Lần đo gần nhất cách
+          <Surface variant="card" className="p-4 ring-2 ring-brand" role="status">
+            <p className="text-sm text-fg-dim">
+              <span className="font-semibold text-fg">Đến lúc đo lại.</span> Lần đo gần nhất cách
               đây {reassess.daysSince} ngày. Đo cùng âm sắc và vùng như lần trước để so sánh; kết
               quả sẽ hiện kèm số của lần trước.
             </p>
-          </Glass>
+          </Surface>
         )}
         <HeadphoneNotice />
-        <Glass className="grid gap-6 p-6 sm:p-8">
+        <Surface className="grid gap-6 p-6 sm:p-8">
           <Segmented
             label="Âm sắc"
             options={ASSESS_TIMBRES.map((t) => ({ value: t, label: TIMBRE_LABELS[t] }))}
@@ -277,13 +277,13 @@ export function AssessPage() {
               Bắt đầu đo
             </button>
           </div>
-        </Glass>
+        </Surface>
 
-        <Glass variant="card" className="p-5">
+        <Surface variant="card" className="p-5">
           <h2 className="font-semibold">Kết quả gần nhất</h2>
           <table className="mt-3 w-full text-sm">
             <thead>
-              <tr className="text-left text-ivory-faint">
+              <tr className="text-left text-fg-faint">
                 <th className="py-1.5 font-medium">Vùng</th>
                 {ASSESS_TIMBRES.map((t) => (
                   <th key={t} className="py-1.5 text-right font-medium">
@@ -294,7 +294,7 @@ export function AssessPage() {
             </thead>
             <tbody>
               {REGISTER_ORDER.map((id) => (
-                <tr key={id} className="border-t border-white/8">
+                <tr key={id} className="border-t border-line">
                   <td className="py-2">{REGISTERS[id].label}</td>
                   {ASSESS_TIMBRES.map((t) => {
                     const r = latestFor(records, t, id)
@@ -303,7 +303,7 @@ export function AssessPage() {
                         {r ? (
                           `${formatCents(r.thresholdCents)} cent`
                         ) : (
-                          <span className="text-ivory-faint">Chưa đo</span>
+                          <span className="text-fg-faint">Chưa đo</span>
                         )}
                       </td>
                     )
@@ -312,7 +312,7 @@ export function AssessPage() {
               ))}
             </tbody>
           </table>
-        </Glass>
+        </Surface>
       </div>
     </section>
   )

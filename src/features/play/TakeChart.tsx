@@ -34,7 +34,8 @@ export function TakeChart({
         y={y(toleranceCents)}
         width={W - PAD.left - PAD.right}
         height={y(-toleranceCents) - y(toleranceCents)}
-        fill="rgb(139 212 154 / 0.14)"
+        fill="var(--c-in-tune)"
+        fillOpacity={0.14}
       />
       {ticks.map((t) => (
         <text
@@ -43,29 +44,29 @@ export function TakeChart({
           y={y(t) + 4}
           textAnchor="end"
           fontSize="11"
-          fill="rgb(245 237 225 / 0.55)"
+          fill="var(--c-fg-dim)"
         >
           {t > 0 ? `+${t}` : t}
         </text>
       ))}
-      <line x1={PAD.left} x2={W - PAD.right} y1={y(0)} y2={y(0)} stroke="rgb(245 237 225 / 0.25)" />
+      <line x1={PAD.left} x2={W - PAD.right} y1={y(0)} y2={y(0)} stroke="var(--c-line-strong)" />
       <line
         x1={PAD.left}
         x2={W - PAD.right}
         y1={y(medianCents)}
         y2={y(medianCents)}
-        stroke="var(--color-amber)"
+        stroke="var(--c-brand)"
         strokeDasharray="5 5"
         strokeWidth="1.5"
       />
       <polyline
         points={trace.map(([t, c]) => `${x(t)},${y(c)}`).join(' ')}
         fill="none"
-        stroke="rgb(245 237 225 / 0.85)"
+        stroke="var(--c-fg)"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
-      <text x={PAD.left} y={H - 4} fontSize="11" fill="rgb(245 237 225 / 0.55)">
+      <text x={PAD.left} y={H - 4} fontSize="11" fill="var(--c-fg-dim)">
         cent so với nốt đúng, đường đứt là trung vị phần giữ ổn định
       </text>
     </svg>

@@ -40,7 +40,7 @@ export function tunerZone(deviationCents: number): TunerZone {
 }
 
 export const TUNER_ZONE_COLORS: Readonly<Record<TunerZone, string>> = {
-  good: 'var(--color-in-tune)',
-  close: 'var(--color-caution)',
-  off: 'var(--color-sharp)',
+  good: 'var(--c-in-tune)',
+  close: 'var(--c-caution)',
+  off: 'var(--c-sharp)',
 }

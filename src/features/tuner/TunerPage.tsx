@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { Mic, MicOff } from 'lucide-react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useSettings } from '../../app/settingsStore'
@@ -7,7 +8,7 @@ import { nearestJust } from '../../theory/justTuning'
 import { midiToHz } from '../../theory/pitch'
 import { Segmented } from '../../ui/Segmented'
 import { TUNER_ZONE_COLORS, tunerZone } from '../../training/judgement'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { PageHeader } from '../../ui/PageHeader'
 import { useDrone } from '../shared/useDrone'
 import { MIC_STATUS_MESSAGES, useMicPitch } from '../shared/useMicPitch'
@@ -71,7 +72,7 @@ export function TunerPage() {
         summary="Kéo chậm từng nốt và nhìn kim. Xanh là trong ±5 cent, vàng trong ±15 cent, đỏ là lệch hơn."
       />
 
-      <Glass className="p-6 sm:p-8">
+      <Surface className="p-6 sm:p-8">
         <div className="text-center" aria-live="polite">
           <p
             className="display-number text-[5rem] leading-none font-semibold"
@@ -90,7 +91,7 @@ export function TunerPage() {
                 ? 'Đang nghe…'
                 : 'Micro đang tắt'}
           </p>
-          <p className="mt-1 text-sm text-ivory-dim tabular-nums">
+          <p className="mt-1 text-sm text-fg-dim tabular-nums">
             {mic.latest?.hz ? `${mic.latest.hz.toFixed(1)} Hz` : ' '}
             {just
               ? `, so với ${INTERVALS[just.interval].label.toLowerCase()} thuần trên âm nền`
@@ -107,7 +108,7 @@ export function TunerPage() {
 
         <div className="mt-6 flex flex-wrap items-end gap-4">
           {listening ? (
-            <button type="button" className="btn btn--glass" onClick={mic.stop}>
+            <button type="button" className="btn btn--quiet" onClick={mic.stop}>
               <MicOff aria-hidden="true" className="size-4" /> Tắt micro
             </button>
           ) : (
@@ -121,9 +122,9 @@ export function TunerPage() {
             </button>
           )}
           <label className="block">
-            <span className="mb-2 block text-sm text-ivory-dim">Âm nền</span>
-            <select
-              className="min-h-11 rounded-[12px] border border-white/14 bg-black/20 px-3 text-ivory"
+            <span className="mb-2 block text-sm font-medium">Âm nền</span>
+            <NativeSelect
+              className="[&_select]:h-10"
               value={droneMidi ?? ''}
               onChange={(e) => changeDrone(e.target.value)}
             >
@@ -133,7 +134,7 @@ export function TunerPage() {
                   {formatNote(spellMidi(m), { naming: noteNaming })}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
         </div>
         {message && <p className="mt-4 text-sm text-sharp">{message}</p>}
@@ -151,7 +152,7 @@ export function TunerPage() {
                 history.current = []
               }}
             />
-            <p className="text-sm text-ivory-dim">
+            <p className="text-sm text-fg-dim">
               {centsMode === 'just'
                 ? 'Kim về 0 khi nốt hòa với âm nền theo quãng thuần, ví dụ quãng 3 trưởng thấp hơn piano khoảng 14 cent. '
                 : ''}
@@ -159,7 +160,7 @@ export function TunerPage() {
             </p>
           </div>
         )}
-      </Glass>
+      </Surface>
     </section>
   )
 }

@@ -21,7 +21,7 @@ function arc(from: number, to: number, radius: number) {
 /** Needle meter from −50 to +50 cents with green / yellow / red bands (FR-PL-04). */
 export function CentsGauge({ cents }: { cents: number | null }) {
   const tip = cents === null ? null : point(cents, R - 14)
-  const color = cents === null ? 'rgb(245 237 225 / 0.3)' : TUNER_ZONE_COLORS[tunerZone(cents)]
+  const color = cents === null ? 'var(--c-fg-faint)' : TUNER_ZONE_COLORS[tunerZone(cents)]
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
@@ -30,7 +30,7 @@ export function CentsGauge({ cents }: { cents: number | null }) {
     >
       <path
         d={arc(-50, 50, R)}
-        stroke="rgb(245 237 225 / 0.1)"
+        stroke="var(--c-line)"
         strokeWidth="14"
         fill="none"
         strokeLinecap="round"
@@ -59,7 +59,7 @@ export function CentsGauge({ cents }: { cents: number | null }) {
             y1={a.y}
             x2={b.x}
             y2={b.y}
-            stroke="rgb(245 237 225 / 0.45)"
+            stroke="var(--c-line-strong)"
             strokeWidth="2"
           />
         )
@@ -68,7 +68,7 @@ export function CentsGauge({ cents }: { cents: number | null }) {
         x={point(-50, R + 34).x}
         y={CY + 6}
         fontSize="12"
-        fill="rgb(245 237 225 / 0.55)"
+        fill="var(--c-fg-dim)"
         textAnchor="middle"
       >
         −50
@@ -77,7 +77,7 @@ export function CentsGauge({ cents }: { cents: number | null }) {
         x={point(50, R + 34).x}
         y={CY + 6}
         fontSize="12"
-        fill="rgb(245 237 225 / 0.55)"
+        fill="var(--c-fg-dim)"
         textAnchor="middle"
       >
         +50

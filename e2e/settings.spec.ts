@@ -43,3 +43,14 @@ test('settings persist across reloads (FR-ST-01, FR-PR-02)', async ({ page }) =>
   await page.goto('/#/dev')
   await expect(page.getByRole('combobox', { name: 'Nốt' })).toContainText('La4')
 })
+
+test('theme setting switches and survives a reload', async ({ page }) => {
+  await page.goto('/#/settings')
+  await page.getByRole('radio', { name: 'Sáng' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.getByRole('radio', { name: 'Sáng' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('radio', { name: 'Tối' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})

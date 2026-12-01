@@ -9,7 +9,10 @@ import {
 } from '../training/bias'
 import type { Judgement } from '../training/judgement'
 import { calibration } from '../training/playJudge'
+import type { Tier } from '../training/sessionPlan'
+import { levelTrend, rateTrend, splitWeeks, type TierTrend } from '../training/trend'
 import type { VetDatabase } from './db'
+import type { AssessmentRecord, TrialRecord } from './schema'
 import { recentTrials } from './repo'
 
 const JUDGEMENTS = new Set(['flat', 'in-tune', 'sharp'])
@@ -36,6 +39,51 @@ export async function loadTierEvidence(db: VetDatabase): Promise<TierEvidence> {
       : undefined,
     tier4Calibration: calibration(takes) ?? undefined,
   }
+}
+
+export type WeeklyTrends = Partial<Record<Tier, TierTrend>>
+
+/** Last 7 days against the 7 before, one measure per tier (see training/trend.ts). */
+export async function loadWeeklyTrends(db: VetDatabase, now = Date.now()): Promise<WeeklyTrends> {
+  const since = now - 14 * 86_400_000
+  const [trials, takes] = await Promise.all([
+    db.trials.where('createdAt').above(since).toArray(),
+    db.playTakes.where('createdAt').above(since).toArray(),
+  ])
+  const [tw, lw] = splitWeeks(trials, now)
+  const levels = (xs: TrialRecord[], keep: (t: TrialRecord) => boolean) =>
+    xs.filter(keep).map((t) => t.staircaseLevel)
+  const hits = (xs: TrialRecord[], keep: (t: TrialRecord) => boolean) =>
+    xs.filter(keep).map((t) => t.isCorrect)
+  const discrim = (t: TrialRecord) => t.module === 'discrim'
+  const inton = (t: TrialRecord) => t.module === 'inton' && t.exerciseType.startsWith('drone-')
+  const ident = (t: TrialRecord) =>
+    t.module === 'ident' && !t.exerciseType.startsWith('degree-tune')
+  const [pw, pl] = splitWeeks(takes, now)
+  const out: WeeklyTrends = {
+    1: levelTrend(levels(tw, discrim), levels(lw, discrim)),
+    2: levelTrend(levels(tw, inton), levels(lw, inton)),
+    3: rateTrend(hits(tw, ident), hits(lw, ident)),
+    4: rateTrend(
+      pw.map((t) => t.matched),
+      pl.map((t) => t.matched),
+    ),
+  }
+  return out
+}
+
+/** The measurement before `latest` with the same sound and register. */
+export async function previousAssessment(
+  db: VetDatabase,
+  latest: AssessmentRecord,
+): Promise<AssessmentRecord | undefined> {
+  const same = await db.assessments
+    .where('[timbre+register]')
+    .equals([latest.timbre, latest.register])
+    .toArray()
+  return same
+    .filter((a) => a.createdAt < latest.createdAt)
+    .sort((a, b) => b.createdAt - a.createdAt)[0]
 }
 
 /** FR-PR-03: answer tendencies across tiers, strongest first. */

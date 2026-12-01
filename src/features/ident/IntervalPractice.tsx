@@ -18,7 +18,7 @@ import {
 import { defaultRng } from '../../training/rng'
 import { itemWeights } from '../../training/spaced'
 import { formatPercent } from '../../ui/format'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { StatStrip } from '../../ui/StatStrip'
 import { useHotkeys } from '../../ui/useHotkeys'
 import { useTonePlayer } from '../shared/useTonePlayer'
@@ -165,7 +165,7 @@ export function IntervalPractice({
           { label: 'Kiểu nghe', value: DIRECTION_LABELS[direction] },
         ]}
       />
-      <Glass className="p-6 sm:p-8">
+      <Surface className="p-6 sm:p-8">
         <div className="min-h-14 text-center" aria-live="polite">
           {feedback ? (
             <>
@@ -174,7 +174,7 @@ export function IntervalPractice({
               >
                 {feedback.correct ? 'Đúng' : 'Chưa đúng'}
               </p>
-              <p className="text-ivory-dim">
+              <p className="text-fg-dim">
                 {feedback.correct
                   ? `${INTERVALS[feedback.trial.interval].label}.`
                   : `Đó là ${INTERVALS[feedback.trial.interval].label.toLowerCase()}, bạn chọn ${INTERVALS[feedback.answer].label.toLowerCase()}.`}
@@ -193,7 +193,7 @@ export function IntervalPractice({
                 key={i}
                 type="button"
                 className={
-                  'btn btn--glass btn--answer flex-col gap-0 px-2 ' +
+                  'btn btn--quiet btn--answer flex-col gap-0 px-2 ' +
                   (isAnswer ? 'ring-2 ring-in-tune' : isWrongPick ? 'ring-2 ring-sharp' : '')
                 }
                 disabled={feedback !== null}
@@ -201,19 +201,17 @@ export function IntervalPractice({
                 aria-label={INTERVALS[i].label}
               >
                 <span className="text-lg">{shortIntervalName(i)}</span>
-                <span className="text-xs font-medium text-ivory-faint">
-                  phím {ANSWER_KEYS[idx]}
-                </span>
+                <span className="text-xs font-medium text-fg-faint">phím {ANSWER_KEYS[idx]}</span>
               </button>
             )
           })}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" className="btn btn--glass" onClick={replay}>
+          <button type="button" className="btn btn--quiet" onClick={replay}>
             <RotateCcw aria-hidden="true" className="size-4" /> Nghe lại
           </button>
           {feedback && !feedback.correct && (
-            <button type="button" className="btn btn--glass" onClick={compare}>
+            <button type="button" className="btn btn--quiet" onClick={compare}>
               So sánh hai quãng
             </button>
           )}
@@ -227,11 +225,11 @@ export function IntervalPractice({
             </button>
           )}
         </div>
-        <p className="mt-4 text-sm text-ivory-faint">
+        <p className="mt-4 text-sm text-fg-faint">
           Phím số để trả lời, Space nghe lại, C so sánh, Enter sang lượt tiếp.
         </p>
-      </Glass>
-      <button type="button" className="btn btn--glass mt-4" onClick={exit}>
+      </Surface>
+      <button type="button" className="btn btn--quiet mt-4" onClick={exit}>
         Kết thúc buổi
       </button>
     </>

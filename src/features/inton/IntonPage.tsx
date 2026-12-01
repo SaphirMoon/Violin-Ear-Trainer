@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowDown, ArrowLeft, ArrowRight, Headphones, RotateCcw, Split } from 'lucide-react'
+import { NativeSelect } from '@/components/ui/native-select'
+import { ArrowDown, ArrowLeft, ArrowRight, Split } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSettings } from '../../app/settingsStore'
 import { recordTrial } from '../../app/sessionStore'
@@ -25,9 +26,11 @@ import { judgementText, type Judgement } from '../../training/judgement'
 import { defaultRng } from '../../training/rng'
 import type { StaircaseState } from '../../training/staircase'
 import { formatCents, formatPercent } from '../../ui/format'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { JudgementLabel } from '../../ui/JudgementLabel'
+import { HeadphoneNotice } from '../../ui/HeadphoneNotice'
 import { PageHeader } from '../../ui/PageHeader'
+import { ReplayButton } from '../../ui/ReplayButton'
 import { Segmented } from '../../ui/Segmented'
 import { StatStrip } from '../../ui/StatStrip'
 import { useHotkeys } from '../../ui/useHotkeys'
@@ -51,9 +54,9 @@ function resolveChoice(choice: IntervalChoice): {
 }
 
 const ANSWERS: { judgement: Judgement; key: string; icon: typeof ArrowLeft; tone: string }[] = [
-  { judgement: 'flat', key: 'ArrowLeft', icon: ArrowLeft, tone: 'text-flat' },
-  { judgement: 'in-tune', key: 'ArrowDown', icon: ArrowDown, tone: 'text-in-tune' },
-  { judgement: 'sharp', key: 'ArrowRight', icon: ArrowRight, tone: 'text-sharp' },
+  { judgement: 'flat', key: 'ArrowLeft', icon: ArrowLeft, tone: 'text-fg-faint' },
+  { judgement: 'in-tune', key: 'ArrowDown', icon: ArrowDown, tone: 'text-fg-faint' },
+  { judgement: 'sharp', key: 'ArrowRight', icon: ArrowRight, tone: 'text-fg-faint' },
 ]
 
 function intervalLabel(i: IntervalName) {
@@ -205,7 +208,7 @@ export function IntonPage() {
   if (sliderRun) {
     return (
       <section aria-labelledby="page-title">
-        <PageHeader heading="Nghe phô" tier={2} />
+        <PageHeader heading="Nghe phô" />
         <SliderPractice
           intervals={sliderRun.intervals}
           roots={sliderRun.roots}
@@ -223,7 +226,7 @@ export function IntonPage() {
     const shown = feedback ? feedback.trial : state.current
     return (
       <section aria-labelledby="page-title">
-        <PageHeader heading="Nghe phô" tier={2} />
+        <PageHeader heading="Nghe phô" />
         <StatStrip
           stats={[
             { label: 'Lượt trong buổi', value: String(answered) },
@@ -237,7 +240,7 @@ export function IntonPage() {
             },
           ]}
         />
-        <Glass className="p-6 sm:p-8">
+        <Surface className="p-6 sm:p-8">
           <div className="min-h-16 text-center" aria-live="polite">
             {feedback ? (
               <>
@@ -248,7 +251,7 @@ export function IntonPage() {
                     ? 'Đúng'
                     : `Chưa đúng, đáp án là ${judgementText(feedback.trial.correctAnswer)}`}
                 </p>
-                <p className="mx-auto max-w-[52ch] text-ivory-dim">
+                <p className="mx-auto max-w-[52ch] text-fg-dim">
                   {describeInton(feedback.trial, state.timbre)}
                 </p>
               </>
@@ -259,12 +262,16 @@ export function IntonPage() {
             )}
           </div>
 
-          <div className="mt-6 grid grid-cols-3 gap-3">
+          <div className="mt-8">
+            <ReplayButton onClick={replay} />
+          </div>
+
+          <div className="mt-8 grid grid-cols-3 gap-3">
             {ANSWERS.map(({ judgement, icon: Icon, tone }) => (
               <button
                 key={judgement}
                 type="button"
-                className="btn btn--glass btn--answer flex-col gap-1"
+                className="btn btn--quiet btn--answer flex-col gap-1"
                 disabled={feedback !== null}
                 onClick={() => respond(judgement)}
               >
@@ -274,12 +281,9 @@ export function IntonPage() {
             ))}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button type="button" className="btn btn--glass" onClick={replay}>
-              <RotateCcw aria-hidden="true" className="size-4" /> Nghe lại
-            </button>
+          <div className="mt-4 flex min-h-12 flex-wrap items-center gap-3">
             {feedback && (
-              <button type="button" className="btn btn--glass" onClick={compare}>
+              <button type="button" className="btn btn--quiet" onClick={compare}>
                 <Split aria-hidden="true" className="size-4" />
                 {feedback.trial.offsetCents === 0 ? 'Nghe lại bản đúng' : 'So sánh lệch và đúng'}
               </button>
@@ -290,11 +294,11 @@ export function IntonPage() {
               </button>
             )}
           </div>
-          <p className="mt-4 text-sm text-ivory-faint">
+          <p className="mt-4 text-sm text-fg-faint">
             Phím ← non, ↓ đúng, → già. Space nghe lại, C so sánh, Enter sang lượt tiếp.
           </p>
-        </Glass>
-        <button type="button" className="btn btn--glass mt-4" onClick={finish}>
+        </Surface>
+        <button type="button" className="btn btn--quiet mt-4" onClick={finish}>
           Kết thúc buổi
         </button>
       </section>
@@ -305,28 +309,25 @@ export function IntonPage() {
     <section aria-labelledby="page-title">
       <PageHeader
         heading="Nghe phô"
-        tier={2}
+
         summary="Một âm nền vang liên tục, rồi một nốt đè lên. Đúng là khi hai âm hoà vào nhau, không còn tiếng phách (tiếng đập nhịp nhàng). Lệch càng nhiều, phách càng nhanh."
       />
-      <div className="grid gap-3">
-        <Glass variant="card" className="flex items-start gap-3 p-4">
-          <Headphones
-            aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0 text-amber"
-            strokeWidth={1.75}
-          />
-          <p className="text-sm leading-relaxed text-ivory-dim">
-            <span className="font-semibold text-ivory">Đeo tai nghe có dây.</span> Chấm theo tỉ lệ
-            thuần: đồng âm 1:1, quãng 8 2:1, quãng 5 3:2, quãng 4 4:3, quãng 3 trưởng 5:4, quãng 3
-            thứ 6:5, quãng 6 trưởng 5:3. Đúng là khi hai âm hòa vào nhau, không còn phách. Quãng 3
-            và 6 thuần thấp hoặc cao hơn piano tới ~16 cent, đúng như khi chơi hai dây.
+      <div className="grid gap-6">
+        <HeadphoneNotice />
+        <details className="max-w-[64ch] text-sm leading-relaxed text-fg-dim">
+          <summary className="cursor-pointer text-fg">Nghe thế nào là đúng?</summary>
+          <p className="mt-2">
+            Chấm theo tỉ lệ thuần: đồng âm 1:1, quãng 8 2:1, quãng 5 3:2, quãng 4 4:3, quãng 3
+            trưởng 5:4, quãng 3 thứ 6:5, quãng 6 trưởng 5:3. Đúng là khi hai âm hòa vào nhau, không
+            còn phách. Quãng 3 và 6 thuần thấp hoặc cao hơn piano tới ~16 cent, đúng như khi chơi
+            hai dây.
           </p>
-        </Glass>
-        <Glass className="grid gap-6 p-6 sm:p-8">
+        </details>
+        <Surface className="grid gap-6 p-6 sm:p-8">
           <label className="block">
-            <span className="mb-2 block text-sm text-ivory-dim">Quãng</span>
-            <select
-              className="min-h-11 w-full max-w-md rounded-[12px] border border-white/14 bg-black/20 px-3 text-ivory"
+            <span className="mb-2 block text-sm font-medium">Quãng</span>
+            <NativeSelect
+              className="w-full max-w-md [&_select]:h-10"
               value={choice}
               onChange={(e) => setChoice(e.target.value as IntervalChoice)}
             >
@@ -344,7 +345,7 @@ export function IntonPage() {
                   </option>
                 ))}
               </optgroup>
-            </select>
+            </NativeSelect>
           </label>
           <Segmented<'judge' | 'slider'>
             label="Kiểu bài"
@@ -365,7 +366,7 @@ export function IntonPage() {
             <button type="button" className="btn btn--primary" onClick={begin}>
               Bắt đầu
             </button>
-            <p className="text-sm text-ivory-dim">
+            <p className="text-sm text-fg-dim">
               {resolveChoice(choice)
                 .intervals.map((i) => {
                   const level = saved?.[DRONE_INTERVALS.indexOf(i)]?.currentDeltaCents
@@ -374,7 +375,7 @@ export function IntonPage() {
                 .join('; ')}
             </p>
           </div>
-        </Glass>
+        </Surface>
       </div>
     </section>
   )

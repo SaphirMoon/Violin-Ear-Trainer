@@ -19,7 +19,7 @@ import {
   type ScaleOctaves,
 } from '../../training/scale'
 import { formatCents } from '../../ui/format'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { useHotkeys } from '../../ui/useHotkeys'
 import { MIC_STATUS_MESSAGES, useMicPitch } from '../shared/useMicPitch'
 import { FingerHeatmap } from './FingerHeatmap'
@@ -113,7 +113,7 @@ export function ScalePractice({
 
   return (
     <>
-      <Glass className="p-6 sm:p-8">
+      <Surface className="p-6 sm:p-8">
         <p className="text-center text-lg">
           {results
             ? score!.found === 0
@@ -122,7 +122,7 @@ export function ScalePractice({
             : 'Kéo gam đi lên rồi đi xuống, mỗi nốt giữ khoảng nửa giây. Xong thì bấm Xong.'}
         </p>
         {!results && (
-          <p className="mt-1 text-center text-sm text-ivory-dim" aria-live="polite">
+          <p className="mt-1 text-center text-sm text-fg-dim" aria-live="polite">
             {status === 'listening'
               ? `Đã nhận ra ${heard}/${expected.length} nốt`
               : 'Đang mở micro…'}
@@ -135,15 +135,15 @@ export function ScalePractice({
             return (
               <li
                 key={i}
-                className="min-w-12 rounded-[10px] border border-white/10 px-2 py-1.5 text-center"
+                className="min-w-12 rounded-[10px] border border-line px-2 py-1.5 text-center"
                 style={
                   r && r.cents !== null
                     ? {
                         borderColor: TUNER_ZONE_COLORS[tunerZone(r.cents)],
-                        background: 'rgb(0 0 0 / 0.15)',
+                        background: 'var(--c-sunken)',
                       }
                     : done
-                      ? { background: 'rgb(255 255 255 / 0.12)' }
+                      ? { background: 'var(--c-raised)' }
                       : undefined
                 }
               >
@@ -175,21 +175,21 @@ export function ScalePractice({
             </button>
           )}
         </div>
-        <p className="mt-4 text-sm text-ivory-faint">
+        <p className="mt-4 text-sm text-fg-faint">
           Enter: xong hoặc kéo lại. Ô viền xanh trong ±5 cent, vàng trong ±15, đỏ lệch hơn; dấu ? là
           nốt app không nhận ra.
         </p>
         {message && <p className="mt-3 text-sm text-sharp">{message}</p>}
-      </Glass>
+      </Surface>
 
       {heatmap.length > 0 && (
-        <Glass variant="card" className="mt-4 p-5">
+        <Surface variant="card" className="mt-4 p-5">
           <h2 className="mb-3 font-semibold">Nốt hay phô, tất cả các lượt gam</h2>
           <FingerHeatmap cells={heatmap} />
-        </Glass>
+        </Surface>
       )}
 
-      <button type="button" className="btn btn--glass mt-4" onClick={exit}>
+      <button type="button" className="btn btn--quiet mt-4" onClick={exit}>
         Kết thúc buổi
       </button>
     </>

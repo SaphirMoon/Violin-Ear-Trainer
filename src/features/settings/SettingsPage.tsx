@@ -3,9 +3,10 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useSettings } from '../../app/settingsStore'
 import { outputLatencyMs } from '../../audio/context'
 import { isStoragePersisted, requestPersistentStorage } from '../../db/persistence'
+import type { ThemePreference } from '../../db/schema'
 import { formatNote, type NoteNaming } from '../../theory/notes'
 import { A4_MAX_HZ, A4_MIN_HZ } from '../../theory/pitch'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
 import { BackupSection, InstallGuide } from './BackupSection'
@@ -20,18 +21,16 @@ function Setting({
   children: ReactNode
 }) {
   return (
-    <Glass
+    <Surface
       variant="card"
       className="grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8"
     >
       <div className="max-w-[46ch]">
         <h2 className="font-semibold">{title}</h2>
-        {description && (
-          <p className="mt-1 text-sm leading-relaxed text-ivory-dim">{description}</p>
-        )}
+        {description && <p className="mt-1 text-sm leading-relaxed text-fg-dim">{description}</p>}
       </div>
       <div>{children}</div>
-    </Glass>
+    </Surface>
   )
 }
 
@@ -57,7 +56,7 @@ function RangeWithValue({
     <div className="w-full sm:w-64">
       <label htmlFor={id} className="flex items-baseline gap-1.5">
         <span className="display-number text-3xl font-semibold">{format(value)}</span>
-        <span className="text-sm text-ivory-dim">{unit}</span>
+        <span className="text-sm text-fg-dim">{unit}</span>
         <span className="sr-only">{label}</span>
       </label>
       <input
@@ -68,7 +67,7 @@ function RangeWithValue({
         step={1}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-2 w-full accent-amber"
+        className="mt-2 w-full accent-brand"
       />
     </div>
   )
@@ -82,7 +81,7 @@ function StorageStatus() {
 
   if (persisted === undefined) return null
   if (persisted === null) {
-    return <p className="text-sm text-ivory-dim">Trình duyệt này không hỗ trợ.</p>
+    return <p className="text-sm text-fg-dim">Trình duyệt này không hỗ trợ.</p>
   }
   return persisted ? (
     <p className="flex items-center gap-2 font-medium text-in-tune">
@@ -95,7 +94,7 @@ function StorageStatus() {
       </p>
       <button
         type="button"
-        className="btn btn--glass"
+        className="btn btn--quiet"
         onClick={async () => setPersisted(await requestPersistentStorage())}
       >
         Yêu cầu bảo vệ
@@ -116,6 +115,18 @@ export function SettingsPage() {
       />
 
       <div className="grid gap-3">
+        <Setting title="Giao diện" description="Tối hoặc sáng; theo hệ thống thì đổi cùng máy.">
+          <Segmented<ThemePreference>
+            label="Chế độ màu"
+            options={[
+              { value: 'system', label: 'Theo hệ thống' },
+              { value: 'dark', label: 'Tối' },
+              { value: 'light', label: 'Sáng' },
+            ]}
+            value={settings.theme ?? 'system'}
+            onChange={(theme) => void update({ theme })}
+          />
+        </Setting>
         <Setting
           title="Cao độ chuẩn A4"
           description="Chỉnh theo cách thầy cô hoặc dàn nhạc của bạn lên dây. Mọi bài tập, âm nền và tuner đều theo con số này."
@@ -133,7 +144,7 @@ export function SettingsPage() {
               <button
                 key={hz}
                 type="button"
-                className="btn btn--glass min-h-10 px-3 text-sm"
+                className="btn btn--quiet min-h-10 px-3 text-sm"
                 aria-pressed={settings.a4Hz === hz}
                 onClick={() => void update({ a4Hz: hz })}
               >
@@ -160,7 +171,7 @@ export function SettingsPage() {
             value={settings.noteNaming}
             onChange={(noteNaming) => void update({ noteNaming })}
           />
-          <p className="mt-2 text-sm text-ivory-dim">
+          <p className="mt-2 text-sm text-fg-dim">
             Ví dụ:{' '}
             {formatNote({ letter: 'F', accidental: 1, octave: 4 }, { naming: settings.noteNaming })}
           </p>
@@ -210,15 +221,15 @@ export function SettingsPage() {
         </Setting>
         <BackupSection />
         <InstallGuide />
-        <Glass variant="card" className="p-5">
+        <Surface variant="card" className="p-5">
           <h2 className="font-semibold">Nguồn âm violin</h2>
-          <p className="mt-1 max-w-[60ch] text-sm leading-relaxed text-ivory-dim">
+          <p className="mt-1 max-w-[60ch] text-sm leading-relaxed text-fg-dim">
             Âm sắc Violin dùng bản thu thật của University of Iowa Electronic Music Studios (Musical
             Instrument Samples, violin kéo cung). Mỗi nốt đã được chỉnh về đúng cao độ bình quân và
             bỏ độ rung, nên lệch bao nhiêu cent là đúng bấy nhiêu. Khi bản thu chưa tải xong, app
             tạm dùng âm violin tổng hợp.
           </p>
-        </Glass>
+        </Surface>
       </div>
     </section>
   )

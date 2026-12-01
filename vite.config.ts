@@ -1,6 +1,7 @@
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -9,6 +10,9 @@ import { VitePWA } from 'vite-plugin-pwa'
 // works when the app is opened from another device on the local network.
 // Plain `npm run dev` stays on http://localhost, which is already a secure context.
 export default defineConfig(({ mode }) => ({
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -26,8 +30,8 @@ export default defineConfig(({ mode }) => ({
         scope: '.',
         display: 'standalone',
         orientation: 'any',
-        background_color: '#1c1411',
-        theme_color: '#1c1411',
+        background_color: '#0a0a0a',
+        theme_color: '#0a0a0a',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

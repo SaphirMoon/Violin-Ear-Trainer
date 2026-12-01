@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Maximize2, RotateCcw } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Maximize2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSettings } from '../../app/settingsStore'
 import { recordTrial } from '../../app/sessionStore'
@@ -24,9 +24,10 @@ import {
 import { VIOLIN_UNLOCK_CENTS, violinUnlock } from '../../training/milestones'
 import { defaultRng } from '../../training/rng'
 import { formatCents, formatPercent } from '../../ui/format'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { HeadphoneNotice } from '../../ui/HeadphoneNotice'
 import { PageHeader } from '../../ui/PageHeader'
+import { ReplayButton } from '../../ui/ReplayButton'
 import { Segmented } from '../../ui/Segmented'
 import { StatStrip } from '../../ui/StatStrip'
 import { useHotkeys } from '../../ui/useHotkeys'
@@ -218,7 +219,7 @@ export function DiscrimPage() {
     const accuracy = recentAccuracy(state)
     return (
       <section aria-labelledby="page-title">
-        <PageHeader heading="Phân biệt" tier={1} />
+        <PageHeader heading="Phân biệt" />
         <StatStrip
           stats={[
             { label: 'Lượt trong buổi', value: String(answered) },
@@ -229,7 +230,7 @@ export function DiscrimPage() {
             { label: 'Độ lệch hiện tại (cent)', value: formatCents(state.staircase.level) },
           ]}
         />
-        <Glass className="p-6 sm:p-8">
+        <Surface className="p-6 sm:p-8">
           <div className="min-h-14 text-center" aria-live="polite">
             {feedback ? (
               <>
@@ -238,19 +239,23 @@ export function DiscrimPage() {
                 >
                   {feedback.correct ? 'Đúng' : 'Chưa đúng'}
                 </p>
-                <p className="text-ivory-dim">{describeTrial(feedback.trial)}</p>
+                <p className="text-fg-dim">{describeTrial(feedback.trial)}</p>
               </>
             ) : (
               <p className="pt-3 text-lg">{QUESTION[state.mode]}</p>
             )}
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3">
+          <div className="mt-8">
+            <ReplayButton onClick={replay} />
+          </div>
+
+          <div className="mt-8 grid grid-cols-2 gap-3">
             {buttons.map((b) => (
               <button
                 key={b.answer}
                 type="button"
-                className="btn btn--glass btn--answer"
+                className="btn btn--quiet btn--answer"
                 disabled={feedback !== null}
                 onClick={() => respond(b.answer)}
               >
@@ -259,12 +264,9 @@ export function DiscrimPage() {
             ))}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button type="button" className="btn btn--glass" onClick={replay}>
-              <RotateCcw aria-hidden="true" className="size-4" /> Nghe lại
-            </button>
+          <div className="mt-4 flex min-h-12 flex-wrap items-center gap-3">
             {feedback && !feedback.trial.catch && (
-              <button type="button" className="btn btn--glass" onClick={exaggerate}>
+              <button type="button" className="btn btn--quiet" onClick={exaggerate}>
                 <Maximize2 aria-hidden="true" className="size-4" /> Nghe phóng đại
               </button>
             )}
@@ -274,12 +276,12 @@ export function DiscrimPage() {
               </button>
             )}
           </div>
-          <p className="mt-4 text-sm text-ivory-faint">
+          <p className="mt-4 text-sm text-fg-faint">
             Phím {state.mode === 'same-different' ? '← →' : '↑ ↓'} để trả lời, Space nghe lại, E
             nghe phóng đại, Enter sang lượt tiếp.
           </p>
-        </Glass>
-        <button type="button" className="btn btn--glass mt-4" onClick={finish}>
+        </Surface>
+        <button type="button" className="btn btn--quiet mt-4" onClick={finish}>
           Kết thúc buổi
         </button>
       </section>
@@ -290,12 +292,12 @@ export function DiscrimPage() {
     <section aria-labelledby="page-title">
       <PageHeader
         heading="Phân biệt"
-        tier={1}
+
         summary="Cao hay thấp, giống hay khác: hai âm 600 ms cách nhau 400 ms. Trượt: một âm trượt nhẹ lên hoặc xuống, như khi chỉnh ngón trên dây. Độ lệch tự nhỏ dần khi bạn trả lời đúng, để luôn ở mức khoảng 79% đúng."
       />
       <div className="grid gap-3">
         <HeadphoneNotice />
-        <Glass className="grid gap-6 p-6 sm:p-8">
+        <Surface className="grid gap-6 p-6 sm:p-8">
           <Segmented<DiscrimMode>
             label="Kiểu bài"
             options={[
@@ -320,7 +322,7 @@ export function DiscrimPage() {
             onChange={setTimbre}
           />
           {unlock && !unlock.unlocked && (
-            <p className="-mt-3 text-sm text-ivory-dim">
+            <p className="-mt-3 text-sm text-fg-dim">
               Âm violin mở khi ngưỡng với sóng sine dưới {VIOLIN_UNLOCK_CENTS} cent
               {unlock.bestSineCents !== undefined
                 ? ` (tốt nhất hiện tại: ${formatCents(unlock.bestSineCents)} cent)`
@@ -332,13 +334,13 @@ export function DiscrimPage() {
             <button type="button" className="btn btn--primary" onClick={begin}>
               {saved ? 'Tập tiếp' : 'Bắt đầu'}
             </button>
-            <p className="text-sm text-ivory-dim">
+            <p className="text-sm text-fg-dim">
               {saved
                 ? `Độ lệch hiện tại: ${formatCents(saved.currentDeltaCents)} cent`
                 : 'Bắt đầu từ 50 cent'}
             </p>
           </div>
-        </Glass>
+        </Surface>
       </div>
     </section>
   )

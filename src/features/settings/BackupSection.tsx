@@ -11,7 +11,7 @@ import {
 } from '../../db/backup'
 import { getDatabase } from '../../db/db'
 import { formatShortDate } from '../../ui/format'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 
 type Status = { kind: 'ok' | 'error'; text: string } | null
 
@@ -87,15 +87,15 @@ export function BackupSection() {
   }
 
   return (
-    <Glass variant="card" className="grid gap-4 p-5">
+    <Surface variant="card" className="grid gap-4 p-5">
       <div className="max-w-[52ch]">
         <h2 className="font-semibold">Sao lưu dữ liệu</h2>
-        <p className="mt-1 text-sm leading-relaxed text-ivory-dim">
+        <p className="mt-1 text-sm leading-relaxed text-fg-dim">
           Dữ liệu chỉ nằm trong trình duyệt này và không tự đồng bộ giữa điện thoại với máy tính.
           Xuất ra file JSON mỗi tuần; khi nhập, bản ghi đã có được giữ nguyên, chỉ bản ghi mới được
           thêm vào.
         </p>
-        <p className="mt-2 text-sm text-ivory-dim">
+        <p className="mt-2 text-sm text-fg-dim">
           {settings.lastBackupAt
             ? `Lần sao lưu gần nhất: ${formatShortDate(settings.lastBackupAt)}.`
             : 'Chưa sao lưu lần nào.'}
@@ -107,7 +107,7 @@ export function BackupSection() {
         </button>
         <button
           type="button"
-          className="btn btn--glass"
+          className="btn btn--quiet"
           onClick={() => input.current?.click()}
           disabled={busy}
         >
@@ -130,7 +130,7 @@ export function BackupSection() {
           {status.text}
         </p>
       )}
-    </Glass>
+    </Surface>
   )
 }
 
@@ -138,23 +138,23 @@ export function BackupSection() {
 export function InstallGuide() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
   return (
-    <Glass variant="card" className="p-5">
+    <Surface variant="card" className="p-5">
       <h2 className="font-semibold">Cài lên màn hình chính</h2>
-      <div className="mt-2 grid gap-3 text-sm leading-relaxed text-ivory-dim sm:grid-cols-2">
-        <div className={ios ? 'text-ivory' : ''}>
-          <p className="font-medium text-ivory">iPhone, iPad (Safari)</p>
+      <div className="mt-2 grid gap-3 text-sm leading-relaxed text-fg-dim sm:grid-cols-2">
+        <div className={ios ? 'text-fg' : ''}>
+          <p className="font-medium text-fg">iPhone, iPad (Safari)</p>
           <p>
             Bấm nút Chia sẻ, chọn "Thêm vào MH chính". Safari có thể xoá dữ liệu của trang không mở
             trong khoảng 7 ngày; app đã thêm vào màn hình chính thì không bị xoá như vậy.
           </p>
         </div>
         <div>
-          <p className="font-medium text-ivory">Chrome, Edge</p>
+          <p className="font-medium text-fg">Chrome, Edge</p>
           <p>
             Bấm biểu tượng cài đặt ở cuối thanh địa chỉ hoặc chọn "Cài đặt ứng dụng" trong menu.
           </p>
         </div>
       </div>
-    </Glass>
+    </Surface>
   )
 }

@@ -1,7 +1,7 @@
 import { Coffee, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { continuousPracticeStart, needsBreak } from '../training/progress'
-import { Glass } from '../ui/Glass'
+import { Surface } from '../ui/Surface'
 import { TierBadge } from '../ui/TierBadge'
 import { TIER_ROUTES, hrefFor } from './routes'
 import { routeForTier, useSession } from './sessionStore'
@@ -38,9 +38,9 @@ export function SessionBar() {
     : TIER_ROUTES.find((r) => r.tier === active.blocks[active.index + 1]!.tier)!.title
 
   return (
-    <Glass
+    <Surface
       variant="card"
-      className={`mb-6 flex flex-wrap items-center gap-x-5 gap-y-3 p-4 ${timeUp ? 'ring-2 ring-amber' : ''}`}
+      className={`mb-6 flex flex-wrap items-center gap-x-5 gap-y-3 p-4 ${timeUp ? 'ring-2 ring-brand' : ''}`}
       role="region"
       aria-label="Tiến trình buổi tập"
     >
@@ -56,11 +56,11 @@ export function SessionBar() {
         ))}
       </ol>
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-ivory-dim">
+        <p className="text-sm text-fg-dim">
           Phần {active.index + 1}/{active.blocks.length}:{' '}
           <a
             href={hrefFor(routeForTier(block.tier))}
-            className="font-semibold text-ivory underline-offset-2 hover:underline"
+            className="font-semibold text-fg underline-offset-2 hover:underline"
           >
             {title}
           </a>
@@ -71,12 +71,12 @@ export function SessionBar() {
       </div>
       <button
         type="button"
-        className={`btn ${timeUp ? 'btn--primary' : 'btn--glass'}`}
+        className={`btn ${timeUp ? 'btn--primary' : 'btn--quiet'}`}
         onClick={() => void (last ? finish() : next())}
       >
         {last ? 'Kết thúc buổi tập' : `Sang ${nextTitle}`}
       </button>
-    </Glass>
+    </Surface>
   )
 }
 
@@ -90,20 +90,24 @@ export function BreakReminder() {
   if (dismissedRun !== null && continuousPracticeStart(activity, now) === dismissedRun) return null
 
   return (
-    <Glass variant="card" className="mb-6 flex items-start gap-3 p-4" role="status">
-      <Coffee aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-amber" strokeWidth={1.75} />
-      <p className="flex-1 text-sm leading-relaxed text-ivory-dim">
-        <span className="font-semibold text-ivory">Bạn đã tập 20 phút liên tục.</span> Tai mỏi sẽ
-        làm kết quả kém chính xác. Nghỉ khoảng 5 phút rồi tập tiếp.
+    <Surface variant="card" className="mb-6 flex items-start gap-3 p-4" role="status">
+      <Coffee
+        aria-hidden="true"
+        className="mt-0.5 size-5 shrink-0 text-brand-text"
+        strokeWidth={1.75}
+      />
+      <p className="flex-1 text-sm leading-relaxed text-fg-dim">
+        <span className="font-semibold text-fg">Bạn đã tập 20 phút liên tục.</span> Tai mỏi sẽ làm
+        kết quả kém chính xác. Nghỉ khoảng 5 phút rồi tập tiếp.
       </p>
       <button
         type="button"
-        className="btn btn--glass min-h-10 px-3"
+        className="btn btn--quiet min-h-10 px-3"
         onClick={dismiss}
         aria-label="Ẩn lời nhắc nghỉ"
       >
         <X aria-hidden="true" className="size-4" />
       </button>
-    </Glass>
+    </Surface>
   )
 }

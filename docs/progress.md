@@ -2,6 +2,27 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Giao diện mới: shadcn/ui, chế độ tối và sáng
+
+**Đã làm** (theo góp ý ngày 2026-12-01: giao diện cũ "nhìn khá AI")
+- **Theo góp ý thứ hai** (chế độ tối xanh đêm + neon chưa đẹp): chuyển sang shadcn/ui với preset của bạn `b56mLA` (style nova, nền neutral, màu chính teal, font Inter, icon lucide). Chạy `shadcn init --preset b56mLA` trong dự án Vite hiện tại (lệnh gốc dùng `--template next` để tạo dự án Next.js mới, không áp vào app này được). Thêm alias `@/`, `components.json`, các component `button`, `card`, `alert`, `badge`, `separator`, `native-select`, `kbd`, `collapsible` (dùng Base UI). Chế độ tối là class `.dark` của shadcn; bỏ ánh neon; chỉ còn font Inter (bỏ Be Vietnam Pro và Archivo).
+- Màu riêng của app (`--c-*`) trỏ vào biến của shadcn; màu nhấn riêng đổi tên thành `brand` để không đè `accent` của shadcn. Nút cũ (`.btn`) được vẽ giống hệt Button của shadcn nhưng giữ cao 48 px để dễ bấm. Sidebar, Tabs (chọn kiểu bài, âm sắc…), ô chọn, thông báo (Alert), phím tắt (Kbd) theo shadcn.
+- Phần dưới là lần làm đầu tiên (đã thay màu và font như trên):
+- Bỏ nền loang màu, hiệu ứng kính và lớp khúc xạ; mọi bề mặt giờ phẳng, viền mảnh. Bỏ màu riêng của 4 tầng; chỉ còn một màu nhấn và các màu phản hồi non / đúng / già.
+- **Chế độ tối:** nền xanh đêm, nhấn xanh trời, ánh neon nhẹ chỉ ở nút chính, sợi dây đang ưu tiên, vạch mục điều hướng đang chọn và nút nghe lại. **Chế độ sáng:** nền trắng lạnh, nhấn xanh dương đậm, không neon. Cài đặt → Giao diện: Theo hệ thống / Tối / Sáng (mặc định theo hệ thống, nhớ cả khi tải lại, không nháy màu lúc mở).
+- Chữ: Be Vietnam Pro cho nội dung, Archivo (bản hẹp) cho tiêu đề và các con số lớn. Thay Fraunces bằng Archivo (`@fontsource-variable/archivo`).
+- Trang chủ: số phút lớn, lịch buổi tập vẽ thành 4 sợi dây (dài theo số phút, bấm để mở tầng), câu lý do, mục "Gần đây" gồm ngưỡng gần nhất và 7 ngày qua.
+- Nghe phô và Phân biệt: nút nghe lại tròn lớn ở giữa, ba nút trả lời không còn tô màu gợi ý. Lời giải thích dài thu vào "Nghe thế nào là đúng?".
+- Thanh điều hướng: cột trái phẳng trên máy tính, thanh dưới trên điện thoại. Biểu đồ, tuner (cả canvas) và heatmap lấy màu theo chế độ.
+
+**Cách thử**
+- Cài đặt → Giao diện: đổi qua lại Tối / Sáng; đặt "Theo hệ thống" rồi đổi chế độ màu của Windows.
+- Xem Trang chủ, Nghe phô (bấm Bắt đầu), Tuner, Tiến bộ ở cả hai chế độ.
+
+**Còn thiếu / rủi ro**
+- Đây là lần đổi giao diện toàn app; các trang khác (Nhận diện, Tự nghe, Đo ngưỡng, Tiến bộ) nhận màu và bề mặt mới nhưng bố cục vẫn như cũ. Nếu bạn muốn, có thể làm tiếp từng trang theo kiểu Nghe phô.
+- Icon app và favicon vẫn là bản cũ.
+
 ## V8 · Âm violin từ bản thu thật
 
 **Đã làm** (FR-AU-02 phần P1)

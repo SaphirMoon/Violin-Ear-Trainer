@@ -8,7 +8,7 @@ import { TIMBRES, TIMBRE_LABELS, type Timbre } from '../../audio/timbres'
 import { formatNote, spellMidi } from '../../theory/notes'
 import { hzFromCents, midiToHz } from '../../theory/pitch'
 import { useSettings } from '../../app/settingsStore'
-import { Glass } from '../../ui/Glass'
+import { Surface } from '../../ui/Surface'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
 
@@ -36,14 +36,14 @@ const DRONES = [
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-sm text-ivory-dim">{label}</span>
+      <span className="mb-2 block text-sm text-fg-dim">{label}</span>
       {children}
     </label>
   )
 }
 
 const inputClass =
-  'min-h-11 w-full rounded-[12px] border border-white/14 bg-black/20 px-3 text-ivory accent-amber'
+  'h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm accent-brand dark:bg-input/30'
 
 /** Developer page for listening to every timbre, tone pair and drone (M3). */
 export function AudioLabPage() {
@@ -95,7 +95,7 @@ export function AudioLabPage() {
         summary="Nghe thử các âm sắc, cặp âm và âm nền. Dùng để kiểm tra tai nghe trước khi tập."
       />
 
-      <Glass className="grid gap-6 p-6 sm:p-8">
+      <Surface className="grid gap-6 p-6 sm:p-8">
         <Segmented
           label="Âm sắc"
           options={TIMBRES.map((t) => ({ value: t, label: TIMBRE_LABELS[t] }))}
@@ -124,7 +124,7 @@ export function AudioLabPage() {
               max={100}
               value={deltaCents}
               onChange={(e) => setDeltaCents(Number(e.target.value))}
-              className="mt-3 w-full accent-amber"
+              className="mt-3 w-full accent-brand"
             />
           </Field>
         </div>
@@ -139,22 +139,22 @@ export function AudioLabPage() {
           </button>
           <button
             type="button"
-            className="btn btn--glass"
+            className="btn btn--quiet"
             onClick={() => play(tonePair(hz, hzFromCents(hz, deltaCents), timbre))}
           >
             Cặp âm, âm sau cao hơn
           </button>
           <button
             type="button"
-            className="btn btn--glass"
+            className="btn btn--quiet"
             onClick={() => play(tonePair(hz, hzFromCents(hz, -deltaCents), timbre))}
           >
             Cặp âm, âm sau thấp hơn
           </button>
         </div>
-      </Glass>
+      </Surface>
 
-      <Glass variant="card" className="mt-4 grid gap-5 p-6">
+      <Surface variant="card" className="mt-4 grid gap-5 p-6">
         <Segmented
           label="Âm nền"
           options={DRONES.map((d) => ({ value: d.value, label: d.label }))}
@@ -168,11 +168,11 @@ export function AudioLabPage() {
           }}
         />
         <div>
-          <button type="button" className="btn btn--glass" onClick={toggleDrone}>
+          <button type="button" className="btn btn--quiet" onClick={toggleDrone}>
             {droneOn ? 'Tắt âm nền' : 'Bật âm nền'}
           </button>
         </div>
-      </Glass>
+      </Surface>
     </section>
   )
 }

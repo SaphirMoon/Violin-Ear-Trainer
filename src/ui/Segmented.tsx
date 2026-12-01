@@ -7,7 +7,7 @@ export interface SegmentedOption<T extends string> {
   disabled?: boolean
 }
 
-/** Single-choice control rendered as a glass pill row (an accessible radio group). */
+/** Single-choice control styled as shadcn/ui Tabs (an accessible radio group). */
 export function Segmented<T extends string>({
   label,
   options,
@@ -37,14 +37,14 @@ export function Segmented<T extends string>({
 
   return (
     <div>
-      <p id={labelId} className="mb-2 text-sm text-ivory-dim">
+      <p id={labelId} className="mb-2 text-sm font-medium">
         {label}
       </p>
       <div
         role="radiogroup"
         aria-labelledby={labelId}
         onKeyDown={onKeyDown}
-        className="inline-flex flex-wrap gap-1 rounded-[16px] border border-white/12 bg-black/15 p-1"
+        className="inline-flex flex-wrap gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground"
       >
         {options.map((o) => {
           const selected = o.value === value
@@ -58,12 +58,12 @@ export function Segmented<T extends string>({
               disabled={o.disabled}
               onClick={() => onChange(o.value)}
               className={
-                'min-h-11 rounded-[12px] px-4 text-sm font-medium transition-colors ' +
+                'min-h-10 rounded-md border border-transparent px-3 text-sm font-medium transition-all ' +
                 (selected
-                  ? 'bg-white/16 text-ivory shadow-[inset_0_1px_0_rgb(255_250_240/0.25)]'
+                  ? 'bg-background text-foreground shadow-sm dark:border-input dark:bg-input/30'
                   : o.disabled
-                    ? 'cursor-not-allowed text-ivory-faint'
-                    : 'text-ivory-dim hover:text-ivory')
+                    ? 'cursor-not-allowed opacity-50'
+                    : 'hover:text-foreground')
               }
             >
               {o.label}

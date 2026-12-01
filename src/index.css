@@ -1,180 +1,211 @@
 @import 'tailwindcss';
-@import '@fontsource/be-vietnam-pro/400.css';
-@import '@fontsource/be-vietnam-pro/500.css';
-@import '@fontsource/be-vietnam-pro/600.css';
-@import '@fontsource/be-vietnam-pro/700.css';
-@import '@fontsource-variable/fraunces/index.css';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens. The look: stage light passing through violin varnish.
- * An ebony ground lit by drifting amber, oxblood and spruce light, seen through glass.
+ * Theme: shadcn/ui preset b56mLA (style nova, neutral base, teal primary, Inter).
+ * shadcn's variables below are the source of truth; the app's own tokens (--c-*) map onto them,
+ * plus pitch-feedback colours that shadcn has no equivalent for.
+ * Dark mode is the `.dark` class on <html>, set from Settings (dark / light / system).
  */
-@theme {
-  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+:root {
+  color-scheme: light;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.511 0.096 186.391);
+  --primary-foreground: oklch(0.984 0.014 180.72);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.6 0.118 184.704);
+  --sidebar-primary-foreground: oklch(0.984 0.014 180.72);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 
-  --color-ebony: #1c1411;
-  --color-ivory: #f5ede1;
-  --color-ivory-dim: rgb(245 237 225 / 0.68);
-  --color-ivory-faint: rgb(245 237 225 / 0.42);
-  --color-amber: #efa647;
-  --color-amber-deep: #c77a2a;
-  --color-oxblood: #7c2a33;
-  --color-spruce: #2e5e63;
+  /* App tokens. */
+  --c-brand-text: var(--primary);
+  --c-flat: oklch(0.52 0.17 265);
+  --c-in-tune: oklch(0.55 0.13 160);
+  --c-sharp: oklch(0.58 0.17 35);
+  --c-caution: oklch(0.6 0.12 80);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.437 0.078 188.216);
+  --primary-foreground: oklch(0.984 0.014 180.72);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.704 0.14 182.503);
+  --sidebar-primary-foreground: oklch(0.277 0.046 192.524);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  /* Text in the brand colour needs the lighter teal to stay readable on a dark ground. */
+  --c-brand-text: var(--sidebar-primary);
+  --c-flat: oklch(0.72 0.13 265);
+  --c-in-tune: oklch(0.78 0.14 160);
+  --c-sharp: oklch(0.74 0.15 35);
+  --c-caution: oklch(0.83 0.13 85);
+}
+
+/* The app's names for shadcn's colours, used across features, SVG and canvas code. */
+:root,
+.dark {
+  --c-ground: var(--background);
+  --c-surface: var(--card);
+  --c-raised: var(--muted);
+  --c-sunken: var(--muted);
+  --c-line: var(--border);
+  --c-line-strong: color-mix(in oklch, var(--foreground) 22%, transparent);
+  --c-fg: var(--foreground);
+  --c-fg-dim: var(--muted-foreground);
+  --c-fg-faint: color-mix(in oklch, var(--muted-foreground) 70%, transparent);
+  --c-brand: var(--primary);
+  --c-on-brand: var(--primary-foreground);
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-display: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* App colours. */
+  --color-ground: var(--c-ground);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-sunken: var(--c-sunken);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-fg: var(--c-fg);
+  --color-fg-dim: var(--c-fg-dim);
+  --color-fg-faint: var(--c-fg-faint);
+  --color-brand: var(--c-brand);
+  --color-brand-text: var(--c-brand-text);
+  --color-on-brand: var(--c-on-brand);
 
   /* Pitch feedback: flat is cool, sharp is warm, in tune sits between. */
-  --color-flat: #7db4e6;
-  --color-in-tune: #8bd49a;
-  --color-sharp: #f08c6a;
-  --color-caution: #f2cb5c;
-
-  /* One identity colour per training tier. */
-  --color-tier-1: #7fb8b0;
-  --color-tier-2: #efa647;
-  --color-tier-3: #d9738a;
-  --color-tier-4: #f2d49b;
-
-  /* Radius follows hierarchy: chrome > panel > card > control. */
-  --radius-chrome: 30px;
-  --radius-panel: 26px;
-  --radius-card: 20px;
-  --radius-control: 14px;
+  --color-flat: var(--c-flat);
+  --color-in-tune: var(--c-in-tune);
+  --color-sharp: var(--c-sharp);
+  --color-caution: var(--c-caution);
 }
 
-:root {
-  color-scheme: dark;
-  font-family: var(--font-sans);
-  font-feature-settings: 'tnum' 0;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply bg-background font-sans text-foreground;
+  }
+  body {
+    @apply min-h-dvh bg-background text-foreground antialiased;
+    margin: 0;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
-
-/* Only the root paints the ground colour; a body background would cover the fixed backdrop. */
-html {
-  background: var(--color-ebony);
-  color: var(--color-ivory);
-}
-
-body {
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-  min-height: 100dvh;
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-amber);
-  outline-offset: 3px;
-}
-
-/* ---------- Backdrop: the light the glass refracts ---------- */
 
 @layer components {
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    background:
-      radial-gradient(120% 90% at 50% 120%, rgb(124 42 51 / 0.55), transparent 60%),
-      var(--color-ebony);
+  /* Card surface, as shadcn's Card (nova): hairline ring, no shadow. */
+  .surface {
+    @apply rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10;
   }
 
-  .backdrop__light {
-    position: absolute;
-    border-radius: 50%;
-    /* The radial gradients are already soft; a CSS blur here would repaint huge layers every frame. */
-    opacity: 1;
-    will-change: transform;
-    animation: drift 46s ease-in-out infinite alternate;
-  }
-
-  .backdrop__light--amber {
-    width: 58vmax;
-    height: 58vmax;
-    top: -22vmax;
-    right: -12vmax;
-    background: radial-gradient(
-      circle,
-      rgb(247 172 78 / 0.95),
-      rgb(214 128 40 / 0.35) 45%,
-      rgb(199 122 42 / 0) 70%
-    );
-  }
-
-  .backdrop__light--oxblood {
-    width: 54vmax;
-    height: 54vmax;
-    bottom: -24vmax;
-    left: 10vmax;
-    background: radial-gradient(
-      circle,
-      rgb(196 58 76 / 0.9),
-      rgb(124 42 51 / 0.3) 50%,
-      rgb(124 42 51 / 0) 72%
-    );
-    animation-duration: 58s;
-    animation-delay: -12s;
-  }
-
-  .backdrop__light--spruce {
-    width: 44vmax;
-    height: 44vmax;
-    top: 18%;
-    left: -12vmax;
-    background: radial-gradient(
-      circle,
-      rgb(72 150 152 / 0.85),
-      rgb(46 94 99 / 0.3) 50%,
-      rgb(46 94 99 / 0) 72%
-    );
-    animation-duration: 64s;
-    animation-delay: -30s;
-  }
-
-  /* Fine grain dithers the gradients so heavy blur never bands. */
-  .backdrop::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    opacity: 0.06;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  /* ---------- Glass ---------- */
-
-  .glass {
-    position: relative;
-    isolation: isolate;
-    background: linear-gradient(160deg, rgb(255 248 240 / 0.13), rgb(255 248 240 / 0.05));
-    -webkit-backdrop-filter: blur(20px) saturate(165%);
-    backdrop-filter: blur(20px) saturate(165%);
-    border: 1px solid rgb(255 245 230 / 0.14);
-    border-radius: var(--radius-panel);
-    box-shadow:
-      0 18px 50px rgb(12 6 3 / 0.38),
-      inset 0 1px 0 rgb(255 250 240 / 0.24),
-      inset 0 -1px 0 rgb(0 0 0 / 0.22);
-  }
-
-  /* Lit rim: bright top-left edge falling off to the bottom-right. */
-  .glass::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      135deg,
-      rgb(255 250 240 / 0.7),
-      rgb(255 250 240 / 0) 38%,
-      rgb(255 250 240 / 0) 62%,
-      rgb(255 220 180 / 0.28)
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+  .surface--card {
+    @apply rounded-lg;
   }
 
   .scroll-quiet {
@@ -185,131 +216,31 @@ body {
     display: none;
   }
 
-  .glass--chrome {
-    border-radius: var(--radius-chrome);
-    background: linear-gradient(170deg, rgb(255 248 240 / 0.16), rgb(255 248 240 / 0.07));
-  }
-
-  .glass--card {
-    border-radius: var(--radius-card);
-    box-shadow:
-      0 10px 30px rgb(12 6 3 / 0.3),
-      inset 0 1px 0 rgb(255 250 240 / 0.2),
-      inset 0 -1px 0 rgb(0 0 0 / 0.18);
-  }
-
-  /* Liquid lens refraction on the navigation chrome only (Chromium renders SVG backdrop filters). */
-  :root[data-liquid] .glass--liquid {
-    -webkit-backdrop-filter: url(#liquid-lens) blur(14px) saturate(175%);
-    backdrop-filter: url(#liquid-lens) blur(14px) saturate(175%);
-  }
-
-  /* ---------- Controls ---------- */
-
+  /*
+   * Buttons mirror shadcn's Button variants (default / outline) for markup that predates it,
+   * at a 48 px touch height (NFR-03). New code uses <Button> from components/ui.
+   */
   .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
+    @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent px-4 text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0;
     min-height: 48px;
-    white-space: nowrap;
-    padding: 0 1.25rem;
-    border-radius: var(--radius-control);
-    font-weight: 600;
-    font-size: 0.975rem;
-    transition:
-      transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2),
-      background-color 0.2s ease,
-      box-shadow 0.2s ease;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .btn:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-
-  .btn:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
   }
 
   .btn--primary {
-    color: #2a1708;
-    background: linear-gradient(180deg, #f6bb66, #e0923a);
-    box-shadow:
-      0 8px 24px rgb(199 122 42 / 0.35),
-      inset 0 1px 0 rgb(255 240 210 / 0.8),
-      inset 0 -1px 0 rgb(120 60 10 / 0.35);
+    @apply bg-primary text-primary-foreground hover:bg-primary/80;
   }
 
-  .btn--primary:hover:not(:disabled) {
-    background: linear-gradient(180deg, #f9c677, #e69c45);
+  .btn--quiet {
+    @apply border-border bg-background text-foreground hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50;
   }
 
-  .btn--glass {
-    color: var(--color-ivory);
-    background: rgb(255 248 240 / 0.1);
-    border: 1px solid rgb(255 245 230 / 0.16);
-    box-shadow: inset 0 1px 0 rgb(255 250 240 / 0.18);
-  }
-
-  .btn--glass:hover:not(:disabled) {
-    background: rgb(255 248 240 / 0.16);
-  }
-
-  /* Large answer targets for one-handed use at the music stand (NFR-03). */
+  /* Large answer targets for one-handed use at the music stand. */
   .btn--answer {
-    min-height: 76px;
-    border-radius: var(--radius-card);
-    font-size: 1.15rem;
+    @apply rounded-xl text-base;
+    min-height: 84px;
   }
 
   .display-number {
-    font-family: var(--font-display);
     font-variant-numeric: tabular-nums lining-nums;
-    font-variation-settings: 'opsz' 144;
-    letter-spacing: -0.03em;
-  }
-}
-
-@keyframes drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(6vmax, 4vmax, 0) scale(1.08);
-  }
-  100% {
-    transform: translate3d(-4vmax, 7vmax, 0) scale(0.95);
-  }
-}
-
-/* ---------- Accessibility and fallbacks ---------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .backdrop__light {
-    animation: none;
-  }
-  .btn {
-    transition: none;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass,
-  :root[data-liquid] .glass--liquid {
-    background: #2b201b;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .backdrop::after {
-    display: none;
-  }
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background: rgb(43 32 27 / 0.94);
+    letter-spacing: -0.02em;
   }
 }
