@@ -2,6 +2,21 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## V5 · Tầng 3 đầy đủ
+
+**Đã làm** (FR-ID-03, FR-ID-04, FR-ID-05)
+- Trang Nhận diện có 3 kiểu bài: Bậc trong giọng, Bậc + có phô không, Quãng.
+- **Quãng** (FR-ID-03): hai nốt đi lên, đi xuống hoặc vang cùng lúc; bộ Cơ bản (2 trưởng, 3 trưởng, 4, 5, 8) hoặc Đầy đủ (12 quãng); phím số để trả lời; khi sai có So sánh hai quãng (cùng nốt gốc). Không có âm nền nên dùng bình quân.
+- **Bậc + có phô không** (FR-ID-04): nốt có thể non, đúng hoặc già; chọn bậc (1–7) và non/đúng/già theo thứ tự nào cũng được, đủ hai phần thì chấm, phản hồi riêng từng phần. Độ lệch thích nghi (3-down/1-up từ 30 cent, lưu giữa các buổi). Mốc đúng: tỉ lệ thuần khi dùng âm nền chủ âm, bình quân khi dùng hợp âm hoặc rải hợp âm. Khi chỉ sai phần phô có "Nghe lệch rồi đúng".
+- **Lặp lại ngắt quãng** (FR-ID-05): bậc và quãng được chọn theo trọng số 1 + 3 × tỉ lệ sai trong 8 lần gần nhất (chưa gặp thì 2), nên cái hay sai được hỏi nhiều hơn; vẫn không lặp lại câu vừa hỏi.
+- Thêm hàm `recentTrials` (lấy lượt mới nhất theo chỉ mục `[module+createdAt]`).
+
+**Cách thử**
+- Nhận diện → Quãng, Vang cùng lúc, bộ Cơ bản. Sau đó thử Bậc + có phô không với Âm nền chủ âm.
+
+**Còn thiếu / rủi ro**
+- Giọng thứ và các giọng C, F, B♭ vẫn khoá; chưa có quãng ghép (lớn hơn quãng 8).
+
 ## V4 · Tầng 1: bài trượt cao độ
 
 **Đã làm** (FR-DI-06)

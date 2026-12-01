@@ -155,3 +155,16 @@ describe('persistent storage (FR-ST-02)', () => {
     expect(await isStoragePersisted(failing)).toBe(false)
   })
 })
+
+describe('recentTrials', () => {
+  it('returns the newest trials of a module first', async () => {
+    const { recentTrials } = await import('./repo')
+    for (let i = 0; i < 5; i++) {
+      await addTrial(db, { ...trial('ident'), reactionMs: i })
+      await new Promise((r) => setTimeout(r, 2))
+    }
+    await addTrial(db, trial('discrim'))
+    const recent = await recentTrials(db, 'ident', 3)
+    expect(recent.map((t) => t.reactionMs)).toEqual([4, 3, 2])
+  })
+})

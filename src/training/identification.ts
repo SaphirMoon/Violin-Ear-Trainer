@@ -10,8 +10,12 @@ import {
   type KeyId,
 } from '../theory/keys'
 import { formatNote, type NoteNaming } from '../theory/notes'
-import { midiToHz } from '../theory/pitch'
+import { hzFromCents, midiToHz } from '../theory/pitch'
+import { intervalRatio, type IntervalName } from '../theory/intervals'
+import type { Judgement } from './judgement'
 import { pick, type Rng } from './rng'
+import { weightedPick } from './spaced'
+import { TRAINING_STAIRCASE, type StaircaseConfig } from './staircase'
 
 /** How the key is established before each note (FR-ID-01). */
 export type KeyContext = 'cadence' | 'arpeggio' | 'drone'
@@ -37,10 +41,88 @@ export interface IdentTrial {
 }
 
 /** Picks a degree 1–7 in the key, avoiding an immediate repeat. */
-export function makeIdentTrial(key: KeyId, rng: Rng, previous?: Degree): IdentTrial {
+/** Picks a degree, avoiding an immediate repeat; weights bring back degrees often missed (FR-ID-05). */
+export function makeIdentTrial(
+  key: KeyId,
+  rng: Rng,
+  previous?: Degree,
+  weights: ReadonlyMap<Degree, number> = new Map(),
+): IdentTrial {
   const tonic = identTonic(key)
-  const degree = pick(rng, previous ? DEGREES.filter((d) => d !== previous) : DEGREES)
+  const degree = weightedPick(rng, DEGREES, weights, previous)
   return { key, tonicMidi: tonic, degree, midi: degreeToMidi(degree, tonic) }
+}
+
+/** Interval from the tonic for each major-scale degree. */
+const DEGREE_INTERVAL: Readonly<Record<Degree, IntervalName>> = {
+  1: 'P1',
+  2: 'M2',
+  3: 'M3',
+  4: 'P4',
+  5: 'P5',
+  6: 'M6',
+  7: 'M7',
+}
+
+/**
+ * In-tune pitch of a degree: over a tonic drone it is the just ratio (project decision), with a
+ * cadence or arpeggio it is equal temperament.
+ */
+export function degreeReferenceHz(trial: IdentTrial, context: KeyContext, a4Hz: number): number {
+  if (context !== 'drone') return midiToHz(trial.midi, a4Hz)
+  return midiToHz(trial.tonicMidi, a4Hz) * intervalRatio(DEGREE_INTERVAL[trial.degree], 'just')
+}
+
+/** FR-ID-04: "which degree, and is it in tune?" */
+export interface IdentTuneTrial extends IdentTrial {
+  referenceHz: number
+  targetHz: number
+  offsetCents: number
+  correctJudgement: Judgement
+}
+
+export const IDENT_TUNE_STAIRCASE: Readonly<StaircaseConfig> = {
+  ...TRAINING_STAIRCASE,
+  startLevel: 30,
+}
+
+export function makeIdentTuneTrial(
+  key: KeyId,
+  levelCents: number,
+  context: KeyContext,
+  a4Hz: number,
+  rng: Rng,
+  previous?: Degree,
+  weights?: ReadonlyMap<Degree, number>,
+): IdentTuneTrial {
+  const base = makeIdentTrial(key, rng, previous, weights)
+  const correctJudgement = pick<Judgement>(rng, ['flat', 'in-tune', 'sharp'])
+  const offsetCents =
+    correctJudgement === 'flat' ? -levelCents : correctJudgement === 'sharp' ? levelCents : 0
+  const referenceHz = degreeReferenceHz(base, context, a4Hz)
+  return {
+    ...base,
+    referenceHz,
+    targetHz: hzFromCents(referenceHz, offsetCents),
+    offsetCents,
+    correctJudgement,
+  }
+}
+
+export interface IdentTuneResult {
+  degreeCorrect: boolean
+  tuneCorrect: boolean
+  correct: boolean
+}
+
+export function answerIdentTune(
+  trial: IdentTuneTrial,
+  degree: Degree,
+  judgement: Judgement,
+): IdentTuneResult {
+  const degreeCorrect = degree === trial.degree
+  const tuneCorrect = judgement === trial.correctJudgement
+  return { degreeCorrect, tuneCorrect, correct: degreeCorrect && tuneCorrect }
 }
 
 export interface IdentResult {
@@ -107,7 +189,9 @@ export function identTones(
   } else if (context === 'drone' && includeContext) {
     t = 1.0 // let the drone settle before the note
   }
-  tones.push({ hz: midiToHz(trial.midi, a4Hz), duration: TARGET_S, timbre: 'violin', offset: t })
+  const targetHz =
+    'targetHz' in trial ? (trial as IdentTuneTrial).targetHz : midiToHz(trial.midi, a4Hz)
+  tones.push({ hz: targetHz, duration: TARGET_S, timbre: 'violin', offset: t })
   return { tones, targetIndex: tones.length - 1 }
 }
 

@@ -61,6 +61,20 @@ export function trialsForModule(db: VetDatabase, module: ModuleId): Promise<Tria
     .toArray()
 }
 
+/** The most recent `limit` trials of a module, newest first. */
+export function recentTrials(
+  db: VetDatabase,
+  module: ModuleId,
+  limit = 400,
+): Promise<TrialRecord[]> {
+  return db.trials
+    .where('[module+createdAt]')
+    .between([module, Dexie.minKey], [module, Dexie.maxKey])
+    .reverse()
+    .limit(limit)
+    .toArray()
+}
+
 export async function addAssessment(
   db: VetDatabase,
   fields: Fields<AssessmentRecord>,
