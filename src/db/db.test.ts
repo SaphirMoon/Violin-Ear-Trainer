@@ -188,3 +188,36 @@ describe('scale takes (schema v2)', () => {
     expect((await exportData(db)).tables.scaleTakes).toHaveLength(1)
   })
 })
+
+describe('insights (FR-SE-01 P1, FR-PR-03)', () => {
+  it('collects tier evidence from skills, trials and takes', async () => {
+    const { loadTierEvidence } = await import('./insights')
+    expect(await loadTierEvidence(db)).toEqual({
+      tier1LevelCents: undefined,
+      tier2LevelCents: undefined,
+      tier3Accuracy: undefined,
+      tier4Calibration: undefined,
+    })
+    await saveSkillState(db, 'discrim:higher-lower:sine', { currentDeltaCents: 24 })
+    await saveSkillState(db, 'inton:P5', { currentDeltaCents: 20 })
+    await saveSkillState(db, 'inton:P1', { currentDeltaCents: 10 })
+    await addTrial(db, { ...trial('ident'), isCorrect: true })
+    await addTrial(db, { ...trial('ident'), isCorrect: false })
+    const e = await loadTierEvidence(db)
+    expect(e).toMatchObject({ tier1LevelCents: 24, tier2LevelCents: 15, tier3Accuracy: 0.5 })
+  })
+
+  it('reports an in-tune-called-sharp tendency in tier 2', async () => {
+    const { loadBiasFindings } = await import('./insights')
+    for (let i = 0; i < 12; i++) {
+      await addTrial(db, {
+        ...trial('inton'),
+        exerciseType: 'drone-P5',
+        correctAnswer: 'in-tune',
+        userAnswer: i < 8 ? 'sharp' : 'in-tune',
+      })
+    }
+    const findings = await loadBiasFindings(db)
+    expect(findings[0]!.id).toBe('Nghe phô:in-tune-as-sharp')
+  })
+})

@@ -9,7 +9,9 @@ import { reassessment } from '../../training/milestones'
 import { routeForTier, useSession } from '../../app/sessionStore'
 import { REGISTERS } from '../../theory/ranges'
 import { hrefFor, routeInfo, TIER_ROUTES, type RouteId } from '../../app/routes'
-import { DEFAULT_SESSION_BLOCKS, totalMinutes, type Tier } from '../../training/sessionPlan'
+import { loadTierEvidence } from '../../db/insights'
+import { todayPlan, type TierEvidence, type TodayPlan } from '../../training/adaptive'
+import { totalMinutes, type SessionBlock, type Tier } from '../../training/sessionPlan'
 import { Glass } from '../../ui/Glass'
 import { PageHeader } from '../../ui/PageHeader'
 import { TierBadge } from '../../ui/TierBadge'
@@ -25,12 +27,37 @@ function tierRoute(tier: Tier) {
   return TIER_ROUTES.find((r) => r.tier === tier)!
 }
 
+/** Why today's plan leans the way it does (FR-SE-01 P1), in plain words. */
+function focusReason(plan: TodayPlan, e: TierEvidence): string {
+  const pct = (x: number) => `${Math.round(x * 100)}%`
+  switch (plan.focus) {
+    case null:
+      return 'Chia thời gian theo mặc định. Khi có thêm kết quả, app sẽ dành nhiều phút hơn cho tầng bạn yếu nhất.'
+    case 1:
+      return e.tier1LevelCents === undefined
+        ? 'Thêm thời gian cho Phân biệt vì bạn chưa tập tầng này.'
+        : `Thêm thời gian cho Phân biệt: mức hiện tại ${Math.round(e.tier1LevelCents)} cent, mục tiêu dưới 15 cent.`
+    case 2:
+      return e.tier2LevelCents === undefined
+        ? 'Thêm thời gian cho Nghe phô vì bạn chưa tập tầng này.'
+        : `Thêm thời gian cho Nghe phô: mức hiện tại khoảng ${Math.round(e.tier2LevelCents)} cent, mục tiêu 15 cent.`
+    case 3:
+      return e.tier3Accuracy === undefined
+        ? 'Thêm thời gian cho Nhận diện vì bạn chưa tập tầng này.'
+        : `Thêm thời gian cho Nhận diện: gần đây bạn đúng ${pct(e.tier3Accuracy)} số lượt.`
+    case 4:
+      return e.tier4Calibration === undefined
+        ? 'Thêm thời gian cho Tự nghe vì bạn chưa tập tầng này.'
+        : `Thêm thời gian cho Tự nghe: tự đánh giá khớp với máy ${pct(e.tier4Calibration)} số lần, mục tiêu 70%.`
+  }
+}
+
 /** Today's plan drawn as one strip, each tier as wide as its minutes. */
-function SessionStrip() {
+function SessionStrip({ blocks }: { blocks: readonly SessionBlock[] }) {
   return (
     <div>
       <div className="flex gap-1.5" aria-hidden="true">
-        {DEFAULT_SESSION_BLOCKS.map((block) => (
+        {blocks.map((block) => (
           <div
             key={block.tier}
             style={{ flexGrow: block.minutes, flexBasis: 0 }}
@@ -42,7 +69,7 @@ function SessionStrip() {
         className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4"
         aria-label="Thứ tự các phần trong buổi tập"
       >
-        {DEFAULT_SESSION_BLOCKS.map((block) => (
+        {blocks.map((block) => (
           <li key={block.tier} className="flex items-start gap-2.5">
             <TierBadge tier={block.tier} />
             <span className="text-sm leading-tight">
@@ -58,7 +85,9 @@ function SessionStrip() {
 
 export function HomePage() {
   const info = routeInfo('home')
-  const total = totalMinutes(DEFAULT_SESSION_BLOCKS)
+  const evidence = useLiveQuery(() => loadTierEvidence(getDatabase()), []) ?? {}
+  const plan = todayPlan(evidence)
+  const total = totalMinutes(plan.blocks)
   const latest = useLiveQuery(() => getDatabase().assessments.orderBy('createdAt').last(), [])
   const reassess = reassessment(latest ? [latest] : [])
   const oldest = useLiveQuery(() => oldestPracticeAt(getDatabase()), [])
@@ -104,8 +133,13 @@ export function HomePage() {
           <span className="text-lg text-ivory-dim">phút hôm nay</span>
         </div>
         <div className="mt-6">
-          <SessionStrip />
+          <SessionStrip blocks={active ? active.blocks : plan.blocks} />
         </div>
+        {!active && (
+          <p className="mt-4 text-sm text-ivory-dim" data-testid="plan-reason">
+            {focusReason(plan, evidence)}
+          </p>
+        )}
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
           {active ? (
             <a
@@ -115,7 +149,11 @@ export function HomePage() {
               Tiếp tục buổi tập
             </a>
           ) : (
-            <button type="button" className="btn btn--primary" onClick={() => void startSession()}>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => void startSession(plan.blocks)}
+            >
               Bắt đầu buổi tập
             </button>
           )}

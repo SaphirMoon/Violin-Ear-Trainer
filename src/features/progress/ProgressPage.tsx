@@ -15,6 +15,8 @@ import {
 } from 'recharts'
 import { hrefFor } from '../../app/routes'
 import { getDatabase } from '../../db/db'
+import { loadBiasFindings } from '../../db/insights'
+import { MIN_ANSWERS } from '../../training/bias'
 import { DRONE_INTERVALS, DRONE_INTERVALS_MVP, INTERVALS } from '../../theory/intervals'
 import { REGISTERS, REGISTER_ORDER, type RegisterId } from '../../theory/ranges'
 import { calibration } from '../../training/playJudge'
@@ -96,6 +98,7 @@ export function ProgressPage() {
   )
   const takes = useLiveQuery(() => db.playTakes.orderBy('createdAt').toArray(), [])
   const scaleTakes = useLiveQuery(() => db.scaleTakes.toArray(), [])
+  const biases = useLiveQuery(() => loadBiasFindings(db), [])
   const activity = useLiveQuery(async () => {
     const [t, p] = await Promise.all([
       db.trials.orderBy('createdAt').keys(),
@@ -371,6 +374,33 @@ export function ProgressPage() {
             <Empty text="Chưa có lượt gam nào." href={hrefFor('play')} action="Tập gam" />
           ) : (
             <FingerHeatmap cells={fingerHeatmap((scaleTakes ?? []).flatMap((t) => t.notes))} />
+          )}
+        </Section>
+
+        <Section title="Thiên lệch khi trả lời">
+          <p className="mb-4 text-sm text-ivory-dim">
+            Thiên lệch là thói quen nghiêng về một đáp án khi chưa chắc, ví dụ hay chọn "Già" dù nốt
+            đúng. Biết mình nghiêng về phía nào giúp bạn nghe kỹ hơn trước khi chọn.
+          </p>
+          {(biases ?? []).length === 0 ? (
+            <p
+              className="rounded-[16px] border border-dashed border-white/15 p-4 text-sm text-ivory-dim"
+              data-testid="bias-empty"
+            >
+              Chưa thấy thiên lệch rõ. App cần khoảng {MIN_ANSWERS} câu trả lời cho mỗi loại bài mới
+              đánh giá được.
+            </p>
+          ) : (
+            <ul className="grid gap-2" data-testid="bias-list">
+              {(biases ?? []).map((b) => (
+                <li key={b.id} className="rounded-[16px] bg-white/6 p-4 text-sm">
+                  <span className="block">{b.message}</span>
+                  <span className="mt-1 block text-xs text-ivory-faint">
+                    Dựa trên {b.n} câu trả lời gần đây.
+                  </span>
+                </li>
+              ))}
+            </ul>
           )}
         </Section>
 

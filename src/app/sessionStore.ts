@@ -27,7 +27,7 @@ interface SessionState {
   activity: number[]
   /** Run start the user already dismissed a break reminder for. */
   dismissedRun: number | null
-  start: () => Promise<void>
+  start: (blocks?: readonly SessionBlock[]) => Promise<void>
   next: () => Promise<void>
   finish: () => Promise<void>
   noteActivity: (at?: number) => void
@@ -49,20 +49,20 @@ export const useSession = create<SessionState>((set, get) => ({
   lastFinished: null,
   activity: [],
   dismissedRun: null,
-  start: async () => {
+  start: async (blocks = DEFAULT_SESSION_BLOCKS) => {
     const now = Date.now()
-    const record = await startSession(getDatabase(), [...DEFAULT_SESSION_BLOCKS], now)
+    const record = await startSession(getDatabase(), [...blocks], now)
     set({
       active: {
         id: record.id,
         startedAt: now,
-        blocks: DEFAULT_SESSION_BLOCKS,
+        blocks,
         index: 0,
         blockStartedAt: now,
       },
       lastFinished: null,
     })
-    go(routeForTier(DEFAULT_SESSION_BLOCKS[0]!.tier))
+    go(routeForTier(blocks[0]!.tier))
   },
   next: async () => {
     const a = get().active

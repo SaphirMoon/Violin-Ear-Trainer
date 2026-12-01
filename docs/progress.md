@@ -2,6 +2,25 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## V7 · Buổi tập theo tầng yếu nhất và thiên lệch khi trả lời
+
+**Đã làm** (FR-SE-01 phần P1, FR-PR-03)
+- **Buổi tập tự xếp**: tổng thời gian vẫn 13 phút, mỗi tầng giữ ít nhất 2 phút; 5 phút còn lại chia theo mức yếu của từng tầng, so với mục tiêu 12 tuần: Phân biệt (mức staircase gần nhất, mục tiêu < 15 cent), Nghe phô (mức trung bình của unison, quãng 8, quãng 5), Nhận diện (tỉ lệ đúng 50 lượt gần nhất), Tự nghe (tỉ lệ tự chấm khớp micro 30 lượt gần nhất). Tầng chưa tập tính là yếu trung bình. Thứ tự vẫn 1 → 4 để tầng 1 làm khởi động.
+- Trang chủ hiện thanh thời gian đã điều chỉnh, kèm một câu giải thích (ví dụ "Thêm thời gian cho Nghe phô: mức hiện tại khoảng 38 cent, mục tiêu 15 cent."). Chưa có dữ liệu, hoặc mọi tầng đều đạt mục tiêu, thì giữ lịch mặc định 2/4/3/4.
+- **Thiên lệch khi trả lời** (mục mới ở trang Tiến bộ): tìm xu hướng nghiêng về một đáp án khi chưa chắc:
+  - Non/Đúng/Già ở Nghe phô, Tự nghe và Nhận diện bậc + phô: nốt đúng mà hay bị gọi là "Già" (hoặc "Non"), hoặc nói chung chọn "Già" nhiều hơn số lần nốt thật sự già.
+  - Cao hơn/Thấp hơn ở Phân biệt (cả bài trượt) và Đo ngưỡng.
+  - Báo nhầm ở Giống/Khác: hai âm giống hệt mà vẫn chọn "Khác".
+  - Chỉ báo khi đủ số câu trả lời (khoảng 20 mỗi loại; 10 với nốt đúng hoặc lượt giống hệt) và độ lệch rõ (≥ 15 điểm phần trăm), để không biến may rủi thành lời khuyên.
+
+**Cách thử**
+- Mở trang chủ: nếu đã tập mấy ngày qua, thanh thời gian sẽ lệch về tầng bạn yếu nhất, kèm câu giải thích. Bấm Bắt đầu buổi tập: số phút của từng phần theo đúng thanh đó.
+- Tập Nghe phô khoảng 30 lượt rồi mở Tiến bộ → "Thiên lệch khi trả lời".
+
+**Còn thiếu / rủi ro**
+- Các ngưỡng quy đổi mức yếu (ví dụ 40 cent ở tầng 1 là yếu nhất, 95% đúng ở tầng 3 là đạt) là ước lượng của mình theo mục tiêu trong requirements; cần chỉnh lại sau vài tuần dùng thật.
+- Lịch tính một lần khi mở trang chủ; buổi đang tập không đổi giữa chừng.
+
 ## V6 · Bài gam và heatmap nốt hay phô
 
 **Đã làm** (FR-PL-05)
