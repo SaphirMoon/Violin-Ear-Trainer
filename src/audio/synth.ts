@@ -40,7 +40,7 @@ export function scheduleTones(
   tones: readonly ToneSpec[],
   startTime: number = ctx.currentTime + 0.05,
 ): ScheduledSound {
-  const running: { osc: OscillatorNode; env: GainNode }[] = []
+  const running: { source: AudioScheduledSourceNode; env: GainNode }[] = []
   let endTime = startTime
 
   for (const tone of tones) {
@@ -48,7 +48,7 @@ export function scheduleTones(
     const end = start + tone.duration
     endTime = Math.max(endTime, end)
 
-    const { oscillator, output } = createVoice(ctx, tone.hz, tone.timbre)
+    const voice = createVoice(ctx, tone.hz, tone.timbre)
     const env = ctx.createGain()
     env.gain.value = 0
     const points = envelopePoints(
@@ -63,28 +63,28 @@ export function scheduleTones(
     if (tone.glide && tone.glide.cents !== 0) {
       // Exponential ramp = linear in cents, like sliding a finger along the string.
       const g = tone.glide
-      oscillator.frequency.setValueAtTime(tone.hz, start + g.startAt)
-      oscillator.frequency.exponentialRampToValueAtTime(
-        tone.hz * 2 ** (g.cents / 1200),
+      voice.pitch.setValueAtTime(voice.valueFor(tone.hz), start + g.startAt)
+      voice.pitch.exponentialRampToValueAtTime(
+        voice.valueFor(tone.hz * 2 ** (g.cents / 1200)),
         start + g.startAt + g.duration,
       )
     }
 
-    output.connect(env)
+    voice.output.connect(env)
     env.connect(destination)
-    oscillator.start(start)
-    oscillator.stop(end + 0.02)
-    running.push({ osc: oscillator, env })
+    voice.source.start(start)
+    voice.source.stop(end + 0.02)
+    running.push({ source: voice.source, env })
   }
 
   const cancel = () => {
     const now = ctx.currentTime
-    for (const { osc, env } of running) {
+    for (const { source, env } of running) {
       env.gain.cancelScheduledValues(now)
       env.gain.setValueAtTime(env.gain.value, now)
       env.gain.linearRampToValueAtTime(0, now + 0.03)
       try {
-        osc.stop(now + 0.05)
+        source.stop(now + 0.05)
       } catch {
         // Already stopped.
       }

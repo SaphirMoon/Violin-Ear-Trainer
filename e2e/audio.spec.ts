@@ -23,6 +23,7 @@ declare global {
         cents: number,
         timbre: string,
       ) => Promise<{ startCents: number; endCents: number }>
+      loadViolinSamples: () => Promise<boolean>
     }
   }
 }
@@ -42,6 +43,8 @@ test('synth pitch accuracy and clean envelopes', async ({ page }) => {
   await page.goto('/#/dev')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Phòng thử âm')
   await page.waitForFunction(() => !!window.__audioLab)
+  // FR-AU-02 (P1): the violin timbre plays the recorded samples.
+  expect(await page.evaluate(() => window.__audioLab!.loadViolinSamples())).toBe(true)
 
   const results = await page.evaluate(async (cases) => {
     const out: Record<string, Measurement> = {}

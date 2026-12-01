@@ -2,6 +2,23 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## V8 · Âm violin từ bản thu thật
+
+**Đã làm** (FR-AU-02 phần P1)
+- Nguồn: University of Iowa Electronic Music Studios, Musical Instrument Samples, bộ Violin 2012 arco ff (thu trong phòng tiêu âm). Điều khoản: tải và dùng cho mọi dự án, không giới hạn. Đã tải 4 file zip theo dây (≈ 50,8 MB) vào thư mục tạm ngoài repo. Repo chỉ chứa 15 nốt đã xử lý (≈ 2 MB WAV), có ghi nguồn ở trang Cài đặt.
+- `scripts/build-violin-samples.mjs` (chạy lại được nếu có bộ gốc): chọn mỗi 3 nửa cung một nốt (G3 → D♭7, nên không nốt nào phải dời quá 150 cent), đo cao độ từng 5 ms rồi **là phẳng cao độ** về đúng nốt bình quân A4 = 440 Hz (một lượt thô theo tự tương quan, hai lượt tinh theo pha của âm cơ bản), bỏ rung và trôi cung. Sau đó bắt đầu từ lúc tiếng cung đạt nửa mức, cân độ to, giới hạn đỉnh, và tạo vòng lặp liền mạch (số nguyên chu kỳ, có crossfade) để âm nền giữ được bao lâu cũng được. Đo lại bằng phương pháp pha: cao độ âm cơ bản của mọi nốt lệch ≤ 0,1 cent.
+- Engine: âm sắc Violin phát bằng `AudioBufferSourceNode` từ bản thu gần nhất, đổi cao độ bằng `playbackRate` (vẫn theo A4 trong Cài đặt). Bài trượt, âm nền và thanh trượt đều đổi cao độ bằng `playbackRate`. Mẫu được giải mã ngay khi mở app; lần phát đầu chờ tối đa 1,5 s, quá thì tạm dùng violin tổng hợp. Mẫu được precache nên dùng offline được.
+- Cân lại độ to: sine và âm phức giảm 2 dB để violin thật bằng độ to mà không vỡ tiếng. e2e đo được sine −11,0 dB, âm phức −11,0 dB, violin −12,0 dB.
+
+**Cách thử**
+- Cài đặt → cuối trang có mục "Nguồn âm violin". Mở Phòng thử âm (`#/dev`), chọn Violin, bấm Phát nốt; thử âm nền G+D với Violin.
+- Tầng 2 với âm sắc Violin: nghe tiếng phách giữa nốt đè và âm nền, giờ là tiếng đàn thật.
+
+**Còn thiếu / rủi ro**
+- Mình không nghe được nên chỉ kiểm bằng số đo (cao độ, click, độ to). Bạn nghe thử xem chỗ nối vòng lặp của âm nền dài có lộ không, và tiếng cung đầu nốt có tự nhiên không.
+- Mỗi nốt chỉ có một bản thu (ff, không rung), nên khi dời nhiều (gần ±150 cent) âm sắc hơi khác nốt thật một chút. Bỏ rung là có chủ ý để cao độ chính xác.
+- Bộ gốc 50,8 MB nằm ở thư mục tạm của phiên làm việc, không lưu vào repo.
+
 ## V7 · Buổi tập theo tầng yếu nhất và thiên lệch khi trả lời
 
 **Đã làm** (FR-SE-01 phần P1, FR-PR-03)

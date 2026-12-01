@@ -1,3 +1,5 @@
+import { loadViolinSamples } from './samples'
+
 /**
  * The app's single AudioContext. Browsers only let audio start after a user gesture,
  * so callers run `unlockAudio()` from a click or key handler before playing.
@@ -21,9 +23,16 @@ export function getMasterBus(): GainNode {
   return master!
 }
 
+/** Longest wait for the violin recordings on the first play; the synth violin covers a slow load. */
+const SAMPLE_WAIT_MS = 1500
+
 export async function unlockAudio(): Promise<AudioContext> {
   const c = getAudioContext()
   if (c.state === 'suspended') await c.resume()
+  await Promise.race([
+    loadViolinSamples(),
+    new Promise((resolve) => setTimeout(resolve, SAMPLE_WAIT_MS)),
+  ])
   return c
 }
 

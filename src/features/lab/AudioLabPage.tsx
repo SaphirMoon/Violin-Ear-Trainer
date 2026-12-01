@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getMasterBus, unlockAudio } from '../../audio/context'
 import { Drone } from '../../audio/drone'
+import { loadViolinSamples } from '../../audio/samples'
 import { measureDrone, measureGlide, measureTone } from '../../audio/measure'
 import { scheduleTones, tonePair, type ScheduledSound } from '../../audio/synth'
 import { TIMBRES, TIMBRE_LABELS, type Timbre } from '../../audio/timbres'
@@ -18,6 +19,7 @@ declare global {
       measureTone: typeof measureTone
       measureDrone: typeof measureDrone
       measureGlide: typeof measureGlide
+      loadViolinSamples: typeof loadViolinSamples
     }
   }
 }
@@ -55,7 +57,7 @@ export function AudioLabPage() {
   const drone = useRef<Drone | null>(null)
 
   useEffect(() => {
-    window.__audioLab = { measureTone, measureDrone, measureGlide }
+    window.__audioLab = { measureTone, measureDrone, measureGlide, loadViolinSamples }
     return () => {
       delete window.__audioLab
       drone.current?.stop()

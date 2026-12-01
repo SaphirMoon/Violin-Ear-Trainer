@@ -210,6 +210,15 @@ export function SettingsPage() {
         </Setting>
         <BackupSection />
         <InstallGuide />
+        <Glass variant="card" className="p-5">
+          <h2 className="font-semibold">Nguồn âm violin</h2>
+          <p className="mt-1 max-w-[60ch] text-sm leading-relaxed text-ivory-dim">
+            Âm sắc Violin dùng bản thu thật của University of Iowa Electronic Music Studios (Musical
+            Instrument Samples, violin kéo cung). Mỗi nốt đã được chỉnh về đúng cao độ bình quân và
+            bỏ độ rung, nên lệch bao nhiêu cent là đúng bấy nhiêu. Khi bản thu chưa tải xong, app
+            tạm dùng âm violin tổng hợp.
+          </p>
+        </Glass>
       </div>
     </section>
   )

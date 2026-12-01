@@ -1,5 +1,6 @@
 import { estimateFrequency, maxStepRatio, rms } from './analysis'
 import { Drone } from './drone'
+import { loadViolinSamples } from './samples'
 import { glideTone, scheduleTones, type ToneSpec } from './synth'
 
 export interface ToneMeasurement {
@@ -21,6 +22,7 @@ const LEAD = 0.05
 
 /** Renders one tone offline and measures pitch accuracy and click-freeness (FR-AU-01 acceptance). */
 export async function measureTone(spec: Omit<ToneSpec, 'offset'>): Promise<ToneMeasurement> {
+  await loadViolinSamples()
   const total = LEAD + spec.duration + 0.1
   const ctx = new OfflineAudioContext(1, Math.ceil(total * SR), SR)
   scheduleTones(ctx, ctx.destination, [{ ...spec, offset: 0 }], LEAD)
@@ -61,6 +63,7 @@ export interface DroneMeasurement {
 
 /** Renders a (stacked) drone offline: each note's pitch, a clean fade-in and a full fade-out. */
 export async function measureDrone(frequencies: number[], timbre: ToneSpec['timbre']) {
+  await loadViolinSamples()
   const ctx = new OfflineAudioContext(1, Math.ceil(2.0 * SR), SR)
   const drone = new Drone(ctx, ctx.destination)
   drone.play(frequencies, timbre, LEAD)
@@ -87,6 +90,7 @@ export async function measureDrone(frequencies: number[], timbre: ToneSpec['timb
 
 /** Renders a glide offline and measures the pitch before and after the slide (FR-DI-06). */
 export async function measureGlide(hz: number, cents: number, timbre: ToneSpec['timbre']) {
+  await loadViolinSamples()
   const tone = glideTone(hz, cents, timbre, { hold: 0.5, slide: 0.4 })
   const ctx = new OfflineAudioContext(1, Math.ceil((LEAD + tone.duration + 0.1) * SR), SR)
   scheduleTones(ctx, ctx.destination, [tone], LEAD)

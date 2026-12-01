@@ -43,7 +43,13 @@ export const VIOLIN_FILTERS: readonly FilterSpec[] = [
  * loudness must not become a cue for the answer. Calibrated by RMS (see e2e/audio.spec.ts).
  */
 export const TIMBRE_TRIM: Readonly<Record<Timbre, number>> = {
-  sine: 0.5,
-  complex: 0.68,
-  violin: 0.46,
+  sine: 0.4,
+  complex: 0.54,
+  violin: 0.37,
 }
+
+/**
+ * Trim for the recorded violin (samples are normalised to −20 dBFS RMS over the sustain),
+ * calibrated to the same loudness as the other timbres in e2e/audio.spec.ts.
+ */
+export const VIOLIN_SAMPLE_TRIM = 3.2

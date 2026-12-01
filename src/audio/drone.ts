@@ -1,11 +1,11 @@
 import { dbToGain } from './envelope'
 import type { Timbre } from './timbres'
-import { createVoice } from './voice'
+import { createVoice, type Voice } from './voice'
 
 const FADE_S = 0.35
 
 interface DroneVoice {
-  oscillator: OscillatorNode
+  voice: Voice
   gain: GainNode
 }
 
@@ -30,7 +30,7 @@ export class Drone {
   }
 
   get frequencies(): number[] {
-    return this.voices.map((v) => v.oscillator.frequency.value)
+    return this.voices.map((v) => v.voice.hzOf(v.voice.pitch.value))
   }
 
   /** Starts (or replaces) the drone with the given frequencies. */
@@ -39,14 +39,14 @@ export class Drone {
     // Equal loudness for stacked notes.
     const level = 1 / Math.max(1, Math.sqrt(frequencies.length))
     this.voices = frequencies.map((hz) => {
-      const { oscillator, output } = createVoice(this.ctx, hz, timbre)
+      const voice = createVoice(this.ctx, hz, timbre)
       const gain = this.ctx.createGain()
       gain.gain.setValueAtTime(0, at)
       gain.gain.linearRampToValueAtTime(level, at + FADE_S)
-      output.connect(gain)
+      voice.output.connect(gain)
       gain.connect(this.bus)
-      oscillator.start(at)
-      return { oscillator, gain }
+      voice.source.start(at)
+      return { voice, gain }
     })
   }
 
@@ -57,7 +57,7 @@ export class Drone {
   retune(frequencies: readonly number[], at: number = this.ctx.currentTime): void {
     this.voices.forEach((v, i) => {
       const hz = frequencies[i]
-      if (hz !== undefined) v.oscillator.frequency.setTargetAtTime(hz, at, 0.015)
+      if (hz !== undefined) v.voice.pitch.setTargetAtTime(v.voice.valueFor(hz), at, 0.015)
     })
   }
 
@@ -71,11 +71,11 @@ export class Drone {
   }
 
   private fadeOut(at: number): void {
-    for (const { oscillator, gain } of this.voices) {
+    for (const { voice, gain } of this.voices) {
       gain.gain.cancelScheduledValues(at)
       gain.gain.setValueAtTime(gain.gain.value, at)
       gain.gain.linearRampToValueAtTime(0, at + FADE_S)
-      oscillator.stop(at + FADE_S + 0.02)
+      voice.source.stop(at + FADE_S + 0.02)
     }
     this.voices = []
   }
