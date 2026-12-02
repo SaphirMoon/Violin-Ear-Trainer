@@ -7,6 +7,7 @@ import {
   exportData,
   importData,
   needsBackupReminder,
+  storedCounts,
   totalCount,
   validateBackup,
 } from './backup'
@@ -91,10 +92,15 @@ describe('export / import round trip (FR-ST-04)', () => {
 
     const fresh = createDatabase(`backup-fresh-${n}`)
     await fresh.open()
-    await saveSettings(fresh, { persistRequestedAt: 5 }) // created on first open, never edited
+    // Created on first open; only the theme was picked, which is not a settings edit.
+    await saveSettings(fresh, { persistRequestedAt: 5, theme: 'dark' })
     const restored = await importData(fresh, backup)
     expect(restored.added.settings).toBe(1)
-    expect(await fresh.settings.get('settings')).toMatchObject({ a4Hz: 442, persistRequestedAt: 5 })
+    expect(await fresh.settings.get('settings')).toMatchObject({
+      a4Hz: 442,
+      persistRequestedAt: 5,
+      theme: 'dark',
+    })
 
     await saveSettings(fresh, { a4Hz: 415, editedAt: 10 })
     const second = await importData(fresh, backup)
@@ -115,6 +121,17 @@ describe('export / import round trip (FR-ST-04)', () => {
     expect(result.skipped.skillState).toBe(1)
     expect(await db.trials.count()).toBe(2)
     await other.delete()
+  })
+
+  it('counts what each table holds', async () => {
+    await seed(db)
+    expect(await storedCounts(db)).toMatchObject({
+      settings: 1,
+      trials: 1,
+      assessments: 1,
+      skillState: 1,
+      playTakes: 0,
+    })
   })
 })
 

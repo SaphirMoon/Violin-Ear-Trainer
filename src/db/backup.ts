@@ -94,6 +94,8 @@ export async function importData(
           if (local && local.editedAt === undefined) {
             await table.put({
               ...incoming,
+              // The colour theme belongs to the device, not to the practice data.
+              theme: local.theme,
               persistRequestedAt: local.persistRequestedAt,
               lastBackupAt:
                 Math.max(local.lastBackupAt ?? 0, incoming.lastBackupAt ?? 0) || undefined,
@@ -110,6 +112,12 @@ export async function importData(
     },
   )
   return { added, skipped }
+}
+
+/** How many records each table holds now. */
+export async function storedCounts(db: VetDatabase): Promise<TableCounts> {
+  const counts = await Promise.all(BACKUP_TABLES.map((t) => db.table(t).count()))
+  return Object.fromEntries(BACKUP_TABLES.map((t, i) => [t, counts[i]])) as TableCounts
 }
 
 export function totalCount(counts: TableCounts): number {

@@ -104,7 +104,7 @@ function StorageStatus() {
 }
 
 export function SettingsPage() {
-  const { settings, update } = useSettings()
+  const { settings, update, record } = useSettings()
   const [reportedLatency] = useState(() => outputLatencyMs())
 
   return (
@@ -124,7 +124,9 @@ export function SettingsPage() {
               { value: 'light', label: 'Sáng' },
             ]}
             value={settings.theme ?? 'system'}
-            onChange={(theme) => void update({ theme })}
+            // A display preference per device: not a settings edit, so a backup import can
+            // still restore A4, note names and tolerance after the theme was picked.
+            onChange={(theme) => void record({ theme })}
           />
         </Setting>
         <Setting

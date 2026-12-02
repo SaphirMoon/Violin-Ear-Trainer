@@ -1,3 +1,4 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Download, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSettings } from '../../app/settingsStore'
@@ -6,14 +7,51 @@ import {
   backupFileName,
   exportData,
   importData,
+  storedCounts,
   totalCount,
   validateBackup,
+  type BackupTable,
+  type TableCounts,
 } from '../../db/backup'
 import { getDatabase } from '../../db/db'
 import { formatShortDate } from '../../ui/format'
 import { Surface } from '../../ui/Surface'
 
-type Status = { kind: 'ok' | 'error'; text: string } | null
+type Status = { kind: 'ok' | 'error'; text: string; details?: string[] } | null
+
+/** Practice tables in the words a user knows them by; settings and skill levels are omitted. */
+const KIND_LABELS: [BackupTable, string][] = [
+  ['trials', 'lượt trả lời'],
+  ['assessments', 'lần đo ngưỡng'],
+  ['playTakes', 'lần tự nghe'],
+  ['scaleTakes', 'lần kéo gam'],
+  ['sessions', 'buổi tập'],
+]
+
+const num = (n: number) => n.toLocaleString('vi-VN')
+
+/** "1.234 lượt trả lời, 5 lần đo ngưỡng", skipping zero counts. */
+function describeCounts(counts: TableCounts): string {
+  const parts = KIND_LABELS.filter(([t]) => counts[t] > 0).map(
+    ([t, label]) => `${num(counts[t])} ${label}`,
+  )
+  return parts.length ? parts.join(', ') : 'chưa có dữ liệu tập'
+}
+
+/** Import result: what was added, what was already here, what happened to settings. */
+function importReport(added: TableCounts, skipped: TableCounts): Status {
+  const practiceAdded = totalCount(added) - added.settings - added.skillState
+  const details = [
+    practiceAdded > 0 ? `Thêm: ${describeCounts(added)}.` : 'Không có dữ liệu tập mới.',
+  ]
+  const practiceSkipped = totalCount(skipped) - skipped.settings - skipped.skillState
+  if (practiceSkipped > 0) details.push(`Đã có sẵn nên bỏ qua: ${describeCounts(skipped)}.`)
+  if (added.settings) details.push('Đã khôi phục cài đặt (A4, tên nốt, ngưỡng "Đúng"…).')
+  else if (skipped.settings)
+    details.push('Giữ cài đặt hiện tại vì bạn đã đổi cài đặt trên máy này.')
+  if (added.skillState) details.push('Đã khôi phục mức độ khó của các bài.')
+  return { kind: 'ok', text: 'Đã nhập xong.', details }
+}
 
 /** Hands the file to the OS share sheet on phones (Files, Drive…), otherwise downloads it. */
 async function saveFile(file: File): Promise<void> {
@@ -39,6 +77,7 @@ export function BackupSection() {
   const [status, setStatus] = useState<Status>(null)
   const [busy, setBusy] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  const stored = useLiveQuery(() => storedCounts(getDatabase()), [])
 
   const onExport = async () => {
     setBusy(true)
@@ -68,10 +107,7 @@ export function BackupSection() {
       const backup = validateBackup(JSON.parse(await file.text()))
       const { added, skipped } = await importData(getDatabase(), backup)
       await useSettings.getState().load()
-      setStatus({
-        kind: 'ok',
-        text: `Đã thêm ${totalCount(added)} bản ghi, bỏ qua ${totalCount(skipped)} bản ghi đã có.`,
-      })
+      setStatus(importReport(added, skipped))
     } catch (e) {
       setStatus({
         kind: 'error',
@@ -91,11 +127,17 @@ export function BackupSection() {
       <div className="max-w-[52ch]">
         <h2 className="font-semibold">Sao lưu dữ liệu</h2>
         <p className="mt-1 text-sm leading-relaxed text-fg-dim">
-          Dữ liệu chỉ nằm trong trình duyệt này và không tự đồng bộ giữa điện thoại với máy tính.
-          Xuất ra file JSON mỗi tuần; khi nhập, bản ghi đã có được giữ nguyên, chỉ bản ghi mới được
-          thêm vào.
+          Dữ liệu chỉ nằm trong trình duyệt này, ở đúng địa chỉ trang này, và không tự đồng bộ giữa
+          điện thoại với máy tính. Xuất ra file JSON mỗi tuần. Muốn chuyển sang máy khác hay địa chỉ
+          khác thì xuất ở đây rồi nhập ở bên kia. Khi nhập, bản ghi đã có được giữ nguyên, chỉ bản
+          ghi mới được thêm vào, nên nhập nhiều lần cũng không bị trùng.
         </p>
-        <p className="mt-2 text-sm text-fg-dim">
+        {stored && (
+          <p className="mt-2 text-sm" data-testid="stored-summary">
+            Trên máy này: {describeCounts(stored)}.
+          </p>
+        )}
+        <p className="mt-1 text-sm text-fg-dim">
           {settings.lastBackupAt
             ? `Lần sao lưu gần nhất: ${formatShortDate(settings.lastBackupAt)}.`
             : 'Chưa sao lưu lần nào.'}
@@ -123,12 +165,18 @@ export function BackupSection() {
         />
       </div>
       {status && (
-        <p
-          role="status"
-          className={`text-sm ${status.kind === 'ok' ? 'text-in-tune' : 'text-sharp'}`}
-        >
-          {status.text}
-        </p>
+        <div role="status" className="text-sm">
+          <p className={status.kind === 'ok' ? 'font-medium text-in-tune' : 'text-sharp'}>
+            {status.text}
+          </p>
+          {status.details && (
+            <ul className="mt-1 grid gap-0.5 text-fg-dim">
+              {status.details.map((d) => (
+                <li key={d}>{d}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </Surface>
   )

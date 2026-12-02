@@ -33,15 +33,22 @@ test('export, wipe, import and import again (FR-ST-04)', async ({ page }) => {
   )
   await page.reload()
   await expect(page.getByRole('button', { name: '440 Hz' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('stored-summary')).toHaveText('Trên máy này: chưa có dữ liệu tập.')
+  // Picking a theme on the new device must not block restoring the backup's settings.
+  await page.getByRole('radio', { name: 'Tối' }).click()
 
   await page.getByLabel('Chọn file sao lưu').setInputFiles(path)
-  await expect(page.getByRole('status')).toContainText(
-    /Đã thêm \d+ bản ghi, bỏ qua 0 bản ghi đã có/,
-  )
+  const status = page.getByRole('status')
+  await expect(status).toContainText('Đã nhập xong.')
+  await expect(status).toContainText(/Thêm: 1 lượt trả lời/)
+  await expect(status).toContainText('Đã khôi phục cài đặt')
   await expect(page.getByRole('button', { name: '442 Hz' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByTestId('stored-summary')).toContainText('1 lượt trả lời')
 
   await page.getByLabel('Chọn file sao lưu').setInputFiles(path)
-  await expect(page.getByRole('status')).toContainText(/Đã thêm 0 bản ghi/)
+  await expect(status).toContainText('Không có dữ liệu tập mới.')
+  await expect(status).toContainText(/Đã có sẵn nên bỏ qua: 1 lượt trả lời/)
 })
 
 test('rejects a file that is not a backup', async ({ page }) => {
