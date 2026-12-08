@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { ChartLine, Crosshair, House, Settings } from 'lucide-react'
+import { ChartLine, Crosshair, House, Music, Settings } from 'lucide-react'
 import { hrefFor, navLabel, routeInfo, routesInGroup, type RouteId, type RouteInfo } from './routes'
 
 function NavItem({ route, current }: { route: RouteInfo; current: RouteId }) {
@@ -69,6 +69,7 @@ export function NavRail({ current }: { current: RouteId }) {
 
 const DOCK: readonly { id: RouteId; icon: LucideIcon }[] = [
   { id: 'home', icon: House },
+  { id: 'scales', icon: Music },
   { id: 'tuner', icon: Crosshair },
   { id: 'progress', icon: ChartLine },
   { id: 'settings', icon: Settings },
@@ -81,7 +82,7 @@ export function NavDock({ current }: { current: RouteId }) {
       aria-label="Điều hướng nhanh"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {DOCK.map(({ id, icon: Icon }) => {
           const route = routeInfo(id)
           const active = id === current

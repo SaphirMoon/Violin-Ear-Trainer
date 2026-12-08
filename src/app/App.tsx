@@ -18,6 +18,7 @@ const PAGES: Record<RouteId, ComponentType | LazyExoticComponent<ComponentType>>
   inton: named(() => import('../features/inton/IntonPage'), 'IntonPage'),
   ident: named(() => import('../features/ident/IdentPage'), 'IdentPage'),
   play: named(() => import('../features/play/PlayPage'), 'PlayPage'),
+  scales: named(() => import('../features/scales/ScalesPage'), 'ScalesPage'),
   tuner: named(() => import('../features/tuner/TunerPage'), 'TunerPage'),
   progress: named(() => import('../features/progress/ProgressPage'), 'ProgressPage'),
   settings: named(() => import('../features/settings/SettingsPage'), 'SettingsPage'),

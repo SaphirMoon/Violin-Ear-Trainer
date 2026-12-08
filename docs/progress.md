@@ -2,6 +2,34 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Chạy gam · gam và rải hợp âm 2 quãng 8 (nhánh `feat/scales`)
+
+**Đã làm** (FR-SC-01 … FR-SC-10)
+- **Danh mục bằng dữ liệu** (`src/theory/scales.ts`, FR-SC-01): giọng Sol và La, bắt đầu G3 / A3, mỗi giọng 7 bài: gam trưởng; thứ tự nhiên, thứ hoà âm, thứ giai điệu (lên nâng 6 và 7, xuống về tự nhiên); rải hợp âm chủ trưởng, chủ thứ, 7 giảm từ chủ âm (G–B♭–C♯–E, A–C–D♯–F♯). Tất cả 2 quãng 8, lên rồi xuống, nốt cao nhất một lần, trong G3–B5 và có ngón bấm thế 1 cho mọi nốt (unit test kiểm cả 14 bài). Thêm D, C, F, B♭ sau này chỉ cần thêm dữ liệu vào `TONICS` và `SCALE_CATALOGUE`.
+- **Hoá biểu** (`src/theory/keySignature.ts`, FR-SC-02): Sol trưởng 1♯, Sol thứ 2♭, La trưởng 3♯, La thứ không dấu. Mỗi bài trong `SCALE_CATALOGUE` có trường `keySignature` (số dấu, + là thăng, − là giáng); muốn rải hợp âm chủ thứ dùng hoá biểu giọng trưởng thì chỉ đổi số đó (ví dụ `-2` → `1`). Dấu hoá bất thường có hiệu lực hết ô nhịp; thêm dấu nhắc khi cùng tên nốt cùng quãng 8 trước đó mang dấu khác, nên thứ giai điệu đi xuống hiện ♮ ở cả hai quãng 8.
+- **Bản nhạc SVG tự vẽ** (`src/theory/notation.ts` + `ScoreView.tsx`, FR-SC-03): khoá Sol (đường vẽ tay của app, không lấy từ font nào), hoá biểu, số chỉ nhịp, nốt đen hoặc móc đơn nối cặp khi 2 nốt/phách, nốt cuối giữ hết ô nhịp (tròn, trắng hoặc trắng chấm), dòng kẻ phụ, đuôi nốt quay đúng chiều, vạch nhịp và vạch kết. Màn hình rộng một dòng, điện thoại hai dòng (lên / xuống). Theo chế độ tối và sáng. Không thêm thư viện nào.
+- **Nghe mẫu** (FR-SC-04): đếm vào 1 ô nhịp rồi phát cả bài bằng âm violin thu thật, mọi nốt được xếp lịch trước trên đồng hồ AudioContext; nốt đang phát được tô sáng.
+- **Tempo** (FR-SC-07): 30–160 BPM, mặc định 60, nút −/+ (bước 2) và thanh trượt; 1 hoặc 2 nốt/phách (2 nốt/phách tối đa 120 BPM để mỗi nốt ≥ 0,25 s); gõ nhịp bật/tắt (phách đầu cao và to hơn). Gam 4/4, rải 3 nốt 3/4, rải 7 giảm 4/4. Lựa chọn cuối (giọng, bài, tempo, nốt/phách, gõ nhịp, kiểu Kéo cùng) được nhớ mà không tính là "đã sửa cài đặt".
+- **Kéo cùng** (FR-SC-05): đếm vào 1 ô nhịp, phát bài mẫu (kèm gõ nhịp nếu bật) và thu micro. Mỗi nốt lấy trung vị cao độ trong khoảng 30–90 % của ô nốt, đã bù độ trễ (độ trễ tai nghe trong Cài đặt nếu > 0, không thì độ trễ trình duyệt báo, cộng 20 ms đường micro); dưới 40 % khung có cao độ là "bỏ sót". Trước lượt Kéo cùng đầu tiên mỗi lần mở app, app phát một âm thử D5 + 50 cent (không thuộc bài nào); nếu micro nghe thấy thì báo và chuyển sang "Chỉ nhịp" (chỉ gõ nhịp, không phát bài mẫu). Bạn vẫn chọn lại được "Cả bài mẫu".
+- **Tự kéo** (FR-SC-06): không có bài mẫu, gõ nhịp tuỳ chọn; app tách nốt như bài gam ở Tự nghe, ghép với bài bằng quy hoạch động (kéo F thay F♯ vẫn được ghép vào đúng chỗ và báo "sai nốt", nốt bỏ qua là "bỏ sót", nốt thừa bị bỏ qua) và chấm khi bấm Xong.
+- **Chấm và tổng kết** (FR-SC-08): cent theo bình quân với A4 trong Cài đặt; ngoài ngưỡng "Đúng" là non ♭ / già ♯; lệch hơn 50 cent và gần nửa cung khác là "sai nốt" kèm tên nốt đã kéo. Bản nhạc tô màu từng nốt (đúng / non / già / sai nốt / bỏ sót, có chú thích màu, rê chuột vào nốt để xem cent). Tổng kết: số nốt đúng / phô / sai / bỏ sót, độ lệch trung bình, 3 nốt lệch nhất, so với lượt trước cùng bài.
+- **Lưu và sao lưu** (FR-SC-09): bảng mới `scaleRuns` (Dexie version 3, các bảng cũ giữ nguyên) lưu giọng, bài, chế độ, BPM, nốt/phách, gõ nhịp, A4, ngưỡng và từng nốt. Có trong file sao lưu (và trong báo cáo nhập: "lượt chạy gam"). Dưới bản nhạc là 8 lượt gần nhất của bài đang chọn.
+- **Điều hướng** (FR-SC-10): mục "Chạy gam" trong nhóm công cụ (cạnh Tuner) và trên thanh dưới của điện thoại; không thêm vào buổi tập hằng ngày. Bài gam FR-PL-05 trong Tự nghe giữ nguyên.
+- Kỹ thuật: micro giờ gửi kèm thời điểm (đồng hồ AudioContext, tâm khung phân tích) của mỗi khung để chấm theo nhịp.
+
+**Cách thử**
+- `npm run dev`, mở **Chạy gam** (`#/scales`). Chọn Sol → Thứ hoà âm: hoá biểu 2 dấu giáng, F♯ có dấu thăng mỗi ô. Chọn Thứ giai điệu: đi lên E♮ F♯, đi xuống F♮ E♭. Chọn La → Gam trưởng: 3 dấu thăng. Thu hẹp cửa sổ (hoặc mở trên điện thoại bằng `npm run dev:lan`): bản nhạc chia hai dòng.
+- **Nghe mẫu** ở 60 BPM rồi 2 nốt/phách: nghe 4 tiếng đếm vào rồi bài mẫu, nốt đang phát sáng lên.
+- **Kéo cùng** với tai nghe có dây: lần đầu sẽ nghe một âm thử ngắn (kiểm tra micro), sau đó đếm vào và kéo theo. Thử cố ý kéo F thay F♯ ở Sol trưởng: nốt đó tô vàng và tổng kết ghi "bạn kéo F4". Thử tháo tai nghe, tải lại trang rồi bấm Kéo cùng: app phải báo micro nghe lọt và chuyển sang Chỉ nhịp.
+- **Tự kéo**: kéo cả bài theo tốc độ của bạn, bấm Xong. Kéo hai lượt để thấy dòng "So với lượt trước" và danh sách các lượt gần nhất.
+- Cài đặt → Sao lưu: xuất file, kiểm tra có mục `scaleRuns`.
+
+**Còn thiếu / rủi ro**
+- Mình không nghe và không kéo đàn được nên chưa thử với tiếng violin thật: cần bạn xem tách nốt ở Tự kéo khi kéo legato nhanh, và chấm Kéo cùng ở tempo cao (nốt 0,25 s chỉ còn khoảng 7 khung micro để đo). Nếu thấy chấm lệch nhịp, hãy chỉnh độ trễ tai nghe trong Cài đặt.
+- Ngưỡng kiểm tra nghe lọt (≥ 30 % khung nghe thấy âm thử trong ±35 cent) là ước lượng; loa ngoài nhỏ có thể lọt mà không bị phát hiện. Kết quả kiểm tra giữ đến khi tải lại trang.
+- Khoá Sol vẽ tay bằng một nét, nhìn đơn giản hơn khoá Sol in. Đuôi nốt và gạch nối nối cặp vẫn màu chữ, chỉ đầu nốt đổi màu theo kết quả.
+- e2e micro (Tự kéo, Kéo cùng) chỉ chạy trên Chromium như các bài micro khác; trên Firefox (Zen) chỉ kiểm bản nhạc và Nghe mẫu.
+
 ## Giao diện mới: shadcn/ui, chế độ tối và sáng
 
 **Đã làm** (theo góp ý ngày 2026-12-01: giao diện cũ "nhìn khá AI")

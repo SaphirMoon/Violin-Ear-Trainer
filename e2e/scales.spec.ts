@@ -1,0 +1,124 @@
+import { expect, test } from '@playwright/test'
+
+test('Chạy gam writes key signatures (FR-SC-02, FR-SC-03, FR-SC-10)', async ({ page }) => {
+  await page.goto('/')
+  await page
+    .getByRole('navigation', { name: 'Điều hướng chính' })
+    .getByRole('link', { name: 'Chạy gam' })
+    .click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chạy gam')
+
+  const score = page.getByTestId('score')
+  await page.getByRole('radio', { name: 'G', exact: true }).click()
+  await page.getByRole('radio', { name: 'Thứ hoà âm' }).click()
+  await expect(score).toHaveAttribute('aria-label', /Hoá biểu: 2 dấu giáng, B♭ E♭/)
+  await expect(score.locator('[data-line="0"] [data-keysig="flat"]')).toHaveCount(2)
+  await expect(score.locator('[data-index]')).toHaveCount(29)
+
+  await page.getByRole('radio', { name: 'A', exact: true }).click()
+  await page.getByRole('radio', { name: 'Gam trưởng' }).click()
+  await expect(score).toHaveAttribute('aria-label', /Hoá biểu: 3 dấu thăng, F♯ C♯ G♯/)
+  await expect(score.locator('[data-line="0"] [data-keysig="sharp"]')).toHaveCount(3)
+
+  await page.getByRole('radio', { name: 'Hợp âm chủ trưởng' }).click()
+  await expect(score).toHaveAttribute('aria-label', /Nhịp 3\/4/)
+  await expect(score.locator('[data-index]')).toHaveCount(13)
+})
+
+test('Nghe mẫu highlights the notes in turn and remembers the tempo (FR-SC-04, FR-SC-07)', async ({
+  page,
+}) => {
+  await page.goto('/#/scales')
+  await page.getByRole('radio', { name: 'A', exact: true }).click()
+  await page.getByRole('radio', { name: 'Hợp âm chủ thứ' }).click()
+  await page.getByRole('radio', { name: '2 nốt' }).click()
+  // Fastest tempo for two notes per beat: 120 BPM (0.25 s per note).
+  await page.getByRole('slider', { name: 'Tempo' }).fill('160')
+  await expect(page.getByTestId('tempo-value')).toHaveText('120')
+  await expect(page.getByRole('button', { name: 'Nhanh hơn' })).toBeDisabled()
+
+  await page.getByRole('button', { name: 'Nghe mẫu' }).click()
+  const current = page.locator('[data-testid="score"] [data-current="true"]')
+  await expect(current).toHaveCount(1, { timeout: 15_000 })
+  const first = Number(await current.getAttribute('data-index'))
+  await expect
+    .poll(
+      async () =>
+        Number(
+          (await current.getAttribute('data-index', { timeout: 500 }).catch(() => null)) ?? -1,
+        ),
+      {
+        timeout: 10_000,
+      },
+    )
+    .toBeGreaterThan(first)
+  await page.getByRole('button', { name: 'Dừng' }).click()
+  await expect(page.getByRole('button', { name: 'Nghe mẫu' })).toBeVisible()
+  await expect(current).toHaveCount(0)
+
+  // The tempo choice survives a reload.
+  await page.reload()
+  await expect(page.getByTestId('tempo-value')).toHaveText('120')
+  await expect(page.getByRole('radio', { name: '2 nốt' })).toHaveAttribute('aria-checked', 'true')
+})
+
+test('Tự kéo splits the take into notes, scores and saves it (FR-SC-06, FR-SC-08, FR-SC-09)', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Needs the A4 +12 cent fake microphone (Chromium only)')
+  await page.goto('/#/scales')
+  await page.getByRole('radio', { name: 'A', exact: true }).click()
+  await page.getByRole('radio', { name: 'Hợp âm chủ trưởng' }).click()
+  await page.getByRole('radio', { name: 'Tắt' }).click() // no metronome
+  await expect(page.getByText('Chưa có lượt nào cho bài này.')).toBeVisible()
+
+  for (const round of [1, 2]) {
+    await page.getByRole('button', { name: 'Tự kéo' }).click()
+    await expect(page.getByText(/Đang nghe, đã nhận ra \d+\/13 nốt/)).toBeVisible()
+    await page.waitForTimeout(1500) // the fake microphone holds A4 +12 cents
+    await page.getByRole('button', { name: 'Xong' }).click()
+    // A4 is found (sharp at ±10), the other notes are missed.
+    await expect(page.getByTestId('run-off')).toHaveText('0 / 1')
+    await expect(page.getByTestId('run-worst')).toContainText(/A4 \+1[0-4]/)
+    const sharp = page.locator('[data-testid="score"] [data-state="sharp"]')
+    await expect(sharp).toHaveCount(1)
+    expect(['3', '9']).toContain(await sharp.getAttribute('data-index'))
+    await expect(
+      page.getByRole('list', { name: 'Các lượt gần nhất' }).getByRole('listitem'),
+    ).toHaveCount(round)
+  }
+  await expect(page.getByTestId('run-compare')).toContainText('So với lượt trước')
+})
+
+test('Kéo cùng scores each note on the beat grid (FR-SC-05, FR-SC-08)', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Needs the A4 +12 cent fake microphone (Chromium only)')
+  await page.goto('/#/scales')
+  await page.getByRole('radio', { name: 'A', exact: true }).click()
+  await page.getByRole('radio', { name: 'Hợp âm chủ trưởng' }).click()
+  await page.getByRole('radio', { name: '2 nốt' }).click()
+  await page.getByRole('slider', { name: 'Tempo' }).fill('160')
+  await expect(page.getByRole('radio', { name: 'Cả bài mẫu' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+
+  await page.getByRole('button', { name: 'Kéo cùng' }).click()
+  await expect(page.getByText(/kiểm tra micro/)).toBeVisible()
+  await expect(page.locator('[data-testid="score"] [data-current="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  })
+  // The fake microphone holds A4 +12 cents: the two A4s are sharp, the rest are wrong notes.
+  await expect(page.getByTestId('run-worst')).toContainText(/A4 \+1[0-4]/, { timeout: 20_000 })
+  await expect(page.getByTestId('leak-warning')).toHaveCount(0)
+  const score = page.getByTestId('score')
+  await expect(score.locator('[data-state="sharp"]')).toHaveCount(2)
+  expect(await score.locator('[data-state="wrong"]').count()).toBeGreaterThan(5)
+  await expect(page.getByText(/^Nốt \d+ \(.+\): bạn kéo A4$/).first()).toBeVisible()
+  await expect(
+    page.getByRole('list', { name: 'Các lượt gần nhất' }).getByRole('listitem').first(),
+  ).toContainText('Kéo cùng')
+})

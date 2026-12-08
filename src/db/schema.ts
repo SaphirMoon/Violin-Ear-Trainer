@@ -41,6 +41,20 @@ export interface SettingsRecord extends BaseRecord {
   theme?: ThemePreference
   /** Last time the user changed a setting (internal bookkeeping fields do not count). */
   editedAt?: number
+  /** Last choices in "Chạy gam" (FR-SC-07); remembered without counting as a settings edit. */
+  scalePrefs?: ScalePrefs
+}
+
+/** Remembered tempo and run choices of the "Chạy gam" section. */
+export interface ScalePrefs {
+  bpm: number
+  notesPerBeat: 1 | 2
+  /** Metronome click while the run plays. */
+  click: boolean
+  tonic?: string
+  pattern?: string
+  /** "Kéo cùng" plays the model ('full') or only the click ('click'). */
+  along?: 'full' | 'click'
 }
 
 export interface SessionRecord extends BaseRecord {
@@ -101,6 +115,32 @@ export interface ScaleTakeRecord extends BaseRecord {
   notes: { midi: number; cents: number | null }[]
   found: number
   total: number
+  meanAbsCents: number | null
+}
+
+/** One take of a run in "Chạy gam" (FR-SC-09). */
+export interface ScaleRunRecord extends BaseRecord {
+  /** TonicId, e.g. 'G'. */
+  tonic: string
+  /** ScalePatternId, e.g. 'harmonicMinor'. */
+  pattern: string
+  /** Kéo cùng (with the beat grid) or Tự kéo (free tempo). */
+  mode: 'along' | 'self'
+  /** Kéo cùng: the model was played ('full') or only the click ('click'). */
+  accompaniment?: 'full' | 'click'
+  bpm: number
+  notesPerBeat: 1 | 2
+  click: boolean
+  a4Hz: number
+  toleranceCents: number
+  /** Every expected note with its result. */
+  notes: {
+    midi: number
+    status: 'ok' | 'flat' | 'sharp' | 'wrong' | 'missed'
+    cents: number | null
+    playedMidi?: number
+  }[]
+  counts: Record<'ok' | 'flat' | 'sharp' | 'wrong' | 'missed', number>
   meanAbsCents: number | null
 }
 

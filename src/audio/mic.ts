@@ -26,7 +26,8 @@ const loaded = new WeakSet<BaseAudioContext>()
  * and streams overlapping analysis frames from an AudioWorklet (FR-PL-01).
  */
 export async function startMicFrames(
-  onFrame: (frame: Float32Array, sampleRate: number) => void,
+  /** `time`: AudioContext time at the centre of the frame (for scoring on the beat grid). */
+  onFrame: (frame: Float32Array, sampleRate: number, time: number) => void,
   { frameSize = 2048, hop = MIC_HOP } = {},
 ): Promise<MicSession> {
   if (!navigator.mediaDevices?.getUserMedia) {
@@ -63,8 +64,8 @@ export async function startMicFrames(
   source.connect(tap)
   tap.connect(mute)
   mute.connect(ctx.destination)
-  tap.port.onmessage = (e: MessageEvent<{ frame: Float32Array }>) =>
-    onFrame(e.data.frame, ctx.sampleRate)
+  tap.port.onmessage = (e: MessageEvent<{ frame: Float32Array; time: number }>) =>
+    onFrame(e.data.frame, ctx.sampleRate, e.data.time - e.data.frame.length / 2 / ctx.sampleRate)
 
   return {
     sampleRate: ctx.sampleRate,

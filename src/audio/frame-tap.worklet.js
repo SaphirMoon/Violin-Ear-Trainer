@@ -1,7 +1,8 @@
-/* global AudioWorkletProcessor, registerProcessor, currentTime */
+/* global AudioWorkletProcessor, registerProcessor, currentTime, sampleRate */
 /**
  * Collects microphone samples in a ring buffer and posts overlapping analysis frames
- * (frameSize samples every `hop` samples) to the main thread.
+ * (frameSize samples every `hop` samples) to the main thread, each stamped with the
+ * AudioContext time just after its newest sample.
  */
 class FrameTap extends AudioWorkletProcessor {
   constructor(options) {
@@ -28,7 +29,7 @@ class FrameTap extends AudioWorkletProcessor {
         const frame = new Float32Array(this.size)
         frame.set(this.ring.subarray(this.write))
         frame.set(this.ring.subarray(0, this.write), this.size - this.write)
-        this.port.postMessage({ frame, time: currentTime }, [frame.buffer])
+        this.port.postMessage({ frame, time: currentTime + (i + 1) / sampleRate }, [frame.buffer])
       }
     }
     return true

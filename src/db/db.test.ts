@@ -189,6 +189,35 @@ describe('scale takes (schema v2)', () => {
   })
 })
 
+describe('scale runs (schema v3, FR-SC-09)', () => {
+  const fields = (tonic: string, pattern: string, ok: number) => ({
+    tonic,
+    pattern,
+    mode: 'self' as const,
+    bpm: 60,
+    notesPerBeat: 1 as const,
+    click: true,
+    a4Hz: 440,
+    toleranceCents: 10,
+    notes: [{ midi: 55, status: 'ok' as const, cents: 3 }],
+    counts: { ok, flat: 0, sharp: 0, wrong: 0, missed: 0 },
+    meanAbsCents: 3,
+  })
+
+  it('lists the latest takes of one run, newest first', async () => {
+    const { addScaleRun, recentScaleRuns, oldestPracticeAt } = await import('./repo')
+    await addScaleRun(db, fields('G', 'major', 1), 1000)
+    await addScaleRun(db, fields('G', 'major', 2), 3000)
+    await addScaleRun(db, fields('G', 'harmonicMinor', 3), 2000)
+    await addScaleRun(db, fields('A', 'major', 4), 4000)
+    const g = await recentScaleRuns(db, 'G', 'major')
+    expect(g.map((r) => r.counts.ok)).toEqual([2, 1])
+    expect(await recentScaleRuns(db, 'G', 'major', 1)).toHaveLength(1)
+    expect(g[0]).toMatchObject({ schemaVersion: SCHEMA_VERSION, createdAt: 3000, updatedAt: 3000 })
+    expect(await oldestPracticeAt(db)).toBe(1000)
+  })
+})
+
 describe('insights (FR-SE-01 P1, FR-PR-03)', () => {
   it('collects tier evidence from skills, trials and takes', async () => {
     const { loadTierEvidence } = await import('./insights')

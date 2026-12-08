@@ -56,5 +56,8 @@ describe('route metadata', () => {
   it('groups routes', () => {
     expect(routesInGroup('you').map((r) => r.id)).toEqual(['progress', 'settings'])
     expect(routesInGroup('practice')[0]?.id).toBe('assess')
+    // FR-SC-10: Chạy gam is a separate practice tool, not a tier of the daily session.
+    expect(routesInGroup('tools').map((r) => r.id)).toEqual(['scales', 'tuner', 'dev'])
+    expect(navLabel(routeInfo('scales'))).toBe('Chạy gam')
   })
 })

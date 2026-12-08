@@ -12,7 +12,7 @@ import {
   validateBackup,
 } from './backup'
 import { createDatabase, type VetDatabase } from './db'
-import { addAssessment, addTrial, saveSettings, saveSkillState } from './repo'
+import { addAssessment, addScaleRun, addTrial, saveSettings, saveSkillState } from './repo'
 import { SCHEMA_VERSION } from './schema'
 
 let db: VetDatabase
@@ -120,6 +120,36 @@ describe('export / import round trip (FR-ST-04)', () => {
     expect(result.skipped.settings).toBe(1)
     expect(result.skipped.skillState).toBe(1)
     expect(await db.trials.count()).toBe(2)
+    await other.delete()
+  })
+
+  it('round-trips Chạy gam takes (FR-SC-09)', async () => {
+    await addScaleRun(db, {
+      tonic: 'G',
+      pattern: 'melodicMinor',
+      mode: 'along',
+      accompaniment: 'full',
+      bpm: 72,
+      notesPerBeat: 2,
+      click: true,
+      a4Hz: 440,
+      toleranceCents: 10,
+      notes: [
+        { midi: 55, status: 'ok', cents: 2 },
+        { midi: 57, status: 'wrong', cents: -96, playedMidi: 56 },
+        { midi: 58, status: 'missed', cents: null },
+      ],
+      counts: { ok: 1, flat: 0, sharp: 0, wrong: 1, missed: 1 },
+      meanAbsCents: 2,
+    })
+    const backup = validateBackup(JSON.parse(JSON.stringify(await exportData(db))))
+    expect(backup.tables.scaleRuns).toHaveLength(1)
+    const other = createDatabase(`backup-runs-${n}`)
+    await other.open()
+    const { added } = await importData(other, backup)
+    expect(added.scaleRuns).toBe(1)
+    expect(await other.scaleRuns.toArray()).toEqual(backup.tables.scaleRuns)
+    expect((await storedCounts(other)).scaleRuns).toBe(1)
     await other.delete()
   })
 

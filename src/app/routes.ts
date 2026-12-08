@@ -65,6 +65,14 @@ export const ROUTES = [
     tier: 4,
   },
   {
+    id: 'scales',
+    title: 'Chạy gam',
+    heading: 'Chạy gam',
+    summary:
+      'Gam và rải hợp âm hai quãng 8 ở thế 1: xem bản nhạc, nghe mẫu, kéo cùng hoặc tự kéo rồi xem từng nốt.',
+    group: 'tools',
+  },
+  {
     id: 'tuner',
     title: 'Tuner',
     heading: 'Tuner',

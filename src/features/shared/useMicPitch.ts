@@ -14,6 +14,8 @@ export type MicStatus = 'idle' | 'starting' | 'listening' | MicErrorKind
 export interface PitchSample extends PitchFrame {
   /** performance.now() when the frame arrived. */
   at: number
+  /** AudioContext time at the centre of the analysed frame. */
+  ctxTime: number
 }
 
 /**
@@ -51,11 +53,11 @@ export function useMicPitch(
     if (session.current) return true
     setStatus('starting')
     try {
-      session.current = await startMicFrames((frame, sampleRate) => {
+      session.current = await startMicFrames((frame, sampleRate, ctxTime) => {
         tracker.current ??= new PitchTracker({ sampleRate, frameSize: frame.length })
         const at = performance.now()
         audioListener.current?.({ at, samples: newestSamples(frame, MIC_HOP) }, sampleRate)
-        const sample: PitchSample = { ...tracker.current.process(frame), at }
+        const sample: PitchSample = { ...tracker.current.process(frame), at, ctxTime }
         listener.current?.(sample)
         pending.current = sample
       })

@@ -7,6 +7,7 @@ import {
   type BaseRecord,
   type ModuleId,
   type PlayTakeRecord,
+  type ScaleRunRecord,
   type ScaleTakeRecord,
   type SessionRecord,
   type SettingsRecord,
@@ -121,6 +122,31 @@ export async function addScaleTake(
   return record
 }
 
+export async function addScaleRun(
+  db: VetDatabase,
+  fields: Fields<ScaleRunRecord>,
+  now: number = Date.now(),
+): Promise<ScaleRunRecord> {
+  const record = newRecord<ScaleRunRecord>(fields, now)
+  await db.scaleRuns.add(record)
+  return record
+}
+
+/** The latest takes of one run (tonic + pattern), newest first (FR-SC-09). */
+export function recentScaleRuns(
+  db: VetDatabase,
+  tonic: string,
+  pattern: string,
+  limit = 8,
+): Promise<ScaleRunRecord[]> {
+  return db.scaleRuns
+    .where('[tonic+pattern+createdAt]')
+    .between([tonic, pattern, Dexie.minKey], [tonic, pattern, Dexie.maxKey])
+    .reverse()
+    .limit(limit)
+    .toArray()
+}
+
 // ---------- Adaptive state ----------
 
 export function getSkillState(db: VetDatabase, key: string): Promise<SkillStateRecord | undefined> {
@@ -147,6 +173,7 @@ export async function oldestPracticeAt(db: VetDatabase): Promise<number | undefi
     db.trials.orderBy('createdAt').first(),
     db.assessments.orderBy('createdAt').first(),
     db.playTakes.orderBy('createdAt').first(),
+    db.scaleRuns.orderBy('createdAt').first(),
   ])
   const times = firsts.filter((r) => r !== undefined).map((r) => r!.createdAt)
   return times.length ? Math.min(...times) : undefined

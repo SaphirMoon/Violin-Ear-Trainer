@@ -144,6 +144,23 @@ Mỗi yêu cầu có mã FR để Claude Code tham chiếu khi lên plan và vi�
 - **FR-PR-03 (P1)** Phát hiện thiên lệch (bias): ví dụ hay trả lời "Già" khi thực ra đúng.
 - **FR-ST-01 (P0)** Cài đặt: A4, hệ thống âm, ngôn ngữ tên nốt (C D E / Đô Rê Mi), ngưỡng "Đúng", hiệu chỉnh độ trễ tai nghe Bluetooth.
 
+### 4.8 Chạy gam – gam và rải hợp âm 2 quãng 8 (M-SCALE)
+
+Mục thực hành riêng (vừa nghe vừa kéo), không thuộc buổi tập hằng ngày và không thay bài gam FR-PL-05 trong Tự nghe. Thêm từ 2026-12-08.
+
+- **FR-SC-01 (P1)** Danh mục theo giọng, khai báo bằng dữ liệu (thêm D, C, F, B♭… chỉ cần thêm dữ liệu). Bản đầu: Sol (G) và La (A), bắt đầu từ G3 và A3. Mỗi chủ âm có: gam trưởng; gam thứ tự nhiên, thứ hoà âm (nâng bậc 7), thứ giai điệu (đi lên nâng bậc 6 và 7, đi xuống trở về thứ tự nhiên); rải hợp âm chủ trưởng, rải hợp âm chủ thứ, rải hợp âm 7 giảm từ chủ âm. Tất cả 2 quãng 8, đi lên rồi đi xuống, nốt cao nhất chỉ kéo một lần, và đều kéo được ở thế 1 (G3–B5). Rải hợp âm 7 át cần đổi thế nên chưa làm.
+- **FR-SC-02 (P1)** Viết nốt và hoá biểu đúng: Sol trưởng 1♯ (F♯), Sol thứ 2♭ (B♭ E♭), La trưởng 3♯ (F♯ C♯ G♯), La thứ không dấu. Nốt biến âm của thứ hoà âm / giai điệu ghi bằng dấu hoá bất thường (F♯ trong Sol thứ, G♯ trong La thứ); thứ giai điệu đi xuống ghi dấu bình (♮). Dấu hoá bất thường có hiệu lực đến hết ô nhịp. Hoá biểu của mỗi bài là một trường dữ liệu riêng (mặc định theo giọng của bài: rải hợp âm chủ thứ dùng hoá biểu giọng thứ) để đổi được mà không sửa code.
+- **FR-SC-03 (P1)** Bản nhạc vẽ bằng SVG tự viết: khoá Sol, hoá biểu, số chỉ nhịp, nốt đen (hoặc móc đơn nối cặp khi 2 nốt/phách), dòng kẻ phụ, vạch nhịp; điện thoại chia 2 dòng (lên / xuống). Khi phát mẫu hoặc kéo cùng, tô sáng nốt đang phát. Sau mỗi lượt, tô màu từng nốt: đúng / non / già / sai nốt / bỏ sót. Theo chế độ tối và sáng.
+- **FR-SC-04 (P1)** "Nghe mẫu": phát cả bài bằng âm violin theo tempo đã chọn, tô sáng nốt đang phát.
+- **FR-SC-05 (P1)** "Kéo cùng": đếm vào 1 ô nhịp có tiếng gõ nhịp (phách đầu nhấn), rồi phát bài mẫu (kèm gõ nhịp nếu bật) và đồng thời thu micro, chấm từng nốt theo khung thời gian của nhịp. Dùng tai nghe; trước lượt đầu, app phát một âm thử để kiểm tra micro có nghe lọt không, nếu lọt thì báo và chuyển sang "Chỉ nhịp" (gõ nhịp, không phát bài mẫu).
+- **FR-SC-06 (P1)** "Tự kéo": không có bài mẫu, gõ nhịp tuỳ chọn; app tự tách nốt (như FR-PL-05) và chấm khi bấm Xong.
+- **FR-SC-07 (P1)** Tempo 30–160 BPM, mặc định 60, nút −/+ và thanh trượt; 1 hoặc 2 nốt/phách; gam nhịp 4/4, rải hợp âm 3 nốt nhịp 3/4, rải 7 giảm nhịp 4/4. Mỗi nốt dài ít nhất 0,25 s. Nhớ lựa chọn cuối.
+- **FR-SC-08 (P1)** Chấm điểm: cent so với bình quân theo A4 trong Cài đặt; lệch quá ngưỡng "Đúng" (mặc định ±10) là phô (non ♭ / già ♯); lệch hơn 50 cent và gần nửa cung khác là "sai nốt" kèm tên nốt đã kéo; quá ít cao độ trong khung nốt là "bỏ sót". Tổng kết: số nốt đúng / phô / sai / bỏ sót, độ lệch trung bình, các nốt lệch nhất, so với lượt trước cùng bài.
+- **FR-SC-09 (P1)** Lưu mỗi lượt Kéo cùng và Tự kéo (giọng, bài, chế độ, BPM, nốt/phách, từng nốt) vào bảng riêng, có trong file sao lưu. Lịch sử các lượt gần nhất theo bài.
+- **FR-SC-10 (P1)** Mục điều hướng riêng "Chạy gam" (nhóm Công cụ / thực hành), không thêm vào buổi tập hằng ngày.
+
+*Acceptance:* unit test danh sách nốt + cách viết của 14 bài (G/A × 7) và hoá biểu (G = 1♯, Gm = 2♭, A = 3♯, Am = 0); mọi nốt trong G3–B5; chấm theo khung: chuỗi cao độ lệch +20 cent → mọi nốt "già" ~20, trễ 150 ms đã bù vẫn đúng, kéo F thay F♯ → "sai nốt F"; e2e: hoá biểu Sol thứ hiện 2 dấu giáng, Nghe mẫu tô sáng tiến dần, Kéo cùng với micro giả chấm ra cent.
+
 ## 5. Phi chức năng, kiến trúc & data model
 
 Kiến trúc đề xuất là **web app local-first, không backend**. Toàn bộ xử lý âm thanh chạy trong trình duyệt, dữ liệu nằm trong IndexedDB.
