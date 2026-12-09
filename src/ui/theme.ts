@@ -31,14 +31,19 @@ export function applyTheme(pref: ThemePreference | undefined): Theme {
   return theme
 }
 
-export function cachedThemePreference(): ThemePreference {
+/** The preference last applied on this device, or null when none is stored. */
+export function storedThemePreference(): ThemePreference | null {
   try {
     const v = localStorage.getItem(STORAGE_KEY)
     if (v === 'dark' || v === 'light' || v === 'system') return v
   } catch {
-    // Fall through to the system theme.
+    // Storage blocked.
   }
-  return 'system'
+  return null
+}
+
+export function cachedThemePreference(): ThemePreference {
+  return storedThemePreference() ?? 'system'
 }
 
 /** Re-applies the theme when the OS switches between dark and light (preference "system"). */

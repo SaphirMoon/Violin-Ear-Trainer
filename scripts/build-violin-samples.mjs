@@ -34,7 +34,10 @@ const CHOSEN = [
   ['G4', 'sulD'],
   ['Bb4', 'sulA'],
   ['Db5', 'sulA'],
-  ['E5', 'sulA'],
+  // Open E: the A-string E5 recording has a 2nd harmonic 10 dB above the fundamental and sounds
+  // cracked. The open-string take swells and is released early, so it starts earlier, is cut
+  // before the release and has its swell flattened.
+  ['E5', 'sulE', { onset: 0.3, endLevel: 0.4, flatten: true }],
   ['G5', 'sulE'],
   ['Bb5', 'sulE'],
   ['Db6', 'sulE'],
@@ -238,7 +241,38 @@ function wav16(samples) {
 
 mkdirSync(OUT_DIR, { recursive: true })
 const manifest = []
-for (const [note, str] of CHOSEN) {
+/**
+ * Evens out a slow swell: divides by a smoothed RMS envelope (50 ms windows) relative to its
+ * median over [from, end), with the gain limited to ×0.5–×4 and eased in over the first 50 ms.
+ */
+function flattenLevel(y, from) {
+  const w = Math.round(0.05 * SR)
+  const hop = Math.round(0.01 * SR)
+  const env = []
+  for (let c = 0; c < y.length; c += hop) {
+    let e = 0
+    let n = 0
+    for (let k = Math.max(0, c - (w >> 1)); k < Math.min(y.length, c + (w >> 1)); k++) {
+      e += y[k] * y[k]
+      n++
+    }
+    env.push(Math.sqrt(e / n))
+  }
+  const ref = median(env.slice(Math.floor(from / hop)))
+  const gainAt = (i) => {
+    const k = Math.min(env.length - 2, Math.floor(i / hop))
+    const t = (i - k * hop) / hop
+    const level = env[k] * (1 - t) + env[k + 1] * t
+    return Math.min(4, Math.max(0.5, ref / Math.max(1e-9, level)))
+  }
+  const ease = w
+  for (let i = 0; i < y.length; i++) {
+    const g = gainAt(i)
+    y[i] *= i < ease ? 1 + (g - 1) * (i / ease) : g
+  }
+}
+
+for (const [note, str, opts = {}] of CHOSEN) {
   const file = join(rawDir, `Violin.arco.ff.${str}.${note}.stereo.aif`)
   const midi = midiOf(note)
   const f0 = etHz(midi)
@@ -254,9 +288,20 @@ for (const [note, str] of CHOSEN) {
   // 0.6 s long, so a slow swell would make them quieter and their pitch harder to hear. The
   // app's own 15 ms envelope keeps the start click-free.
   const runLevel = median(frames.slice(run[0], run[1] + 1).map((f) => f.level))
-  const onsetFrame = frames.findIndex((f) => f.level >= runLevel * 0.5)
+  const peakLevel = Math.max(...frames.map((f) => f.level))
+  const onsetFrame = opts.onset
+    ? frames.findIndex((f) => f.level >= peakLevel * opts.onset)
+    : frames.findIndex((f) => f.level >= runLevel * 0.5)
   const startIn = Math.max(0, frames[onsetFrame].center - Math.round(0.01 * SR))
-  const endIn = Math.min(runEnd, startIn + Math.round(MAX_CLIP_S * SR * 1.05))
+  // Optionally stop before the bow is released: last frame still at `endLevel` of the peak.
+  let lastLoud = frames.length - 1
+  if (opts.endLevel)
+    while (lastLoud > 0 && frames[lastLoud].level < peakLevel * opts.endLevel) lastLoud--
+  const endIn = Math.min(
+    runEnd,
+    opts.endLevel ? frames[lastLoud].center : Infinity,
+    startIn + Math.round(MAX_CLIP_S * SR * 1.05),
+  )
 
   // Time-varying resampling onto the exact pitch: a coarse pass from autocorrelation pitch,
   // then two fine passes from the fundamental's phase.
@@ -264,7 +309,11 @@ for (const [note, str] of CHOSEN) {
   for (let pass = 0; pass < 2; pass++) y = resample(y, 0, y.length, f0, phaseCurve(y, f0))
 
   // Positions in the output that belong to the steady run.
-  const steadyFrom = Math.max(0, Math.round(runStart - startIn + 0.1 * SR))
+  const steadyFrom = Math.min(
+    Math.max(0, Math.round(runStart - startIn + 0.1 * SR)),
+    Math.floor(y.length * 0.3),
+  )
+  if (opts.flatten) flattenLevel(y, steadyFrom)
   // Normalise on the steady part.
   let e = 0
   for (let i = steadyFrom; i < y.length; i++) e += y[i] * y[i]

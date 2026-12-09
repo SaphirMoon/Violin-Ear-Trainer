@@ -54,8 +54,8 @@ export const VIOLIN_SAMPLE_FILES = [
     note: 'E5',
     midi: 76,
     file: 'E5.wav',
-    loopStart: 1.297256,
-    loopEnd: 1.896417,
+    loopStart: 0.21873,
+    loopEnd: 0.72839,
   },
   {
     note: 'G5',

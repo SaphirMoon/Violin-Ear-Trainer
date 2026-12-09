@@ -54,3 +54,18 @@ test('theme setting switches and survives a reload', async ({ page }) => {
   await page.getByRole('radio', { name: 'Tối' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
+
+test('the theme picked last on this device wins over an unfinished database write', async ({
+  page,
+}) => {
+  await page.goto('/#/settings')
+  await page.getByRole('radio', { name: 'Tối' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  // As if "Sáng" was picked and the page reloaded before IndexedDB saved it.
+  await page.evaluate(() => localStorage.setItem('vet-theme', 'light'))
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.getByRole('radio', { name: 'Sáng' })).toHaveAttribute('aria-checked', 'true')
+  await page.reload()
+  await expect(page.getByRole('radio', { name: 'Sáng' })).toHaveAttribute('aria-checked', 'true')
+})
