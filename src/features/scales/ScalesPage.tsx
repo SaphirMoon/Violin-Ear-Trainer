@@ -124,10 +124,16 @@ export function ScalesPage() {
 
   // ---------- Microphone ----------
   const trace = useRef<TraceSample[]>([])
+  /** Leak check frames, with their level. */
+  const leakTrace = useRef<(TraceSample & { db: number })[]>([])
   const capturing = useRef(false)
+  const checking = useRef(false)
   const aborted = useRef(false)
+  /** What the current Kéo cùng plays. */
+  const [alongMode, setAlongMode] = useState<Accompaniment>('full')
   const mic = useMicPitch((s) => {
     if (capturing.current) trace.current.push({ t: s.ctxTime, hz: s.hz })
+    if (checking.current) leakTrace.current.push({ t: s.ctxTime, hz: s.hz, db: s.rmsDb })
   })
   const latency = () => gridLatencySeconds(calibratedLatencyMs, outputLatencyMs())
   const openMic = async (): Promise<boolean> => {
@@ -194,8 +200,8 @@ export function ScalesPage() {
     setPhase('check')
     const ctx = await unlockAudio()
     const toneHz = midiToHz(TEST_TONE_MIDI, a4Hz)
-    trace.current = []
-    capturing.current = true
+    leakTrace.current = []
+    checking.current = true
     const start = ctx.currentTime + 0.1
     scheduleTones(
       ctx,
@@ -205,8 +211,8 @@ export function ScalesPage() {
     )
     const lag = latency()
     await new Promise((r) => window.setTimeout(r, (TEST_TONE_SECONDS + 0.25 + lag) * 1000))
-    capturing.current = false
-    const window_ = trace.current.filter(
+    checking.current = false
+    const window_ = leakTrace.current.filter(
       (s) => s.t >= start + lag + 0.15 && s.t <= start + lag + TEST_TONE_SECONDS - 0.05,
     )
     return heardTestTone(window_, toneHz)
@@ -216,17 +222,16 @@ export function ScalesPage() {
     setTake(null)
     aborted.current = false
     if (!(await openMic())) return
-    let mode = accompaniment
-    if (getLeakCheck() === null) {
+    if (accompaniment === 'full' && getLeakCheck() === null) {
       const leaked = await checkLeak()
       if (aborted.current) return
       setLeakCheck(leaked ? 'leak' : 'clear')
-      if (leaked) {
-        setLeakFound(true)
-        mode = 'click'
-        setPrefs({ along: 'click' })
-      }
+      setLeakFound(leaked)
     }
+    // A leak only changes this app session, never the saved choice, and the warning offers to
+    // play the model anyway.
+    const mode: Accompaniment = getLeakCheck() === 'leak' ? 'click' : accompaniment
+    setAlongMode(mode)
     trace.current = []
     capturing.current = true
     setPhase('along')
@@ -293,6 +298,7 @@ export function ScalesPage() {
   const stop = () => {
     aborted.current = true
     capturing.current = false
+    checking.current = false
     player.stop()
     stopMic()
     setPhase('idle')
@@ -386,9 +392,10 @@ export function ScalesPage() {
               <span className="text-sm text-muted-foreground" aria-live="polite">
                 {phase === 'check'
                   ? 'Đang kiểm tra micro có nghe lọt tiếng loa không…'
-                  : player.current === null
-                    ? 'Đếm vào, kéo từ phách đầu ô sau…'
-                    : `Nốt ${player.current + 1}/${run.notes.length}`}
+                  : (player.current === null
+                      ? 'Đếm vào, kéo từ phách đầu ô sau…'
+                      : `Nốt ${player.current + 1}/${run.notes.length}`) +
+                    (alongMode === 'click' ? ' (chỉ gõ nhịp, không phát bài mẫu)' : '')}
               </span>
             </>
           )}
@@ -430,8 +437,21 @@ export function ScalesPage() {
             <TriangleAlert aria-hidden="true" />
             <AlertTitle>Micro nghe lọt tiếng loa.</AlertTitle>
             <AlertDescription>
-              Kéo cùng đã chuyển sang Chỉ nhịp để tiếng bài mẫu không bị chấm thay tiếng đàn. Đeo
-              tai nghe có dây rồi chọn lại "Cả bài mẫu".
+              <p>
+                Lần này Kéo cùng chỉ gõ nhịp, để tiếng bài mẫu không bị chấm thay tiếng đàn. Nếu bạn
+                đang đeo tai nghe có dây, cứ phát bài mẫu: tiếng đàn to hơn nhiều nên vẫn chấm đúng.
+              </p>
+              <button
+                type="button"
+                className="btn btn--quiet mt-2 min-h-10 text-sm"
+                disabled={busy}
+                onClick={() => {
+                  setLeakCheck('clear')
+                  setLeakFound(false)
+                }}
+              >
+                Vẫn phát bài mẫu
+              </button>
             </AlertDescription>
           </Alert>
         )}

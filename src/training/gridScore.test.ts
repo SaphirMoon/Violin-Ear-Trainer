@@ -109,4 +109,11 @@ describe('latency and leak check', () => {
     expect(heardTestTone(other, tone)).toBe(false)
     expect(heardTestTone([], tone)).toBe(false)
   })
+
+  it('ignores a faint bleed from headphones', () => {
+    const tone = hzFromCents(midiToHz(74), 50)
+    const at = (db: number) => Array.from({ length: 40 }, (_, k) => ({ t: k, hz: tone, db }))
+    expect(heardTestTone(at(-50), tone)).toBe(false)
+    expect(heardTestTone(at(-30), tone)).toBe(true)
+  })
 })

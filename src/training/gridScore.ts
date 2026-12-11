@@ -60,17 +60,29 @@ export function gridMeasure(
 }
 
 /**
+ * Quietest leaked test tone (frame level, dBFS) that counts as a leak. The pitch detector hears
+ * down to −55 dBFS, so a faint bleed from wired headphones is detected too; but a bowed violin
+ * near the mic is some 20–30 dB louder and drowns it out, so only a louder leak can be scored
+ * in place of the player.
+ */
+export const LEAK_MIN_DB = -40
+
+/**
  * Leak check before the first "Kéo cùng" (FR-SC-05): a test tone outside the run is played; if
- * the microphone hears it in at least `minShare` of the frames, the speakers reach the mic.
+ * the microphone hears it, loud enough to matter, in at least `minShare` of the frames, the
+ * speakers reach the mic. Frames without a level (`db`) count by pitch alone.
  */
 export function heardTestTone(
-  samples: readonly TimedPitch[],
+  samples: readonly (TimedPitch & { db?: number })[],
   toneHz: number,
-  { toleranceCents = 35, minShare = 0.3 } = {},
+  { toleranceCents = 35, minShare = 0.3, minDb = LEAK_MIN_DB } = {},
 ): boolean {
   if (samples.length === 0) return false
   const hits = samples.filter(
-    (s) => s.hz !== null && Math.abs(cents(s.hz, toneHz)) <= toleranceCents,
+    (s) =>
+      s.hz !== null &&
+      Math.abs(cents(s.hz, toneHz)) <= toleranceCents &&
+      (s.db === undefined || s.db >= minDb),
   ).length
   return hits / samples.length >= minShare
 }

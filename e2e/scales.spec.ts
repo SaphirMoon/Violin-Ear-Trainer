@@ -96,6 +96,21 @@ test('Kéo cùng scores each note on the beat grid (FR-SC-05, FR-SC-08)', async 
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'Needs the A4 +12 cent fake microphone (Chromium only)')
+  // Count violin voices (recorded samples, or the sawtooth synth fallback); clicks are triangles.
+  await page.addInitScript(() => {
+    const w = window as unknown as { voiceStarts: number }
+    w.voiceStarts = 0
+    const bufferStart = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      w.voiceStarts++
+      return bufferStart.apply(this, args)
+    }
+    const oscStart = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (...args) {
+      if (this.type === 'sawtooth') w.voiceStarts++
+      return oscStart.apply(this, args)
+    }
+  })
   await page.goto('/#/scales')
   await page.getByRole('radio', { name: 'A', exact: true }).click()
   await page.getByRole('radio', { name: 'Hợp âm chủ trưởng' }).click()
@@ -114,6 +129,10 @@ test('Kéo cùng scores each note on the beat grid (FR-SC-05, FR-SC-08)', async 
   // The fake microphone holds A4 +12 cents: the two A4s are sharp, the rest are wrong notes.
   await expect(page.getByTestId('run-worst')).toContainText(/A4 \+1[0-4]/, { timeout: 20_000 })
   await expect(page.getByTestId('leak-warning')).toHaveCount(0)
+  // The model was played: the test tone plus all 13 notes of the arpeggio.
+  expect(
+    await page.evaluate(() => (window as unknown as { voiceStarts: number }).voiceStarts),
+  ).toBeGreaterThanOrEqual(14)
   const score = page.getByTestId('score')
   await expect(score.locator('[data-state="sharp"]')).toHaveCount(2)
   expect(await score.locator('[data-state="wrong"]').count()).toBeGreaterThan(5)
