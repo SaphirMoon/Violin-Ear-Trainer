@@ -11,6 +11,7 @@ import { TUNER_ZONE_COLORS, tunerZone } from '../../training/judgement'
 import { Surface } from '../../ui/Surface'
 import { PageHeader } from '../../ui/PageHeader'
 import { useDrone } from '../shared/useDrone'
+import { MicPicker } from '../shared/MicPicker'
 import { MIC_STATUS_MESSAGES, useMicPitch } from '../shared/useMicPitch'
 import { CentsGauge } from './CentsGauge'
 import { TunerHistory, type HistoryPoint } from './TunerHistory'
@@ -136,7 +137,17 @@ export function TunerPage() {
               ))}
             </NativeSelect>
           </label>
+          <MicPicker
+            label="Micro"
+            refreshKey={mic.status}
+            onChange={() => {
+              if (!listening) return
+              mic.stop()
+              void mic.start()
+            }}
+          />
         </div>
+        {mic.notice && <p className="mt-4 text-sm text-caution">{mic.notice}</p>}
         {message && <p className="mt-4 text-sm text-sharp">{message}</p>}
         {droneMidi !== null && (
           <div className="mt-5 grid gap-3">

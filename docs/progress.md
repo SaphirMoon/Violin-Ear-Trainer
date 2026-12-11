@@ -2,6 +2,25 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Chọn micro thu âm (nhánh `feat/mic-picker`)
+
+**Đã làm** (FR-ST-07, mới thêm vào `docs/requirements.md`)
+- **Cài đặt → Micro thu âm**: danh sách micro của máy, đầu tiên là "Mặc định của máy". Nút **Thử micro** mở micro đã chọn và hiện "Đang nghe qua: …", thanh mức âm và nốt app nghe được. Đổi micro lúc đang thử thì app mở lại ngay trên micro mới.
+- **Tuner** có thêm ô chọn "Micro" cạnh "Âm nền". Đổi micro lúc đang nghe thì app chuyển sang micro mới luôn.
+- Mọi chỗ mở micro (Tuner, Tầng 4 Tự nghe, bài gam, Chạy gam) đều dùng micro đã chọn, vẫn tắt khử vọng, khử ồn và tự chỉnh âm lượng như trước.
+- Lựa chọn lưu trong localStorage của trình duyệt (`vet-mic`), không vào file sao lưu, vì mã micro chỉ có nghĩa trên đúng máy và trình duyệt đó. App nhớ cả tên micro: khi trình duyệt cấp mã mới cho cùng micro, app nhận lại theo tên.
+- **Micro đã chọn không mở được** (rút ra, cắm sang cổng khác): app dùng micro mặc định và báo "Không mở được micro … nên đang dùng micro mặc định". Lựa chọn vẫn được giữ, nên cắm lại là dùng lại micro đó.
+- Trình duyệt chỉ cho biết tên micro khi trang đã được phép dùng micro. Khi chưa có tên, app hiện nút "Cho phép micro để xem tên". Firefox/Zen giấu tên lại sau khi tải trang, cho tới khi micro được mở.
+
+**Cách thử**
+- `npm run dev` → **Cài đặt** → mục **Micro thu âm**. Bấm "Cho phép micro để xem tên" nếu có, rồi chọn micro gần đàn nhất. Bấm **Thử micro** và kéo vài nốt: thanh mức âm phải nhảy, dòng "Nghe thấy …" phải ra đúng nốt.
+- Nếu có micro USB hoặc tai nghe có micro: chọn nó, mở **Tuner**, bật micro và kéo dây La. Sau đó rút micro ra rồi bấm Tắt/Bật micro: phải hiện dòng báo đang dùng micro mặc định.
+- Thử trên Zen: tải lại trang Cài đặt, micro đã chọn vẫn được chọn sẵn.
+
+**Còn thiếu / rủi ro**
+- Mình chỉ thử với micro giả của Chromium và Firefox, chưa thử với micro USB hay tai nghe thật. Nếu Zen cấp mã micro mới mỗi lần mở trình duyệt mà lúc đó chưa có tên micro, lần mở đầu có thể dùng micro mặc định kèm dòng báo. Bật lại micro lần nữa (lúc này đã có tên) sẽ nhận đúng micro.
+- Micro Bluetooth thường chỉ thu ở chất lượng cuộc gọi (16 kHz, có nén), nên cao độ có thể kém chính xác hơn. Nên dùng micro có dây hoặc micro của máy.
+
 ## Chạy gam · gam và rải hợp âm 2 quãng 8 (nhánh `feat/scales`)
 
 **Đã làm** (FR-SC-01 … FR-SC-10)

@@ -455,6 +455,7 @@ export function ScalesPage() {
             </AlertDescription>
           </Alert>
         )}
+        {mic.notice && <p className="mt-3 text-sm text-caution">{mic.notice}</p>}
         {micMessage && <p className="mt-3 text-sm text-sharp">{micMessage}</p>}
 
         {shownTake &&

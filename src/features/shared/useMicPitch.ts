@@ -7,6 +7,7 @@ import {
   type MicErrorKind,
   type MicSession,
 } from '../../audio/mic'
+import { getMicChoice, micToOpen, noteOpenedMic } from '../../audio/micDevice'
 import { newestSamples, type AudioChunk } from '../../audio/recording'
 
 export type MicStatus = 'idle' | 'starting' | 'listening' | MicErrorKind
@@ -29,6 +30,8 @@ export function useMicPitch(
 ) {
   const [status, setStatus] = useState<MicStatus>('idle')
   const [latest, setLatest] = useState<PitchSample | null>(null)
+  /** The microphone recording now, and whether it replaced a picked one that is missing. */
+  const [device, setDevice] = useState<{ label: string; missing: string | null } | null>(null)
   const session = useRef<MicSession | null>(null)
   const tracker = useRef<PitchTracker | null>(null)
   const pending = useRef<PitchSample | null>(null)
@@ -53,13 +56,23 @@ export function useMicPitch(
     if (session.current) return true
     setStatus('starting')
     try {
-      session.current = await startMicFrames((frame, sampleRate, ctxTime) => {
-        tracker.current ??= new PitchTracker({ sampleRate, frameSize: frame.length })
-        const at = performance.now()
-        audioListener.current?.({ at, samples: newestSamples(frame, MIC_HOP) }, sampleRate)
-        const sample: PitchSample = { ...tracker.current.process(frame), at, ctxTime }
-        listener.current?.(sample)
-        pending.current = sample
+      const deviceId = await micToOpen()
+      const opened = await startMicFrames(
+        (frame, sampleRate, ctxTime) => {
+          tracker.current ??= new PitchTracker({ sampleRate, frameSize: frame.length })
+          const at = performance.now()
+          audioListener.current?.({ at, samples: newestSamples(frame, MIC_HOP) }, sampleRate)
+          const sample: PitchSample = { ...tracker.current.process(frame), at, ctxTime }
+          listener.current?.(sample)
+          pending.current = sample
+        },
+        { deviceId },
+      )
+      session.current = opened
+      noteOpenedMic(opened)
+      setDevice({
+        label: opened.label,
+        missing: opened.fallback ? getMicChoice()?.label || 'đã chọn' : null,
       })
       setStatus('listening')
       const tick = () => {
@@ -85,7 +98,13 @@ export function useMicPitch(
 
   useEffect(() => stop, [stop])
 
-  return { status, latest, start, stop, setRange }
+  const notice = device?.missing ? micMissingNotice(device.missing) : null
+  return { status, latest, start, stop, setRange, device, notice }
+}
+
+/** Shown while the default microphone stands in for a picked one that could not be opened. */
+export function micMissingNotice(label: string): string {
+  return `Không mở được micro “${label}” nên đang dùng micro mặc định. Cắm lại micro hoặc chọn micro khác trong Cài đặt.`
 }
 
 export const MIC_STATUS_MESSAGES: Partial<Record<MicStatus, string>> = {

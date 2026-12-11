@@ -10,6 +10,7 @@ import { Surface } from '../../ui/Surface'
 import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
 import { BackupSection, InstallGuide } from './BackupSection'
+import { MicSection } from './MicSection'
 
 function Setting({
   title,
@@ -214,6 +215,8 @@ export function SettingsPage() {
             onChange={(outputLatencyMs) => void update({ outputLatencyMs })}
           />
         </Setting>
+
+        <MicSection />
 
         <Setting
           title="Lưu trữ trên máy"

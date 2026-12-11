@@ -212,6 +212,7 @@ Mọi dữ liệu nằm trong IndexedDB của trình duyệt trên từng thiế
 - **FR-ST-04 (P0)** Xuất toàn bộ dữ liệu ra 1 file JSON và nhập lại (merge theo id, không ghi đè trùng). Nhắc sao lưu mỗi 7 ngày; trên mobile dùng Web Share để lưu file vào Files/Drive.
 - **FR-ST-05 (P0)** Mọi bản ghi có `id` dạng UUID, `createdAt`, `updatedAt` và `schemaVersion`, để sau này đẩy lên backend hoặc chuyển sang app native mà không phải đổi cấu trúc.
 - **FR-ST-06 (P2)** Đồng bộ cloud tùy chọn (ví dụ Supabase), chỉ làm khi thật sự cần dùng nhiều thiết bị.
+- **FR-ST-07 (P1)** Chọn micro thu âm trong Cài đặt (và ở Tuner), có nút thử với thanh mức âm và nốt nghe được. Lựa chọn chỉ lưu trên trình duyệt đang dùng (mã thiết bị chỉ có nghĩa trên máy đó), không vào file sao lưu; nhớ cả tên micro để nhận lại khi trình duyệt đổi mã. Micro đã chọn không mở được (rút ra, đổi máy) thì dùng micro mặc định và báo rõ, không chặn bài tập. Mọi chỗ mở micro (Tuner, tầng 4, Chạy gam) đều dùng lựa chọn này.
 
 ## 6. Roadmap, rủi ro & bàn giao cho Claude Code
 

@@ -383,6 +383,7 @@ export function PlayPage() {
             Phím ← non, ↓ đúng, → già. R kéo lại, Enter sang nốt tiếp. Sau khi chấm: P nghe lại bạn
             kéo, N nghe nốt đúng, A xen kẽ, O chồng hai âm.
           </p>
+          {mic.notice && <p className="mt-3 text-sm text-caution">{mic.notice}</p>}
           {message && <p className="mt-3 text-sm text-sharp">{message}</p>}
         </Surface>
         <button type="button" className="btn btn--quiet mt-4" onClick={finish}>
@@ -482,6 +483,7 @@ export function PlayPage() {
               </div>
             </>
           )}
+          {mic.notice && <p className="text-sm text-caution">{mic.notice}</p>}
           {message && <p className="text-sm text-sharp">{message}</p>}
         </Surface>
       </div>

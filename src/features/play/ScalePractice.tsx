@@ -179,6 +179,7 @@ export function ScalePractice({
           Enter: xong hoặc kéo lại. Ô viền xanh trong ±5 cent, vàng trong ±15, đỏ lệch hơn; dấu ? là
           nốt app không nhận ra.
         </p>
+        {mic.notice && <p className="mt-3 text-sm text-caution">{mic.notice}</p>}
         {message && <p className="mt-3 text-sm text-sharp">{message}</p>}
       </Surface>
 
