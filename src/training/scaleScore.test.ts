@@ -3,7 +3,14 @@ import { getRun } from '../theory/scales'
 import { hzFromCents, midiToHz } from '../theory/pitch'
 import type { TraceSample } from './heldNote'
 import { segmentNotes, type NoteSegment } from './scale'
-import { alignRun, classifyNote, compareRuns, scoreMeasured, summarizeRun } from './scaleScore'
+import {
+  alignRun,
+  alignRunSegments,
+  classifyNote,
+  compareRuns,
+  scoreMeasured,
+  summarizeRun,
+} from './scaleScore'
 
 const hz = (midi: number, cents = 0) => hzFromCents(midiToHz(midi), cents)
 const seg = (midi: number, cents = 0, start = 0): NoteSegment => ({
@@ -63,6 +70,14 @@ describe('alignRun (Tự kéo)', () => {
     expect(results[4]!.status).toBe('missed')
     expect(results[6]).toMatchObject({ status: 'wrong', playedMidi: 65 })
     expect(results.filter((r) => r.status === 'ok')).toHaveLength(run.length - 2)
+  })
+
+  it('gives the matched segment per note, to find each note in the recording (FR-SC-11)', () => {
+    const played = run.map((m, i) => seg(m, 0, i)).filter((_, i) => i !== 4)
+    const matched = alignRunSegments(played, run, 440)
+    expect(matched[4]).toBeNull()
+    expect(matched[5]).toMatchObject({ start: 5, end: 5.4 })
+    expect(matched[0]).toBe(played[0])
   })
 
   it('handles empty input', () => {

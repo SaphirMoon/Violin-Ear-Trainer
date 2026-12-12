@@ -158,6 +158,7 @@ Mục thực hành riêng (vừa nghe vừa kéo), không thuộc buổi tập h
 - **FR-SC-08 (P1)** Chấm điểm: cent so với bình quân theo A4 trong Cài đặt; lệch quá ngưỡng "Đúng" (mặc định ±10) là phô (non ♭ / già ♯); lệch hơn 50 cent và gần nửa cung khác là "sai nốt" kèm tên nốt đã kéo; quá ít cao độ trong khung nốt là "bỏ sót". Tổng kết: số nốt đúng / phô / sai / bỏ sót, độ lệch trung bình, các nốt lệch nhất, so với lượt trước cùng bài.
 - **FR-SC-09 (P1)** Lưu mỗi lượt Kéo cùng và Tự kéo (giọng, bài, chế độ, BPM, nốt/phách, từng nốt) vào bảng riêng, có trong file sao lưu. Lịch sử các lượt gần nhất theo bài.
 - **FR-SC-10 (P1)** Mục điều hướng riêng "Chạy gam" (nhóm Công cụ / thực hành), không thêm vào buổi tập hằng ngày.
+- **FR-SC-11 (P1)** Nghe lại lượt vừa kéo (Tự kéo và Kéo cùng): nghe cả lượt, bản nhạc tô sáng nốt đang nghe, tuỳ chọn chồng các nốt đúng lên để nghe tiếng phách ở nốt phô; bấm một nốt trên bản nhạc (hoặc trong "Các nốt lệch nhất") để nghe riêng nốt đó: tiếng mình kéo, nốt đúng, xen kẽ hoặc chồng hai âm. Như ghi âm ở Tự nghe, bản ghi chỉ giữ cho lượt hiện tại, không lưu vào máy và không vào file sao lưu.
 
 *Acceptance:* unit test danh sách nốt + cách viết của 14 bài (G/A × 7) và hoá biểu (G = 1♯, Gm = 2♭, A = 3♯, Am = 0); mọi nốt trong G3–B5; chấm theo khung: chuỗi cao độ lệch +20 cent → mọi nốt "già" ~20, trễ 150 ms đã bù vẫn đúng, kéo F thay F♯ → "sai nốt F"; e2e: hoá biểu Sol thứ hiện 2 dấu giáng, Nghe mẫu tô sáng tiến dần, Kéo cùng với micro giả chấm ra cent.
 

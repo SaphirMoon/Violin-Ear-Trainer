@@ -62,11 +62,21 @@ test('Nghe mẫu highlights the notes in turn and remembers the tempo (FR-SC-04,
   await expect(page.getByRole('radio', { name: '2 nốt' })).toHaveAttribute('aria-checked', 'true')
 })
 
-test('Tự kéo splits the take into notes, scores and saves it (FR-SC-06, FR-SC-08, FR-SC-09)', async ({
+test('Tự kéo splits the take into notes, scores, saves it and plays it back (FR-SC-06, FR-SC-08, FR-SC-09, FR-SC-11)', async ({
   page,
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'Needs the A4 +12 cent fake microphone (Chromium only)')
+  // Count played buffers: the recording, and the recorded violin of the in-tune notes.
+  await page.addInitScript(() => {
+    const w = window as unknown as { bufferStarts: number }
+    w.bufferStarts = 0
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      w.bufferStarts++
+      return start.apply(this, args)
+    }
+  })
   await page.goto('/#/scales')
   await page.getByRole('radio', { name: 'A', exact: true }).click()
   await page.getByRole('radio', { name: 'Hợp âm chủ trưởng' }).click()
@@ -89,6 +99,49 @@ test('Tự kéo splits the take into notes, scores and saves it (FR-SC-06, FR-SC
     ).toHaveCount(round)
   }
   await expect(page.getByTestId('run-compare')).toContainText('So với lượt trước')
+
+  // FR-SC-11: listen back to the take, whole and one note at a time.
+  const listenBack = page.getByTestId('take-playback')
+  await expect(listenBack).toBeVisible()
+  const sharpIndex = await page
+    .locator('[data-testid="score"] [data-state="sharp"]')
+    .getAttribute('data-index')
+  // The take opens on its worst note: the sharp A4.
+  await expect(page.getByTestId('take-note')).toContainText(
+    `Nốt ${Number(sharpIndex) + 1}: A4: già`,
+  )
+  const starts = () =>
+    page.evaluate(() => (window as unknown as { bufferStarts: number }).bufferStarts)
+  const before = await starts()
+  await listenBack.getByRole('button', { name: 'Nghe lại cả lượt' }).click()
+  await expect(listenBack.getByRole('button', { name: 'Dừng' })).toBeVisible()
+  // The A4 the microphone heard is highlighted while its audio plays.
+  await expect(
+    page.locator(`[data-testid="score"] [data-index="${sharpIndex}"][data-current="true"]`),
+  ).toHaveCount(1)
+  await expect(listenBack.getByRole('button', { name: 'Nghe lại cả lượt' })).toBeVisible({
+    timeout: 10_000,
+  })
+  expect(await starts()).toBeGreaterThan(before)
+
+  // A missed note has no audio: only the in-tune note can be heard.
+  await page.locator('[data-testid="score"] [data-index="0"]').click()
+  await expect(page.getByTestId('take-note')).toContainText('Nốt 1: A3: bỏ sót')
+  await expect(listenBack.getByRole('button', { name: 'Bạn kéo' })).toBeDisabled()
+  await expect(listenBack.getByRole('button', { name: 'Nốt đúng' })).toBeEnabled()
+  await listenBack.getByRole('button', { name: 'Nốt sau' }).click()
+  await expect(page.getByTestId('take-note')).toContainText('Nốt 2:')
+
+  // Clicking the sharp note plays your A4 and then the in-tune one.
+  const beforeNote = await starts()
+  await page.locator(`[data-testid="score"] [data-index="${sharpIndex}"]`).click()
+  await expect(listenBack.getByRole('button', { name: 'Bạn kéo' })).toBeEnabled()
+  await expect.poll(starts).toBeGreaterThan(beforeNote)
+
+  // A new take drops the recording.
+  await page.getByRole('button', { name: 'Tự kéo' }).click()
+  await expect(listenBack).toHaveCount(0)
+  await page.getByRole('button', { name: 'Huỷ' }).click()
 })
 
 test('Kéo cùng scores each note on the beat grid (FR-SC-05, FR-SC-08)', async ({
@@ -140,4 +193,8 @@ test('Kéo cùng scores each note on the beat grid (FR-SC-05, FR-SC-08)', async 
   await expect(
     page.getByRole('list', { name: 'Các lượt gần nhất' }).getByRole('listitem').first(),
   ).toContainText('Kéo cùng')
+  // The grid slots find each note in the recording, so every note can be heard (FR-SC-11).
+  await expect(page.getByTestId('take-playback')).toBeVisible()
+  await page.locator('[data-testid="score"] [data-index="0"]').click()
+  await expect(page.getByRole('button', { name: 'Bạn kéo' })).toBeEnabled()
 })

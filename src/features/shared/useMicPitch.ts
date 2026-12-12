@@ -26,7 +26,12 @@ export interface PitchSample extends PitchFrame {
 export function useMicPitch(
   onSample?: (s: PitchSample) => void,
   /** Raw audio: the new samples of each frame (FR-PL-06 recordings). */
-  onAudio?: (chunk: AudioChunk, sampleRate: number) => void,
+  onAudio?: (
+    chunk: AudioChunk,
+    sampleRate: number,
+    /** AudioContext time just after the chunk's last sample. */
+    endTime: number,
+  ) => void,
 ) {
   const [status, setStatus] = useState<MicStatus>('idle')
   const [latest, setLatest] = useState<PitchSample | null>(null)
@@ -61,7 +66,11 @@ export function useMicPitch(
         (frame, sampleRate, ctxTime) => {
           tracker.current ??= new PitchTracker({ sampleRate, frameSize: frame.length })
           const at = performance.now()
-          audioListener.current?.({ at, samples: newestSamples(frame, MIC_HOP) }, sampleRate)
+          audioListener.current?.(
+            { at, samples: newestSamples(frame, MIC_HOP) },
+            sampleRate,
+            ctxTime + frame.length / 2 / sampleRate,
+          )
           const sample: PitchSample = { ...tracker.current.process(frame), at, ctxTime }
           listener.current?.(sample)
           pending.current = sample

@@ -53,6 +53,15 @@ export function alignRun(
   expected: readonly number[],
   a4Hz: number,
 ): (number | null)[] {
+  return alignRunSegments(segments, expected, a4Hz).map((s) => s?.medianHz ?? null)
+}
+
+/** As alignRun, but the matched segment per note (its times find the note in the recording). */
+export function alignRunSegments(
+  segments: readonly NoteSegment[],
+  expected: readonly number[],
+  a4Hz: number,
+): (NoteSegment | null)[] {
   const S = segments.length
   const N = expected.length
   const segMidi = segments.map((s) => hzToMidi(s.medianHz, a4Hz))
@@ -86,13 +95,13 @@ export function alignRun(
       move[i]![j] = how
     }
   }
-  const out: (number | null)[] = new Array<number | null>(N).fill(null)
+  const out: (NoteSegment | null)[] = new Array<NoteSegment | null>(N).fill(null)
   let i = S
   let j = N
   while (i > 0 || j > 0) {
     const how = move[i]![j]!
     if (how === 0) {
-      out[j - 1] = segments[i - 1]!.medianHz
+      out[j - 1] = segments[i - 1]!
       i--
       j--
     } else if (how === 1) {

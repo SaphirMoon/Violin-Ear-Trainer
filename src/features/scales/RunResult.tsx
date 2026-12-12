@@ -31,6 +31,18 @@ export function ResultLegend() {
   )
 }
 
+function WorstNote({ name, result }: { name: string; result: RunNoteResult }) {
+  return (
+    <>
+      {name}{' '}
+      <span className="display-number" style={{ color: NOTE_STATE_COLORS[result.status] }}>
+        {signedCents(result.cents!)}
+      </span>{' '}
+      <span className="text-muted-foreground">{result.status === 'flat' ? 'non ♭' : 'già ♯'}</span>
+    </>
+  )
+}
+
 /** Summary after a take (FR-SC-08): counts, mean deviation, worst notes, previous take. */
 export function RunResult({
   results,
@@ -38,12 +50,15 @@ export function RunResult({
   previous,
   noteName,
   playedName,
+  onPickNote,
 }: {
   results: readonly RunNoteResult[]
   summary: RunSummary
   previous: ScaleRunRecord | null
   noteName: (index: number) => string
   playedName: (midi: number) => string
+  /** Listens back to a note (FR-SC-11); makes the worst notes buttons. */
+  onPickNote?: (index: number) => void
 }) {
   const { counts, total } = summary
   const stats = [
@@ -84,16 +99,23 @@ export function RunResult({
               return (
                 <li
                   key={i}
-                  className="rounded-md border px-2 py-1"
+                  className="rounded-md border"
                   style={{ borderColor: NOTE_STATE_COLORS[r.status] }}
                 >
-                  {noteName(i)}{' '}
-                  <span className="display-number" style={{ color: NOTE_STATE_COLORS[r.status] }}>
-                    {signedCents(r.cents!)}
-                  </span>{' '}
-                  <span className="text-muted-foreground">
-                    {r.status === 'flat' ? 'non ♭' : 'già ♯'}
-                  </span>
+                  {onPickNote ? (
+                    <button
+                      type="button"
+                      className="px-2 py-1 hover:underline"
+                      title="Nghe lại nốt này"
+                      onClick={() => onPickNote(i)}
+                    >
+                      <WorstNote name={noteName(i)} result={r} />
+                    </button>
+                  ) : (
+                    <span className="inline-block px-2 py-1">
+                      <WorstNote name={noteName(i)} result={r} />
+                    </span>
+                  )}
                 </li>
               )
             })}

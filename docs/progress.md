@@ -2,6 +2,27 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Chạy gam: nghe lại lượt vừa kéo (nhánh `feat/scales-playback`)
+
+**Đã làm** (FR-SC-11, mới thêm vào `docs/requirements.md`)
+- Trong lúc Tự kéo và Kéo cùng, app ghi âm micro vào bộ nhớ, tối đa 3 phút. Bản ghi được đánh dấu theo đúng đồng hồ của phần chấm điểm, nên app biết mỗi nốt nằm ở đoạn nào. Với Tự kéo, đó là đoạn nốt app đã tách và ghép với bài. Với Kéo cùng, đó là ô nhịp của nốt, đã bù độ trễ.
+- Sau khi chấm, dưới kết quả có khung **Nghe lại lượt vừa kéo**:
+  - **Nghe lại cả lượt**: bản nhạc tô sáng nốt đang nghe. Chọn **Chồng nốt đúng** thì app phát kèm nốt đúng (âm violin, nhỏ hơn 6 dB) đúng lúc bạn kéo nốt đó, nên nốt phô nghe ra tiếng phách.
+  - **Từng nốt**: bấm một nốt trên bản nhạc thì app phát tiếng đàn của bạn ở nốt đó rồi phát nốt đúng (xen kẽ). Có các nút Bạn kéo / Nốt đúng / Xen kẽ / Chồng hai âm, và nút ‹ › để chuyển nốt. Khung mở sẵn ở nốt lệch nhất. Các ô "Các nốt lệch nhất" cũng bấm được.
+  - Nốt bị bỏ sót không có trong bản ghi, nên chỉ nghe được nốt đúng.
+- Như ghi âm ở Tự nghe: bản ghi chỉ giữ cho lượt hiện tại. Không lưu vào máy, không vào file sao lưu, và mất khi kéo lượt mới, đổi bài hoặc rời trang.
+
+**Cách thử**
+- `npm run dev` → **Chạy gam**, đeo tai nghe. **Tự kéo** một bài, cố ý kéo phô một nốt, bấm **Xong**.
+- Bấm **Nghe lại cả lượt**: nghe lại tiếng đàn, nốt đang nghe sáng lên trên bản nhạc. Chọn **Chồng nốt đúng** rồi nghe lại: ở nốt phô sẽ nghe tiếng "ua ua".
+- Bấm nốt phô trên bản nhạc: nghe nốt bạn kéo rồi nốt đúng. Thử **Chồng hai âm**.
+- Làm lại với **Kéo cùng**.
+
+**Còn thiếu / rủi ro**
+- Chưa thử với tiếng đàn thật. Với Kéo cùng, nếu độ trễ tai nghe trong Cài đặt sai thì đoạn cắt ra cho từng nốt sẽ lệch sang nốt bên cạnh, và nốt đúng chồng lên cũng lệch nhịp theo.
+- Bản ghi được chuẩn hoá âm lượng theo chỗ to nhất của cả lượt. Nếu micro thu cả tiếng gõ nhịp hoặc bài mẫu (không đeo tai nghe), những tiếng đó cũng có trong bản ghi.
+- Ở tempo nhanh, mỗi nốt chỉ khoảng 0,25 s nên nghe riêng một nốt rất ngắn. Nốt đúng phát kèm vẫn kéo dài tối thiểu 0,9 s để dễ so.
+
 ## Sửa lỗi: trang sập khi có tiện ích dịch khi rê chuột (nhánh `fix/extension-dom-guard`)
 
 **Lỗi**: bật/tắt micro ở Tuner trên Zen làm trang sập với lỗi `Node.insertBefore: Child to insert before is not a child of this node`. Nguyên nhân là tiện ích TransOver: khi rê chuột lên chữ, nó thay nút chữ của trang bằng bản sao. React vẫn giữ nút cũ, nên lần chèn biểu tượng micro tiếp theo bị lỗi và trang sập.

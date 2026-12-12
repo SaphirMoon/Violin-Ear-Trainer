@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { getMasterBus, outputLatencyMs, unlockAudio } from '../../audio/context'
 import { scheduleTones } from '../../audio/synth'
+import { TakeRecorder, type NoteSpan, type TakeRecording } from '../../audio/takeRecording'
 import { useSettings } from '../../app/settingsStore'
 import { routeInfo } from '../../app/routes'
 import { getDatabase } from '../../db/db'
@@ -35,6 +36,7 @@ import { buildTimeline, clampTempo } from '../../training/rhythm'
 import { segmentNotes } from '../../training/scale'
 import {
   alignRun,
+  alignRunSegments,
   scoreMeasured,
   summarizeRun,
   type RunNoteResult,
@@ -44,6 +46,8 @@ import { PageHeader } from '../../ui/PageHeader'
 import { Segmented } from '../../ui/Segmented'
 import { Surface } from '../../ui/Surface'
 import { MIC_STATUS_MESSAGES, useMicPitch } from '../shared/useMicPitch'
+import { TakePlayback } from './TakePlayback'
+import { useTakePlayback } from './useTakePlayback'
 import { PatternPicker } from './PatternPicker'
 import { RunHistory } from './RunHistory'
 import { RunResult } from './RunResult'
@@ -67,6 +71,9 @@ interface Take {
   results: RunNoteResult[]
   summary: RunSummary
   previous: ScaleRunRecord | null
+  /** The take's audio and where each note is in it (FR-SC-11); memory only, never saved. */
+  recording: TakeRecording | null
+  spans: (NoteSpan | null)[]
 }
 
 /** "Chạy gam": two-octave scales and arpeggios with sheet music (FR-SC-01…10). */
@@ -119,6 +126,9 @@ export function ScalesPage() {
   const [take, setTake] = useState<Take | null>(null)
   const [heard, setHeard] = useState(0)
   const [leakFound, setLeakFound] = useState(() => getLeakCheck() === 'leak')
+  // Listening back to the take (FR-SC-11).
+  const takePlayback = useTakePlayback()
+  const [selected, setSelected] = useState<number | null>(null)
   const busy = phase !== 'idle'
   const shownTake = take?.runKey === runKey ? take : null
 
@@ -131,10 +141,16 @@ export function ScalesPage() {
   const aborted = useRef(false)
   /** What the current Kéo cùng plays. */
   const [alongMode, setAlongMode] = useState<Accompaniment>('full')
-  const mic = useMicPitch((s) => {
-    if (capturing.current) trace.current.push({ t: s.ctxTime, hz: s.hz })
-    if (checking.current) leakTrace.current.push({ t: s.ctxTime, hz: s.hz, db: s.rmsDb })
-  })
+  const recorder = useRef(new TakeRecorder())
+  const mic = useMicPitch(
+    (s) => {
+      if (capturing.current) trace.current.push({ t: s.ctxTime, hz: s.hz })
+      if (checking.current) leakTrace.current.push({ t: s.ctxTime, hz: s.hz, db: s.rmsDb })
+    },
+    (chunk, sampleRate, endTime) => {
+      if (capturing.current) recorder.current.push(chunk.samples, sampleRate, endTime)
+    },
+  )
   const latency = () => gridLatencySeconds(calibratedLatencyMs, outputLatencyMs())
   const openMic = async (): Promise<boolean> => {
     if (!(await mic.start())) return false
@@ -158,6 +174,7 @@ export function ScalesPage() {
 
   // ---------- Actions ----------
   const listen = async () => {
+    takePlayback.stop()
     setPhase('listen')
     const playback = await player.play({
       timeline,
@@ -171,9 +188,11 @@ export function ScalesPage() {
   }
 
   const startSelf = async () => {
+    takePlayback.stop()
     setTake(null)
     if (!(await openMic())) return
     trace.current = []
+    recorder.current = new TakeRecorder()
     setHeard(0)
     capturing.current = true
     setPhase('self')
@@ -219,6 +238,7 @@ export function ScalesPage() {
   }
 
   const startAlong = async () => {
+    takePlayback.stop()
     setTake(null)
     aborted.current = false
     if (!(await openMic())) return
@@ -233,6 +253,7 @@ export function ScalesPage() {
     const mode: Accompaniment = getLeakCheck() === 'leak' ? 'click' : accompaniment
     setAlongMode(mode)
     trace.current = []
+    recorder.current = new TakeRecorder()
     capturing.current = true
     setPhase('along')
     const playback = await player.play({
@@ -256,14 +277,28 @@ export function ScalesPage() {
     }))
     const samples: TimedPitch[] = trace.current
     const measured = gridMeasure(samples, notes, { latency: lag })
-    await save(scoreMeasured(measured, midis, a4Hz, inTuneToleranceCents), 'along', mode)
+    // Each note's slot of the grid, as the microphone heard it.
+    const spans = notes.map((n) => ({
+      start: n.start + lag,
+      end: n.start + lag + n.duration,
+    }))
+    await save(scoreMeasured(measured, midis, a4Hz, inTuneToleranceCents), spans, 'along', mode)
   }
 
-  const save = async (results: RunNoteResult[], mode: 'self' | 'along', along?: Accompaniment) => {
+  const save = async (
+    results: RunNoteResult[],
+    spans: (NoteSpan | null)[],
+    mode: 'self' | 'along',
+    along?: Accompaniment,
+  ) => {
     const summary = summarizeRun(results)
     const db = getDatabase()
     const [previous] = await recentScaleRuns(db, tonic, pattern, 1)
-    setTake({ runKey, results, summary, previous: previous ?? null })
+    const recording = recorder.current.finish()
+    recorder.current = new TakeRecorder()
+    setTake({ runKey, results, summary, previous: previous ?? null, recording, spans })
+    // Start on the worst note, the one most worth hearing again.
+    setSelected(summary.worst[0] ?? 0)
     if (summary.counts.missed === results.length) return
     await addScaleRun(db, {
       tonic,
@@ -291,8 +326,10 @@ export function ScalesPage() {
     player.stop()
     stopMic()
     setPhase('idle')
-    const measured = alignRun(segmentNotes(trace.current), midis, a4Hz)
-    await save(scoreMeasured(measured, midis, a4Hz, inTuneToleranceCents), 'self')
+    const matched = alignRunSegments(segmentNotes(trace.current), midis, a4Hz)
+    const measured = matched.map((s) => s?.medianHz ?? null)
+    const spans = matched.map((s) => (s ? { start: s.start, end: s.end } : null))
+    await save(scoreMeasured(measured, midis, a4Hz, inTuneToleranceCents), spans, 'self')
   }
 
   const stop = () => {
@@ -310,6 +347,27 @@ export function ScalesPage() {
     return r ? describeResult(r, noteName(i), playedName) : noteName(i)
   })
   const micMessage = MIC_STATUS_MESSAGES[mic.status]
+  // Listening back: after a take with something heard, while nothing else is running.
+  const listenBack =
+    !busy &&
+    shownTake?.recording != null &&
+    shownTake.summary.counts.missed < shownTake.results.length
+  const pickNote = (index: number) => {
+    if (!shownTake?.recording) return
+    setSelected(index)
+    void takePlayback.playNoteAt(
+      shownTake.recording,
+      shownTake.spans,
+      index,
+      midis,
+      a4Hz,
+      'alternate',
+    )
+  }
+  const { stop: stopTakePlayback } = takePlayback
+  useEffect(() => {
+    if (!listenBack) stopTakePlayback()
+  }, [listenBack, stopTakePlayback])
 
   return (
     <>
@@ -365,9 +423,11 @@ export function ScalesPage() {
           keySignature={run.keySignature}
           notesPerBeat={notesPerBeat}
           title={title}
-          current={player.current}
+          current={player.current ?? takePlayback.current}
           states={states}
           titles={titles}
+          selected={listenBack ? selected : null}
+          onNoteClick={listenBack ? pickNote : undefined}
         />
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -470,8 +530,23 @@ export function ScalesPage() {
               previous={shownTake.previous}
               noteName={noteName}
               playedName={playedName}
+              onPickNote={listenBack ? pickNote : undefined}
             />
           ))}
+        {listenBack && shownTake.recording && (
+          <TakePlayback
+            recording={shownTake.recording}
+            spans={shownTake.spans}
+            results={shownTake.results}
+            midis={midis}
+            a4Hz={a4Hz}
+            selected={selected}
+            onSelect={setSelected}
+            playback={takePlayback}
+            noteName={noteName}
+            playedName={playedName}
+          />
+        )}
       </Surface>
 
       <Surface variant="card" className="mt-4 p-4 sm:p-6">

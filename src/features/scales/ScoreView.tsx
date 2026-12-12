@@ -81,16 +81,20 @@ function NoteMark({
   note,
   color,
   current,
+  selected,
   title,
   state,
   staffTop,
+  onClick,
 }: {
   note: NoteGlyph
   color: string
   current: boolean
+  selected: boolean
   title?: string
   state: NoteState
   staffTop: number
+  onClick?: (index: number) => void
 }) {
   const hollow = note.value === 'half' || note.value === 'dottedHalf' || note.value === 'whole'
   const dotted = note.value === 'dottedHalf' || note.value === 'dottedQuarter'
@@ -101,10 +105,33 @@ function NoteMark({
       data-index={note.index}
       data-state={state}
       data-current={current ? 'true' : 'false'}
-      style={{ color: fill }}
+      data-selected={selected ? 'true' : undefined}
+      style={{ color: fill, cursor: onClick ? 'pointer' : undefined }}
       opacity={state === 'missed' ? 0.55 : 1}
+      onClick={onClick ? () => onClick(note.index) : undefined}
     >
       {title && <title>{title}</title>}
+      {onClick && (
+        <rect
+          x={note.x - 1.25 * SP}
+          y={staffTop - 2.8 * SP}
+          width={2.5 * SP}
+          height={9.8 * SP}
+          fill="transparent"
+        />
+      )}
+      {selected && !current && (
+        <rect
+          x={note.x - 1.25 * SP}
+          y={staffTop - 2.8 * SP}
+          width={2.5 * SP}
+          height={9.8 * SP}
+          rx={SP * 0.6}
+          fill="none"
+          stroke="var(--c-brand)"
+          strokeWidth={1.5}
+        />
+      )}
       {current && (
         <rect
           x={note.x - 1.25 * SP}
@@ -177,7 +204,9 @@ function Line({
   meter,
   states,
   current,
+  selected,
   titles,
+  onNoteClick,
 }: {
   line: ScoreLine
   width: number
@@ -185,7 +214,9 @@ function Line({
   meter: Meter
   states?: readonly NoteState[]
   current: number | null
+  selected: number | null
   titles?: readonly string[]
+  onNoteClick?: (index: number) => void
 }) {
   return (
     <>
@@ -263,8 +294,10 @@ function Line({
             state={state}
             color={NOTE_STATE_COLORS[state]}
             current={current === n.index}
+            selected={selected === n.index}
             title={titles?.[n.index]}
             staffTop={staffTop}
+            onClick={onNoteClick}
           />
         )
       })}
@@ -285,6 +318,8 @@ export function ScoreView({
   current = null,
   states,
   titles,
+  selected = null,
+  onNoteClick,
 }: {
   notes: readonly SpelledNote[]
   meter: Meter
@@ -296,6 +331,10 @@ export function ScoreView({
   states?: readonly NoteState[]
   /** Tooltip per note (name and result). */
   titles?: readonly string[]
+  /** Note picked for listening back (outlined). */
+  selected?: number | null
+  /** Makes the notes clickable (listening back, FR-SC-11). */
+  onNoteClick?: (index: number) => void
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [widthPx, setWidthPx] = useState(720)
@@ -340,7 +379,9 @@ export function ScoreView({
               meter={meter}
               states={states}
               current={current}
+              selected={selected}
               titles={titles}
+              onNoteClick={onNoteClick}
             />
           </g>
         ))}
