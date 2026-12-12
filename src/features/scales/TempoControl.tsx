@@ -7,19 +7,22 @@ export function TempoControl({
   bpm,
   notesPerBeat,
   click,
+  fixedNotesPerBeat = false,
   disabled = false,
   onChange,
 }: {
   bpm: number
   notesPerBeat: 1 | 2
   click: boolean
+  /** A piece has its own note lengths: no notes-per-beat choice, the beat length is shown. */
+  fixedNotesPerBeat?: boolean
   disabled?: boolean
   onChange: (patch: { bpm?: number; notesPerBeat?: 1 | 2; click?: boolean }) => void
 }) {
   const top = maxBpm(notesPerBeat)
   const value = clampTempo(bpm, notesPerBeat)
   const set = (next: number) => onChange({ bpm: clampTempo(next, notesPerBeat) })
-  const noteSeconds = 60 / value / notesPerBeat
+  const noteSeconds = 60 / value / (fixedNotesPerBeat ? 1 : notesPerBeat)
 
   return (
     <div className="grid gap-5 sm:grid-cols-[1fr_auto_auto] sm:items-end">
@@ -67,22 +70,29 @@ export function TempoControl({
           className="mt-3 h-6 w-full max-w-sm accent-primary"
         />
         <p className="mt-1 text-xs text-muted-foreground">
-          Mỗi nốt {noteSeconds.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} giây
-          {notesPerBeat === 2 && value >= top ? ' (nhanh nhất cho 2 nốt/phách)' : ''}
+          {fixedNotesPerBeat ? 'Mỗi phách' : 'Mỗi nốt'}{' '}
+          {noteSeconds.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} giây
+          {notesPerBeat === 2 && value >= top
+            ? fixedNotesPerBeat
+              ? ' (nhanh nhất cho móc đơn)'
+              : ' (nhanh nhất cho 2 nốt/phách)'
+            : ''}
         </p>
       </div>
-      <Segmented
-        label="Nốt mỗi phách"
-        options={[
-          { value: '1', label: '1 nốt', disabled },
-          { value: '2', label: '2 nốt', disabled },
-        ]}
-        value={String(notesPerBeat) as '1' | '2'}
-        onChange={(v) => {
-          const npb = v === '2' ? 2 : 1
-          onChange({ notesPerBeat: npb, bpm: clampTempo(value, npb) })
-        }}
-      />
+      {!fixedNotesPerBeat && (
+        <Segmented
+          label="Nốt mỗi phách"
+          options={[
+            { value: '1', label: '1 nốt', disabled },
+            { value: '2', label: '2 nốt', disabled },
+          ]}
+          value={String(notesPerBeat) as '1' | '2'}
+          onChange={(v) => {
+            const npb = v === '2' ? 2 : 1
+            onChange({ notesPerBeat: npb, bpm: clampTempo(value, npb) })
+          }}
+        />
+      )}
       <Segmented
         label="Gõ nhịp"
         options={[

@@ -3,14 +3,15 @@ import { describeSignature, type Fifths } from '../../theory/keySignature'
 import {
   HEAD_RX,
   SP,
-  layoutScore,
+  layoutEvents,
   stepY,
   type AccidentalMark,
   type NoteGlyph,
+  type RestGlyph,
+  type ScoreEvent,
   type ScoreLine,
 } from '../../theory/notation'
 import type { Meter } from '../../theory/scales'
-import type { SpelledNote } from '../../theory/notes'
 import { NOTE_STATE_COLORS, type NoteState } from './noteStates'
 
 /**
@@ -197,6 +198,45 @@ function NoteMark({
   )
 }
 
+/** A rest, drawn around the middle line in staff spaces. */
+function Rest({ rest }: { rest: RestGlyph }) {
+  const middle = stepY(4)
+  const dotted = rest.value === 'dottedHalf' || rest.value === 'dottedQuarter'
+  const t = `translate(${rest.x} ${middle}) scale(${SP})`
+  return (
+    <g data-rest={rest.value} fill="currentColor" stroke="none">
+      {rest.value === 'whole' && (
+        <rect x={rest.x - 0.6 * SP} y={stepY(6)} width={1.2 * SP} height={0.5 * SP} />
+      )}
+      {(rest.value === 'half' || rest.value === 'dottedHalf') && (
+        <rect x={rest.x - 0.6 * SP} y={middle - 0.5 * SP} width={1.2 * SP} height={0.5 * SP} />
+      )}
+      {(rest.value === 'quarter' || rest.value === 'dottedQuarter') && (
+        <path
+          transform={t}
+          d="M-0.3 -1.45L0.35 -0.65L-0.25 0.1L0.35 0.85C-0.15 0.6 -0.45 1 0.05 1.45"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={0.24}
+          strokeLinejoin="bevel"
+        />
+      )}
+      {rest.value === 'eighth' && (
+        <g transform={t}>
+          <circle cx={-0.3} cy={-0.55} r={0.22} />
+          <path
+            d="M-0.3 -0.55Q0.05 -0.3 0.4 -0.8L-0.05 1"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={0.14}
+          />
+        </g>
+      )}
+      {dotted && <circle cx={rest.x + 0.95 * SP} cy={stepY(5)} r={1.5} />}
+    </g>
+  )
+}
+
 function Line({
   line,
   width,
@@ -285,6 +325,9 @@ function Line({
           />
         )
       })}
+      {line.rests.map((r, i) => (
+        <Rest key={i} rest={r} />
+      ))}
       {line.notes.map((n) => {
         const state = states?.[n.index] ?? 'idle'
         return (
@@ -310,10 +353,9 @@ function Line({
  * signature, notes with ledger lines and barlines. Two lines on a phone (up / down).
  */
 export function ScoreView({
-  notes,
+  events,
   meter,
   keySignature,
-  notesPerBeat,
   title,
   current = null,
   states,
@@ -321,10 +363,10 @@ export function ScoreView({
   selected = null,
   onNoteClick,
 }: {
-  notes: readonly SpelledNote[]
+  /** Notes and rests with their lengths (see evenEvents for a run on the even grid). */
+  events: readonly ScoreEvent[]
   meter: Meter
   keySignature: Fifths
-  notesPerBeat: 1 | 2
   /** Name of the run, read out with the key signature. */
   title: string
   current?: number | null
@@ -351,8 +393,8 @@ export function ScoreView({
   }, [])
 
   const layout = useMemo(
-    () => layoutScore(notes, { meter, notesPerBeat, keySignature, widthPx }),
-    [notes, meter, notesPerBeat, keySignature, widthPx],
+    () => layoutEvents(events, { meter, keySignature, widthPx }),
+    [events, meter, keySignature, widthPx],
   )
   const height = layout.lineHeight * layout.lines.length
   const label = `Bản nhạc ${title}. Hoá biểu: ${describeSignature(keySignature)}. Nhịp ${meter.beats}/4.`

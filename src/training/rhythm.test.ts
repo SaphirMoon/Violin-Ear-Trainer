@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_BPM, MIN_BPM, buildTimeline, clampTempo, maxBpm, noteIndexAt } from './rhythm'
+import {
+  MAX_BPM,
+  MIN_BPM,
+  buildEventTimeline,
+  buildTimeline,
+  clampTempo,
+  maxBpm,
+  noteIndexAt,
+} from './rhythm'
 
 describe('clampTempo (FR-SC-07)', () => {
   it('keeps the tempo within 30–160 BPM', () => {
@@ -75,5 +83,33 @@ describe('noteIndexAt', () => {
     const one = buildTimeline(1, { bpm: 60, notesPerBeat: 1, meter: { beats: 4 }, finalBeats: 4 })
     expect(noteIndexAt(one, 5)).toBe(0)
     expect(noteIndexAt(one, 8.5)).toBe(-1)
+  })
+})
+
+describe('buildEventTimeline (FR-SC-12)', () => {
+  // 2/4 at 120 BPM: quarter, two eighths | half rest | half note.
+  const t = buildEventTimeline(
+    [{ beats: 1 }, { beats: 0.5 }, { beats: 0.5 }, { beats: 2, rest: true }, { beats: 2 }],
+    { bpm: 120, notesPerBeat: 2, meter: { beats: 2 } },
+  )
+
+  it('times notes of any length and leaves rests silent', () => {
+    expect(t.musicStart).toBe(1)
+    expect(t.notes).toEqual([
+      { start: 1, duration: 0.5 },
+      { start: 1.5, duration: 0.25 },
+      { start: 1.75, duration: 0.25 },
+      { start: 3, duration: 1 },
+    ])
+    expect(t.total).toBe(4)
+    expect(t.clicks).toHaveLength(8)
+    expect(t.clicks.filter((c) => c.accent)).toHaveLength(4)
+  })
+
+  it('finds the note sounding at a time, none during a rest', () => {
+    expect(noteIndexAt(t, 1.6)).toBe(1)
+    expect(noteIndexAt(t, 1.8)).toBe(2)
+    expect(noteIndexAt(t, 2.5)).toBe(-1)
+    expect(noteIndexAt(t, 3.9)).toBe(3)
   })
 })

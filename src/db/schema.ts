@@ -43,6 +43,15 @@ export interface SettingsRecord extends BaseRecord {
   editedAt?: number
   /** Last choices in "Chạy gam" (FR-SC-07); remembered without counting as a settings edit. */
   scalePrefs?: ScalePrefs
+  /** Last choices in "Bài riêng" (FR-SC-12); the tempo is kept per piece. */
+  piecePrefs?: PiecePrefs
+}
+
+export interface PiecePrefs {
+  /** Piece shown last. */
+  pieceId?: string
+  click: boolean
+  along?: 'full' | 'click'
 }
 
 /** Remembered tempo and run choices of the "Chạy gam" section. */
@@ -118,11 +127,11 @@ export interface ScaleTakeRecord extends BaseRecord {
   meanAbsCents: number | null
 }
 
-/** One take of a run in "Chạy gam" (FR-SC-09). */
+/** One take of a run in "Chạy gam" (FR-SC-09) or of a piece in "Bài riêng" (FR-SC-12). */
 export interface ScaleRunRecord extends BaseRecord {
-  /** TonicId, e.g. 'G'. */
+  /** TonicId, e.g. 'G'; PIECE_TONIC for a piece. */
   tonic: string
-  /** ScalePatternId, e.g. 'harmonicMinor'. */
+  /** ScalePatternId, e.g. 'harmonicMinor'; the piece id for a piece. */
   pattern: string
   /** Kéo cùng (with the beat grid) or Tự kéo (free tempo). */
   mode: 'along' | 'self'
@@ -143,6 +152,22 @@ export interface ScaleRunRecord extends BaseRecord {
   counts: Record<'ok' | 'flat' | 'sharp' | 'wrong' | 'missed', number>
   meanAbsCents: number | null
 }
+
+/** A piece typed by the player for "Bài riêng" (FR-SC-12). */
+export interface PieceRecord extends BaseRecord {
+  title: string
+  /** The notes as typed (see theory/pieceText). */
+  text: string
+  /** Key signature in fifths, −7…7; it only changes how the notes are written. */
+  keySignature: number
+  /** Quarter-note beats per bar. */
+  beats: 2 | 3 | 4
+  /** Last tempo used for this piece. */
+  bpm: number
+}
+
+/** `tonic` of the takes of a typed piece. */
+export const PIECE_TONIC = 'piece'
 
 export interface SkillStateRecord extends BaseRecord {
   /** Module plus variant, e.g. 'discrim:higher-lower:sine'. Also the record id. */

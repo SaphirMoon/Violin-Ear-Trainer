@@ -73,6 +73,14 @@ export const ROUTES = [
     group: 'tools',
   },
   {
+    id: 'pieces',
+    title: 'Bài riêng',
+    heading: 'Bài riêng',
+    summary:
+      'Gõ nốt của một bài trong sách tập, rồi nghe mẫu, kéo cùng hoặc tự kéo để biết nốt nào phô.',
+    group: 'tools',
+  },
+  {
     id: 'tuner',
     title: 'Tuner',
     heading: 'Tuner',

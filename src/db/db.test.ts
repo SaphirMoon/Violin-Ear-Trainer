@@ -216,6 +216,25 @@ describe('scale runs (schema v3, FR-SC-09)', () => {
     expect(g[0]).toMatchObject({ schemaVersion: SCHEMA_VERSION, createdAt: 3000, updatedAt: 3000 })
     expect(await oldestPracticeAt(db)).toBe(1000)
   })
+
+  it('stores typed pieces and deletes a piece with its takes (schema v4, FR-SC-12)', async () => {
+    const { addPiece, addScaleRun, deletePiece, listPieces, recentScaleRuns, updatePiece } =
+      await import('./repo')
+    const piece = { text: 'C4 E4 G4:2', keySignature: 0, beats: 4 as const, bpm: 60 }
+    const a = await addPiece(db, { ...piece, title: 'Hohmann 31' }, 1000)
+    const b = await addPiece(db, { ...piece, title: 'Khác' }, 2000)
+    await updatePiece(db, a.id, { bpm: 72 }, 3000)
+    expect((await listPieces(db)).map((p) => [p.title, p.bpm])).toEqual([
+      ['Hohmann 31', 72],
+      ['Khác', 60],
+    ])
+    await addScaleRun(db, fields('piece', a.id, 1), 1000)
+    await addScaleRun(db, fields('piece', b.id, 2), 1000)
+    await deletePiece(db, a.id)
+    expect((await listPieces(db)).map((p) => p.id)).toEqual([b.id])
+    expect(await recentScaleRuns(db, 'piece', a.id)).toEqual([])
+    expect(await recentScaleRuns(db, 'piece', b.id)).toHaveLength(1)
+  })
 })
 
 describe('insights (FR-SE-01 P1, FR-PR-03)', () => {

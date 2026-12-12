@@ -56,19 +56,38 @@ export function clampTempo(bpm: number, notesPerBeat: number): number {
 }
 
 export function buildTimeline(count: number, options: TimelineOptions): Timeline {
+  const finalBeats = options.finalBeats ?? 1 / options.notesPerBeat
+  return buildEventTimeline(
+    Array.from({ length: count }, (_, i) => ({
+      beats: i === count - 1 ? finalBeats : 1 / options.notesPerBeat,
+    })),
+    options,
+  )
+}
+
+/**
+ * Timing of written notes and rests of any length (a piece, FR-SC-12). `notesPerBeat` is the
+ * densest grid used (2 when the piece has eighths) and only bounds the tempo. Rests make no
+ * timeline note; the clicks run to the end of the last event.
+ */
+export function buildEventTimeline(
+  events: readonly { beats: number; rest?: boolean }[],
+  options: Omit<TimelineOptions, 'finalBeats'>,
+): Timeline {
   const { notesPerBeat, meter, countInBars = 1 } = options
   const bpm = clampTempo(options.bpm, notesPerBeat)
   const beatSeconds = 60 / bpm
-  const step = beatSeconds / notesPerBeat
-  const finalBeats = options.finalBeats ?? 1 / notesPerBeat
   const musicStart = countInBars * meter.beats * beatSeconds
 
-  const notes: TimedNote[] = Array.from({ length: count }, (_, i) => ({
-    start: musicStart + i * step,
-    duration: i === count - 1 ? finalBeats * beatSeconds : step,
-  }))
-  const last = notes[notes.length - 1]
-  const total = last ? last.start + last.duration : musicStart
+  const notes: TimedNote[] = []
+  let beat = 0
+  for (const e of events) {
+    if (!e.rest) {
+      notes.push({ start: musicStart + beat * beatSeconds, duration: e.beats * beatSeconds })
+    }
+    beat += e.beats
+  }
+  const total = musicStart + beat * beatSeconds
 
   const clicks: Click[] = []
   const beats = Math.round(total / beatSeconds)
@@ -85,9 +104,20 @@ export function buildTimeline(count: number, options: TimelineOptions): Timeline
 /** Index of the note sounding at time `t` (seconds on the timeline), or −1. */
 export function noteIndexAt(timeline: Timeline, t: number): number {
   const { notes } = timeline
-  if (notes.length === 0 || t < notes[0]!.start) return -1
-  const step = notes.length > 1 ? notes[1]!.start - notes[0]!.start : notes[0]!.duration
-  const i = Math.min(notes.length - 1, Math.floor((t - notes[0]!.start) / step + 1e-9))
-  const n = notes[i]!
-  return t < n.start + n.duration ? i : -1
+  // Last note starting at or before t.
+  let lo = 0
+  let hi = notes.length - 1
+  let found = -1
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1
+    if (notes[mid]!.start <= t + 1e-9) {
+      found = mid
+      lo = mid + 1
+    } else {
+      hi = mid - 1
+    }
+  }
+  if (found < 0) return -1
+  const n = notes[found]!
+  return t < n.start + n.duration ? found : -1
 }

@@ -101,11 +101,44 @@ export function finalNoteBeats(count: number, meter: Meter, notesPerBeat: number
   return noteValueOf(remaining) ? remaining : 1 / notesPerBeat
 }
 
+// ---------- Events ----------
+
+/** One written note or rest: `note` null is a rest; `beats` in quarter-note beats. */
+export interface ScoreEvent {
+  note: SpelledNote | null
+  beats: number
+}
+
+/** A run on the even grid as events: every note one grid step, the last held (FR-SC-07). */
+export function evenEvents(
+  notes: readonly SpelledNote[],
+  meter: Meter,
+  notesPerBeat: 1 | 2,
+): ScoreEvent[] {
+  const finalBeats = finalNoteBeats(notes.length, meter, notesPerBeat)
+  return notes.map((note, i) => ({
+    note,
+    beats: i === notes.length - 1 ? finalBeats : 1 / notesPerBeat,
+  }))
+}
+
+/** Start of every event in beats from the first beat. */
+export function eventStarts(events: readonly { beats: number }[]): number[] {
+  let t = 0
+  return events.map((e) => {
+    const start = t
+    t += e.beats
+    return start
+  })
+}
+
+/** Bar (0-based) an event starting at `beat` belongs to. */
+const barAt = (beat: number, meter: Meter) => Math.floor(beat / meter.beats + 1e-9)
+
 // ---------- Layout ----------
 
 export interface LayoutOptions {
   meter: Meter
-  notesPerBeat: 1 | 2
   keySignature: Fifths
   /** Width available on screen, in CSS pixels. */
   widthPx: number
@@ -116,6 +149,7 @@ export interface LayoutOptions {
 }
 
 export interface NoteGlyph {
+  /** Index among the notes (rests are not counted). */
   index: number
   x: number
   y: number
@@ -129,6 +163,14 @@ export interface NoteGlyph {
   stem: { x: number; y1: number; y2: number } | null
   /** Unbeamed eighth: draw a flag. */
   flag: boolean
+  /** Start in beats from the first beat. */
+  beat: number
+}
+
+export interface RestGlyph {
+  x: number
+  /** A rest filling its whole bar is written as a whole rest in any meter. */
+  value: NoteValue
 }
 
 export interface BeamGlyph {
@@ -147,6 +189,7 @@ export interface KeySigGlyph {
 
 export interface ScoreLine {
   notes: NoteGlyph[]
+  rests: RestGlyph[]
   beams: BeamGlyph[]
   barlines: { x: number; final: boolean }[]
   keySignature: KeySigGlyph[]
@@ -201,8 +244,10 @@ function headerWidth(keySignature: Fifths, withTime: boolean): number {
 }
 
 interface Slot {
-  index: number
-  /** Space the note takes before the next one (without justification). */
+  /** Index of the event. */
+  event: number
+  bar: number
+  /** Space the event takes before the next one (without justification). */
   advance: number
   /** Extra room on the left for an accidental. */
   lead: number
@@ -225,22 +270,39 @@ function splitBars(count: number, lines: number): number[][] {
   return out
 }
 
-/** Lays out the run into lines that fit `widthPx` (FR-SC-03: phones get two lines, up / down). */
-export function layoutScore(notes: readonly SpelledNote[], options: LayoutOptions): ScoreLayout {
-  const { meter, notesPerBeat, keySignature, widthPx, minScale = 0.55, maxScale = 1.25 } = options
-  const barOf = (i: number) => barOfIndex(i, meter, notesPerBeat)
-  const marks = accidentalMarks(notes, keySignature, barOf)
-  const finalBeats = finalNoteBeats(notes.length, meter, notesPerBeat)
-  const baseBeats = 1 / notesPerBeat
-  const barCount = notes.length ? barOf(notes.length - 1) + 1 : 0
+/** Lays out a run on the even grid (FR-SC-03: phones get two lines, up / down). */
+export function layoutScore(
+  notes: readonly SpelledNote[],
+  options: LayoutOptions & { notesPerBeat: 1 | 2 },
+): ScoreLayout {
+  return layoutEvents(evenEvents(notes, options.meter, options.notesPerBeat), options)
+}
 
-  const slots: Slot[] = notes.map((_, i) => {
-    const last = i === notes.length - 1
+/**
+ * Lays out notes and rests of any written length into lines that fit `widthPx`. Longer notes
+ * get a little more room (up to twice a quarter's); bars are never split across lines.
+ */
+export function layoutEvents(events: readonly ScoreEvent[], options: LayoutOptions): ScoreLayout {
+  const { meter, keySignature, widthPx, minScale = 0.55, maxScale = 1.25 } = options
+  const starts = eventStarts(events)
+  const bars = starts.map((b) => barAt(b, meter))
+  const noteEvents = events.flatMap((e, i) => (e.note ? [i] : []))
+  const noteIndex = new Map(noteEvents.map((e, n) => [e, n]))
+  const marks = accidentalMarks(
+    noteEvents.map((e) => events[e]!.note!),
+    keySignature,
+    (n) => bars[noteEvents[n]!]!,
+  )
+  const barCount = events.length ? bars[events.length - 1]! + 1 : 0
+
+  const slots: Slot[] = events.map((e, i) => {
+    const n = noteIndex.get(i)
     return {
-      index: i,
-      advance: last ? NOTE_ADVANCE * Math.max(1, Math.min(2, finalBeats / 2)) : NOTE_ADVANCE,
-      lead: marks[i] ? ACCIDENTAL_ROOM : 0,
-      barEnd: last || barOf(i + 1) !== barOf(i),
+      event: i,
+      bar: bars[i]!,
+      advance: NOTE_ADVANCE * Math.max(1, Math.min(2, e.beats / 2)),
+      lead: n !== undefined && marks[n] ? ACCIDENTAL_ROOM : 0,
+      barEnd: i === events.length - 1 || bars[i + 1] !== bars[i],
     }
   })
 
@@ -250,9 +312,9 @@ export function layoutScore(notes: readonly SpelledNote[], options: LayoutOption
   for (let lines = 1; lines <= Math.max(1, barCount); lines++) {
     groups = splitBars(barCount, lines)
     natural = Math.max(
-      ...groups.map((bars, l) =>
+      ...groups.map((barsOfLine, l) =>
         lineNatural(
-          slots.filter((s) => bars.includes(barOf(s.index))),
+          slots.filter((s) => barsOfLine.includes(s.bar)),
           headerWidth(keySignature, l === 0),
         ),
       ),
@@ -261,8 +323,8 @@ export function layoutScore(notes: readonly SpelledNote[], options: LayoutOption
   }
   const width = Math.max(natural, widthPx / maxScale)
 
-  const lines: ScoreLine[] = groups.map((bars, l) => {
-    const lineSlots = slots.filter((s) => bars.includes(barOf(s.index)))
+  const lines: ScoreLine[] = groups.map((barsOfLine, l) => {
+    const lineSlots = slots.filter((s) => barsOfLine.includes(s.bar))
     const header = headerWidth(keySignature, l === 0)
     const extra = (width - lineNatural(lineSlots, header)) / Math.max(1, lineSlots.length)
 
@@ -273,34 +335,39 @@ export function layoutScore(notes: readonly SpelledNote[], options: LayoutOption
     }))
 
     const glyphs: NoteGlyph[] = []
+    const rests: RestGlyph[] = []
     const barlines: ScoreLine['barlines'] = []
     let x = header
     for (const slot of lineSlots) {
-      const i = slot.index
-      const note = notes[i]!
-      const step = staffStep(note)
-      const y = stepY(step)
-      const beats = i === notes.length - 1 ? finalBeats : baseBeats
-      const value = noteValueOf(beats) ?? 'quarter'
-      const up = stemUp(step)
+      const event = events[slot.event]!
+      const last = slot.event === events.length - 1
+      const value = noteValueOf(event.beats) ?? 'quarter'
       const headX = x + slot.lead + HEAD_RX
-      glyphs.push({
-        index: i,
-        x: headX,
-        y,
-        step,
-        value,
-        accidental: marks[i] ?? null,
-        ledgers: ledgerSteps(step).map(stepY),
-        stemUp: up,
-        stem: value === 'whole' ? null : stemFor(headX, step, up),
-        flag: value === 'eighth',
-      })
+      if (event.note) {
+        const index = noteIndex.get(slot.event)!
+        const step = staffStep(event.note)
+        const up = stemUp(step)
+        glyphs.push({
+          index,
+          x: headX,
+          y: stepY(step),
+          step,
+          value,
+          accidental: marks[index] ?? null,
+          ledgers: ledgerSteps(step).map(stepY),
+          stemUp: up,
+          stem: value === 'whole' ? null : stemFor(headX, step, up),
+          flag: value === 'eighth',
+          beat: starts[slot.event]!,
+        })
+      } else {
+        rests.push({ x: headX, value: event.beats === meter.beats ? 'whole' : value })
+      }
       x += slot.lead + slot.advance + extra
       if (slot.barEnd) {
         x += BAR_GAP
         // Midway between this notehead and where the next bar starts.
-        barlines.push({ x: (headX + HEAD_RX + x) / 2, final: i === notes.length - 1 })
+        barlines.push({ x: (headX + HEAD_RX + x) / 2, final: last })
       }
     }
     // The last barline of a line sits at the right edge.
@@ -309,7 +376,8 @@ export function layoutScore(notes: readonly SpelledNote[], options: LayoutOption
 
     return {
       notes: glyphs,
-      beams: beamEighths(glyphs, notesPerBeat),
+      rests,
+      beams: beamEighths(glyphs),
       barlines,
       keySignature: keySig,
       timeX: l === 0 ? CLEF_X + CLEF_WIDTH + keySig.length * KEY_SIG_STEP + 0.3 * SP : null,
@@ -322,14 +390,14 @@ export function layoutScore(notes: readonly SpelledNote[], options: LayoutOption
 /**
  * Beams the eighths of each beat in pairs (FR-SC-03). The beam follows the notes' direction but
  * slopes at most one staff space; stems are lengthened to meet it. A lone eighth gets a flag.
+ * Two eighths in one beat are always next to each other, as no shorter value is written.
  */
-function beamEighths(glyphs: NoteGlyph[], notesPerBeat: number): BeamGlyph[] {
+function beamEighths(glyphs: NoteGlyph[]): BeamGlyph[] {
   const beams: BeamGlyph[] = []
-  if (notesPerBeat !== 2) return beams
-  const eighths = glyphs.filter((g) => g.value === 'eighth')
   const byBeat = new Map<number, NoteGlyph[]>()
-  for (const g of eighths) {
-    const beat = Math.floor(g.index / 2)
+  for (const g of glyphs) {
+    if (g.value !== 'eighth') continue
+    const beat = Math.floor(g.beat + 1e-9)
     byBeat.set(beat, [...(byBeat.get(beat) ?? []), g])
   }
   for (const group of byBeat.values()) {

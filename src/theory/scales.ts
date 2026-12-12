@@ -30,7 +30,7 @@ export type PatternGroup = 'major' | 'minor' | 'arpeggio'
 
 export interface Meter {
   /** Beats per bar (quarter-note beats). */
-  beats: 3 | 4
+  beats: 2 | 3 | 4
 }
 
 /** One note of a pattern: `letters` steps above the tonic's letter, `semitones` above its pitch. */

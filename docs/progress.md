@@ -2,6 +2,29 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Bài riêng: tự gõ bài để tập và chấm từng nốt (nhánh `feat/custom-piece`)
+
+**Đã làm** (FR-SC-12, mới thêm vào `docs/requirements.md`)
+- Mục mới **Bài riêng** trong nhóm Công cụ. Chạy gam có link sang mục này, để vào được cả trên điện thoại.
+- Gõ bài thành chuỗi nốt, ví dụ `C4 E4 G4:2 | E4 G4 C5:2 | G4:8 C5:8 E5 G5 E5 |`:
+  - tên nốt kiểu chữ hoặc Đô Rê Mi, có # / b, kèm số quãng 8;
+  - trường độ :1 :2 :2. :4 :4. :8, không gõ gì là nốt đen; dấu lặng là `-`;
+  - `|` là vạch nhịp, không bắt buộc.
+  Chọn hoá biểu và nhịp 2/4, 3/4 hoặc 4/4. Lỗi hiện ngay khi gõ, kèm vị trí: nốt lạ, trường độ không hỗ trợ, ngoài tầm G3–E7, nốt vượt vạch nhịp, ô nhịp thiếu phách. Bản nhạc xem trước vẽ đúng trường độ: nốt trắng, nốt tròn, nốt chấm, móc đơn nối cặp, dấu lặng.
+- Khi tập, bài dùng đúng phần luyện của Chạy gam: Nghe mẫu, Kéo cùng (chấm theo nhịp), Tự kéo (chấm khi bấm Xong), tô màu từng nốt, các nốt lệch nhất, nghe lại lượt vừa kéo, lịch sử lượt. Phần này đã được tách thành `RunPractice` để Chạy gam và Bài riêng dùng chung.
+- Bài lưu trong bảng `pieces` (Dexie v4) và có trong file sao lưu. Lượt kéo lưu chung bảng `scaleRuns`, với `tonic = 'piece'`. Tempo được nhớ riêng cho từng bài. Xoá bài sẽ hỏi lại rồi xoá cả các lượt của bài.
+
+**Cách thử**
+- `npm run dev` → **Bài riêng** (hoặc link ở cuối khung cài đặt của Chạy gam).
+- Gõ vài ô nhịp của bài 31 (Đô trưởng, 4/4), ví dụ: `C4 E4 G4:2 | E4 G4 C5:2 | G4 C5 E5 G5 | F5 E5 D5 C5 | B4 D5 G5:2 | D5 G5 B5:2 |`. So bản nhạc xem trước với sách rồi bấm **Lưu bài**.
+- Bấm **Nghe mẫu** để nghe app phát đúng nhịp, rồi **Tự kéo** cả bài ở thế 3, mỗi nốt giữ rõ, bấm **Xong**. Nốt phô sẽ đổi màu. Bấm vào nốt đó để nghe tiếng mình kéo xen với nốt đúng.
+- Đeo tai nghe có dây và thử **Kéo cùng** ở tempo chậm (khoảng 50–60).
+
+**Còn thiếu / rủi ro**
+- Tự kéo tách nốt theo cao độ. Hai nốt **cùng cao độ liền nhau** (đổi cung mà không ngắt) có thể bị gộp thành một, nốt sau bị tính là bỏ sót. Kéo cùng không bị lỗi này vì chấm theo nhịp.
+- Chưa có dấu nối, chùm ba, móc kép, nhịp lấy đà, hoá biểu tự áp vào nốt (phải gõ F# thật). Nốt dài hơn một ô nhịp phải tách thành hai nốt.
+- Chưa thử với tiếng đàn thật.
+
 ## Chạy gam: nghe lại lượt vừa kéo (nhánh `feat/scales-playback`)
 
 **Đã làm** (FR-SC-11, mới thêm vào `docs/requirements.md`)

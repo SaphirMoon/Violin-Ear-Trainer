@@ -5,7 +5,9 @@ import {
   SCHEMA_VERSION,
   type AssessmentRecord,
   type BaseRecord,
+  PIECE_TONIC,
   type ModuleId,
+  type PieceRecord,
   type PlayTakeRecord,
   type ScaleRunRecord,
   type ScaleTakeRecord,
@@ -145,6 +147,45 @@ export function recentScaleRuns(
     .reverse()
     .limit(limit)
     .toArray()
+}
+
+// ---------- Pieces (FR-SC-12) ----------
+
+export type PieceFields = Fields<PieceRecord>
+
+/** Every piece, oldest first (the order they were added). */
+export function listPieces(db: VetDatabase): Promise<PieceRecord[]> {
+  return db.pieces.orderBy('createdAt').toArray()
+}
+
+export async function addPiece(
+  db: VetDatabase,
+  fields: PieceFields,
+  now: number = Date.now(),
+): Promise<PieceRecord> {
+  const record = newRecord<PieceRecord>(fields, now)
+  await db.pieces.add(record)
+  return record
+}
+
+export async function updatePiece(
+  db: VetDatabase,
+  id: string,
+  patch: Partial<PieceFields>,
+  now: number = Date.now(),
+): Promise<void> {
+  await db.pieces.update(id, { ...patch, updatedAt: now })
+}
+
+/** Deletes a piece and every take of it. */
+export async function deletePiece(db: VetDatabase, id: string): Promise<void> {
+  await db.transaction('rw', db.pieces, db.scaleRuns, async () => {
+    await db.pieces.delete(id)
+    await db.scaleRuns
+      .where('[tonic+pattern+createdAt]')
+      .between([PIECE_TONIC, id, Dexie.minKey], [PIECE_TONIC, id, Dexie.maxKey])
+      .delete()
+  })
 }
 
 // ---------- Adaptive state ----------
