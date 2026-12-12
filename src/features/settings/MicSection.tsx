@@ -45,11 +45,12 @@ export function MicSection() {
       <div className="grid gap-3 sm:w-72">
         <MicPicker onChange={restart} refreshKey={mic.status} />
         {listening ? (
-          <button type="button" className="btn btn--quiet w-fit" onClick={mic.stop}>
+          <button key="off" type="button" className="btn btn--quiet w-fit" onClick={mic.stop}>
             <MicOff aria-hidden="true" className="size-4" /> Dừng thử
           </button>
         ) : (
           <button
+            key="on"
             type="button"
             className="btn btn--quiet w-fit"
             onClick={() => void mic.start()}

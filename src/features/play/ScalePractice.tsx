@@ -166,11 +166,11 @@ export function ScalePractice({
         </ol>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {results ? (
-            <button type="button" className="btn btn--primary" onClick={retry}>
+            <button key="retry" type="button" className="btn btn--primary" onClick={retry}>
               <RotateCcw aria-hidden="true" className="size-4" /> Kéo lại
             </button>
           ) : (
-            <button type="button" className="btn btn--primary" onClick={finish}>
+            <button key="finish" type="button" className="btn btn--primary" onClick={finish}>
               <Check aria-hidden="true" className="size-4" /> Xong
             </button>
           )}

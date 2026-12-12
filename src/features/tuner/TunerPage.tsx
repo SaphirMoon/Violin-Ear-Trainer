@@ -109,11 +109,12 @@ export function TunerPage() {
 
         <div className="mt-6 flex flex-wrap items-end gap-4">
           {listening ? (
-            <button type="button" className="btn btn--quiet" onClick={mic.stop}>
+            <button key="off" type="button" className="btn btn--quiet" onClick={mic.stop}>
               <MicOff aria-hidden="true" className="size-4" /> Tắt micro
             </button>
           ) : (
             <button
+              key="on"
               type="button"
               className="btn btn--primary"
               onClick={() => void mic.start()}

@@ -2,6 +2,19 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Sửa lỗi: trang sập khi có tiện ích dịch khi rê chuột (nhánh `fix/extension-dom-guard`)
+
+**Lỗi**: bật/tắt micro ở Tuner trên Zen làm trang sập với lỗi `Node.insertBefore: Child to insert before is not a child of this node`. Nguyên nhân là tiện ích TransOver: khi rê chuột lên chữ, nó thay nút chữ của trang bằng bản sao. React vẫn giữ nút cũ, nên lần chèn biểu tượng micro tiếp theo bị lỗi và trang sập.
+
+**Đã sửa**
+- `src/ui/domGuard.ts`, cài trong `main.tsx`: khi React chèn trước hoặc xoá một nút đã bị tiện ích thay ra, app chèn vào cuối hoặc bỏ qua thay vì sập. Đây là cách được gợi ý trong issue facebook/react#11538. Cách này áp dụng cho toàn app, kể cả trình dịch trang.
+- Hai nút Bật/Tắt micro (Tuner, Thử micro) và Xong/Kéo lại (bài gam) được gắn key, để React thay hẳn cả nút thay vì sửa bên trong. Nhờ vậy biểu tượng không bị lệch chỗ.
+- Thêm `e2e/extension.spec.ts`: giả lập tiện ích thay mọi nút chữ rồi bật/tắt micro, và gọi thẳng vào bộ chặn. Khi bỏ bộ chặn, test báo đúng lỗi trên cả Chromium và Firefox.
+
+**Cách thử**: giữ TransOver bật, mở Tuner, rê chuột qua chữ "Bật micro" rồi bật và tắt micro vài lần. Trang không được sập.
+
+**Còn lại**: tiện ích vẫn có thể làm một dòng chữ không đổi theo trạng thái cho tới lần hiển thị sau. Có thể tắt TransOver riêng cho trang này nếu thấy chữ hiện sai.
+
 ## Chọn micro thu âm (nhánh `feat/mic-picker`)
 
 **Đã làm** (FR-ST-07, mới thêm vào `docs/requirements.md`)
