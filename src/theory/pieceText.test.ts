@@ -36,6 +36,18 @@ describe('parsePiece (FR-SC-12)', () => {
     expect(errors[3]!.message).toContain('ngoài tầm')
   })
 
+  it('keeps counting the bar past a length it does not take', () => {
+    const { errors } = parsePiece('C4:16 D4:16 E4:16 F4:16 G4 A4 B4 | C5:8. D5:16 E5:2.', FOUR)
+    expect(errors.map((e) => e.token)).toEqual([
+      'C4:16',
+      'D4:16',
+      'E4:16',
+      'F4:16',
+      'C5:8.',
+      'D5:16',
+    ])
+  })
+
   it('checks barlines and notes that would cross them', () => {
     expect(parsePiece('C4 D4 E4 | F4', FOUR).errors[0]!.message).toBe('Ô nhịp 1 mới có 3/4 phách.')
     expect(parsePiece('C4 D4 E4:2', THREE).errors[0]!.message).toContain('vượt qua vạch nhịp')

@@ -79,3 +79,37 @@ test('Bài riêng: Tự kéo scores the typed notes and plays them back (FR-SC-1
     page.getByRole('list', { name: 'Các lượt gần nhất' }).getByRole('listitem'),
   ).toHaveCount(1)
 })
+
+test('Bài riêng: import a MusicXML file, check it and save it (FR-SC-13)', async ({ page }) => {
+  await page.goto('/#/pieces')
+  const editor = page.getByTestId('piece-editor')
+  const file = page.getByLabel('Chọn file MusicXML')
+
+  // Something that is not a score is refused with a reason.
+  await file.setInputFiles({
+    name: 'notes.musicxml',
+    mimeType: 'application/xml',
+    buffer: Buffer.from('<html><body>hi</body></html>'),
+  })
+  await expect(page.getByTestId('import-error')).toHaveText(
+    'File này không phải bản nhạc MusicXML.',
+  )
+
+  await file.setInputFiles('e2e/fixtures/study.musicxml')
+  await expect(page.getByTestId('import-error')).toHaveCount(0)
+  const report = page.getByTestId('import-report')
+  await expect(report).toContainText('Đã đọc “study.musicxml”')
+  await expect(report).toContainText('File có 2 bè; app lấy bè “Violin”.')
+  await expect(editor.getByLabel('Tên bài')).toHaveValue('Bài tập thế 3')
+  await expect(editor.getByLabel('Nốt', { exact: true })).toHaveValue(
+    '-:2 D5 | G5 F#5:8 E5:8 D5 | C5:2. | B4 A4 -:4 |\nG4:2',
+  )
+  await expect(editor.getByRole('radio', { name: '3/4' })).toHaveAttribute('aria-checked', 'true')
+  await expect(editor.getByText('Xem trước: 9 nốt')).toBeVisible()
+  await editor.getByRole('button', { name: 'Lưu bài' }).click()
+
+  const score = page.getByTestId('score')
+  await expect(score).toHaveAttribute('aria-label', /Bài tập thế 3\. Hoá biểu: 1 dấu thăng/)
+  await expect(score.locator('[data-index]')).toHaveCount(9)
+  await expect(page.getByRole('button', { name: 'Nhập MusicXML' })).toBeVisible()
+})

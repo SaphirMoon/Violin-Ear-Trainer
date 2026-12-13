@@ -77,7 +77,7 @@ export const ROUTES = [
     title: 'Bài riêng',
     heading: 'Bài riêng',
     summary:
-      'Gõ nốt của một bài trong sách tập, rồi nghe mẫu, kéo cùng hoặc tự kéo để biết nốt nào phô.',
+      'Gõ nốt hoặc nhập file MusicXML của một bài, rồi nghe mẫu, kéo cùng hoặc tự kéo để biết nốt nào phô.',
     group: 'tools',
   },
   {

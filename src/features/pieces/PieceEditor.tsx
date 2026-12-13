@@ -1,3 +1,4 @@
+import { FileUp } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { NativeSelect } from '@/components/ui/native-select'
 import { describeSignature } from '../../theory/keySignature'
@@ -24,9 +25,15 @@ export function PieceEditor({
   onSave,
   onCancel,
   onDelete,
+  onImport,
+  imported,
 }: {
   initial: PieceDraft
   isNew: boolean
+  /** Opens the MusicXML file picker (FR-SC-13). */
+  onImport?: () => void
+  /** The draft came from this file; what the import had to simplify. */
+  imported?: { fileName: string; warnings: readonly string[] }
   onSave: (draft: PieceDraft) => void
   /** Leaves the editor without saving; absent when there is nothing to go back to. */
   onCancel?: () => void
@@ -46,7 +53,28 @@ export function PieceEditor({
 
   return (
     <Surface className="grid gap-5 p-5 sm:p-6" data-testid="piece-editor">
-      <h2 className="text-lg font-semibold">{isNew ? 'Thêm bài' : 'Sửa bài'}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">{isNew ? 'Thêm bài' : 'Sửa bài'}</h2>
+        {onImport && (
+          <button type="button" className="btn btn--quiet" onClick={onImport}>
+            <FileUp aria-hidden="true" className="size-4" /> Nhập file MusicXML
+          </button>
+        )}
+      </div>
+      {imported && (
+        <div className="grid gap-1.5 text-sm" data-testid="import-report">
+          <p>
+            Đã đọc “{imported.fileName}”. Kiểm tra bản nhạc xem trước với bản gốc rồi bấm Lưu bài.
+          </p>
+          {imported.warnings.length > 0 && (
+            <ul className="grid list-disc gap-1 pl-5 text-caution">
+              {imported.warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
         <label className="grid gap-2" htmlFor={titleId}>
           <span className="text-sm font-medium">Tên bài</span>

@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Pencil, Plus } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { FileUp, Pencil, Plus } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useSettings } from '../../app/settingsStore'
 import { routeInfo } from '../../app/routes'
 import { getDatabase } from '../../db/db'
 import { addPiece, deletePiece, listPieces, updatePiece } from '../../db/repo'
+import { importScoreFile, ScoreImportError } from '../../import/musicXml'
 import { PIECE_TONIC, type PiecePrefs, type PieceRecord } from '../../db/schema'
 import { parsePiece, pieceNotes, pieceNotesPerBeat } from '../../theory/pieceText'
 import { buildEventTimeline, clampTempo, DEFAULT_BPM } from '../../training/rhythm'
@@ -19,7 +20,16 @@ import { PieceEditor } from './PieceEditor'
 
 const DEFAULT_PREFS: PiecePrefs = { click: true, along: 'full' }
 
-type Editing = { id: string | null; draft: PieceDraft } | null
+type Editing = {
+  id: string | null
+  draft: PieceDraft
+  /** Set when the draft was read from a MusicXML file (FR-SC-13). */
+  imported?: { fileName: string; warnings: string[]; at: number }
+} | null
+
+/** MusicXML, plain or compressed. */
+const SCORE_FILES =
+  '.musicxml,.mxl,.xml,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml'
 
 /** "Bài riêng": pieces typed by the player, practised like a Chạy gam run (FR-SC-12). */
 export function PiecesPage() {
@@ -32,6 +42,37 @@ export function PiecesPage() {
   const pieces = useLiveQuery(() => listPieces(getDatabase()), [])
   const [editing, setEditing] = useState<Editing>(null)
   const [busy, setBusy] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [importError, setImportError] = useState<string | null>(null)
+
+  const pickFile = () => {
+    setImportError(null)
+    fileInput.current?.click()
+  }
+
+  const importFile = async (file: File | undefined) => {
+    if (!file) return
+    setImportError(null)
+    try {
+      const piece = await importScoreFile(file.name, new Uint8Array(await file.arrayBuffer()))
+      setEditing({
+        id: null,
+        draft: {
+          title: piece.title,
+          text: piece.text,
+          keySignature: piece.keySignature,
+          beats: piece.beats,
+        },
+        imported: { fileName: file.name, warnings: piece.warnings, at: Date.now() },
+      })
+    } catch (e) {
+      setImportError(
+        e instanceof ScoreImportError
+          ? e.message
+          : 'Không đọc được file này. Hãy thử xuất lại từ phần mềm chép nhạc dạng MusicXML.',
+      )
+    }
+  }
 
   const piece = pieces?.find((p) => p.id === prefs.pieceId) ?? pieces?.[0] ?? null
 
@@ -61,11 +102,34 @@ export function PiecesPage() {
   return (
     <>
       <PageHeader heading={info.heading} summary={info.summary} />
+      <input
+        ref={fileInput}
+        type="file"
+        accept={SCORE_FILES}
+        className="sr-only"
+        aria-label="Chọn file MusicXML"
+        tabIndex={-1}
+        onChange={(e) => {
+          void importFile(e.target.files?.[0])
+          e.target.value = ''
+        }}
+      />
+      {importError && (
+        <p className="mb-4 text-sm text-sharp" role="alert" data-testid="import-error">
+          {importError}
+        </p>
+      )}
       {shownEditing ? (
         <PieceEditor
-          key={shownEditing.id ?? 'new'}
+          key={
+            shownEditing.imported
+              ? `import-${shownEditing.imported.at}`
+              : (shownEditing.id ?? 'new')
+          }
           initial={shownEditing.draft}
           isNew={shownEditing.id === null}
+          onImport={shownEditing.id === null ? pickFile : undefined}
+          imported={shownEditing.imported}
           onSave={(d) => void save(d)}
           onCancel={piece ? () => setEditing(null) : undefined}
           onDelete={shownEditing.id ? () => void remove(shownEditing.id!) : undefined}
@@ -82,6 +146,7 @@ export function PiecesPage() {
             onPrefs={setPrefs}
             onEdit={() => setEditing({ id: piece.id, draft: draftOf(piece) })}
             onAdd={() => setEditing({ id: null, draft: EMPTY_DRAFT })}
+            onImport={pickFile}
           />
         )
       )}
@@ -99,6 +164,7 @@ function PiecePractice({
   onPrefs,
   onEdit,
   onAdd,
+  onImport,
 }: {
   piece: PieceRecord
   pieces: readonly PieceRecord[]
@@ -109,6 +175,7 @@ function PiecePractice({
   onPrefs: (patch: Partial<PiecePrefs>) => void
   onEdit: () => void
   onAdd: () => void
+  onImport: () => void
 }) {
   const meter = useMemo(() => ({ beats: piece.beats }), [piece.beats])
   const parsed = useMemo(() => parsePiece(piece.text, meter), [piece.text, meter])
@@ -157,6 +224,9 @@ function PiecePractice({
           </button>
           <button type="button" className="btn btn--quiet" disabled={busy} onClick={onAdd}>
             <Plus aria-hidden="true" className="size-4" /> Thêm bài
+          </button>
+          <button type="button" className="btn btn--quiet" disabled={busy} onClick={onImport}>
+            <FileUp aria-hidden="true" className="size-4" /> Nhập MusicXML
           </button>
         </div>
         {parsed.errors.length > 0 ? (

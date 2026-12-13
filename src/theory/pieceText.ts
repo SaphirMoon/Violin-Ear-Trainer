@@ -86,6 +86,12 @@ function lengthOf(text: string | undefined): number | null {
   return LENGTHS[text] ?? null
 }
 
+/** Length of a written value the format does not take (:16, :8.), to keep counting the bar. */
+function writtenLength(text: string | undefined): number | null {
+  const m = /^(1|2|4|8|16|32|64)(\.?)$/.exec(text ?? '')
+  return m ? (4 / Number(m[1])) * (m[2] ? 1.5 : 1) : null
+}
+
 export function parsePiece(text: string, meter: Meter): ParsedPiece {
   const tokens = text
     .replace(/\|/g, ' | ')
@@ -116,6 +122,7 @@ export function parsePiece(text: string, meter: Meter): ParsedPiece {
     const beats = lengthOf(note ? note[4] : rest![2])
     if (beats === null) {
       fail(`“${token}”: trường độ chỉ có :1 :2 :2. :4 :4. :8.`)
+      beat += writtenLength(note ? note[4] : rest![2]) ?? 0
       return
     }
     let spelled: RunNote | null = null

@@ -2,6 +2,32 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Bài riêng: nhập file MusicXML (nhánh `feat/musicxml-import`)
+
+**Đã làm** (FR-SC-13, mới thêm vào `docs/requirements.md`)
+- Nút **Nhập MusicXML** ở Bài riêng, và **Nhập file MusicXML** trong khung Thêm bài. Nhận `.musicxml`, `.xml` và `.mxl`. Đây là các file xuất từ MuseScore, Finale, Sibelius, Dorico, hoặc tải từ các trang chia sẻ bản nhạc.
+- App lấy tên bài, hoá biểu, nhịp và nốt của bè violin (không có thì lấy bè đầu, giọng đầu), rồi đổi sang chuỗi nốt của Bài riêng, mỗi dòng 4 ô nhịp. Kết quả mở trong ô sửa bài, chưa lưu, để bạn so bản nhạc xem trước với bản gốc rồi bấm **Lưu bài**.
+- Những gì chưa giữ được thì app làm gọn và liệt kê ngay trên khung:
+  - bè và giọng khác bị bỏ;
+  - bấm kép chỉ giữ nốt cao nhất;
+  - nốt láy bị bỏ;
+  - dấu nối được gộp nếu viết được thành một nốt, không thì tách thành hai nốt;
+  - ô lấy đà được thêm dấu lặng phía trước;
+  - 6/8 viết thành 3/4, 2/2 viết thành 4/4;
+  - dấu nhắc lại bị bỏ qua.
+  
+  Móc kép và chùm ba vẫn để nguyên (ví dụ `B4:16`) để ô nốt báo đúng chỗ cần sửa. Ô nhịp sau chỗ lỗi không còn bị báo lỗi lan theo.
+- Không thêm thư viện: `src/import/xml.ts` là bộ đọc XML nhỏ, `src/import/zip.ts` đọc file `.mxl` bằng `DecompressionStream` có sẵn trong trình duyệt.
+
+**Cách thử**
+- `npm run dev` → **Bài riêng** → **Nhập MusicXML**, chọn một file MusicXML của bài đang tập. Có thể dùng `e2e/fixtures/study.musicxml`.
+- Đọc danh sách cảnh báo màu vàng, so bản nhạc xem trước với bản gốc, sửa trong ô Nốt nếu cần rồi bấm **Lưu bài**. Sau đó tập như bài tự gõ.
+
+**Còn thiếu / rủi ro**
+- Chưa thử với file xuất từ nhiều phần mềm khác nhau. File `.mxl` cần trình duyệt có `DecompressionStream` với `deflate-raw` (Chrome 103+, Firefox/Zen 113+).
+- Bài có nhiều móc kép hoặc chùm ba (rất hay gặp ở các bài luyện ngón) cần sửa tay. Hỗ trợ móc kép sẽ là bước tiếp theo nếu cần.
+- Nhịp 5/4, 12/8, 3/8 chưa nhập được. Bài đổi nhịp giữa chừng chỉ giữ nhịp đầu.
+
 ## Bài riêng: tự gõ bài để tập và chấm từng nốt (nhánh `feat/custom-piece`)
 
 **Đã làm** (FR-SC-12, mới thêm vào `docs/requirements.md`)
