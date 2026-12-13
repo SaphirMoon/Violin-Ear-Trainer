@@ -42,7 +42,7 @@ describe('parseXml', () => {
     expect(childText(root, 'b')).toBe('téA')
     expect(root.children.map((c) => c.name)).toEqual(['b', 'c'])
     expect(root.text).toBe('<raw>')
-    expect(() => parseXml('<a><b></a>')).toThrow()
+    expect(() => parseXml('<a><b></a>')).toThrow('Mismatched </a>')
   })
 })
 
@@ -172,6 +172,24 @@ describe('importScoreFile', () => {
   it('reads plain MusicXML', async () => {
     const piece = await importScoreFile('a.musicxml', new TextEncoder().encode(xml))
     expect(piece.text).toBe('-:2 D4 | G4:2.')
+    expect(piece.bpm).toBeUndefined()
+  })
+
+  it('takes the first tempo mark', () => {
+    const withTempo = (direction: string) =>
+      musicXmlToPiece(score([direction + note('G4', 12)])).bpm
+    expect(withTempo('<direction><sound tempo="72.4"/></direction>')).toBe(72)
+    expect(
+      withTempo(
+        '<direction><direction-type><metronome><beat-unit>quarter</beat-unit><beat-unit-dot/><per-minute>60</per-minute></metronome></direction-type></direction>',
+      ),
+    ).toBe(90)
+    expect(
+      withTempo(
+        '<direction><direction-type><metronome><beat-unit>half</beat-unit><per-minute>60</per-minute></metronome></direction-type></direction>',
+      ),
+    ).toBe(120)
+    expect(withTempo('<direction><sound dynamics="80"/></direction>')).toBeUndefined()
   })
 
   it('reads the score named in an .mxl container', async () => {

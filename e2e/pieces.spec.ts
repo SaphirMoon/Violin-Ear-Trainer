@@ -106,7 +106,22 @@ test('Bài riêng: import a MusicXML file, check it and save it (FR-SC-13)', asy
   )
   await expect(editor.getByRole('radio', { name: '3/4' })).toHaveAttribute('aria-checked', 'true')
   await expect(editor.getByText('Xem trước: 9 nốt')).toBeVisible()
+
+  // Nghe thử before saving, at the file's tempo or another one.
+  const listen = page.getByTestId('piece-listen')
+  await expect(page.getByTestId('tempo-value')).toHaveText('80')
+  await listen.getByRole('button', { name: 'Chậm hơn' }).click()
+  await expect(page.getByTestId('tempo-value')).toHaveText('78')
+  await listen.getByRole('button', { name: 'Nghe thử' }).click()
+  await expect(listen.getByRole('button', { name: 'Dừng' })).toBeVisible()
+  await expect(listen.getByRole('button', { name: 'Chậm hơn' })).toBeDisabled()
+  await expect(editor.locator('[data-testid="score"] [data-current="true"]')).toHaveCount(1, {
+    timeout: 10_000,
+  })
+  await listen.getByRole('button', { name: 'Dừng' }).click()
+  await expect(listen.getByRole('button', { name: 'Nghe thử' })).toBeVisible()
   await editor.getByRole('button', { name: 'Lưu bài' }).click()
+  await expect(page.getByTestId('tempo-value')).toHaveText('78')
 
   const score = page.getByTestId('score')
   await expect(score).toHaveAttribute('aria-label', /Bài tập thế 3\. Hoá biểu: 1 dấu thăng/)

@@ -1,11 +1,15 @@
-import { FileUp } from 'lucide-react'
-import { useId, useMemo, useState } from 'react'
+import { FileUp, Play, Square } from 'lucide-react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { NativeSelect } from '@/components/ui/native-select'
 import { describeSignature } from '../../theory/keySignature'
-import { parsePiece } from '../../theory/pieceText'
+import { useSettings } from '../../app/settingsStore'
+import { parsePiece, pieceNotes, pieceNotesPerBeat } from '../../theory/pieceText'
+import { buildEventTimeline, clampTempo } from '../../training/rhythm'
 import { Segmented } from '../../ui/Segmented'
 import { Surface } from '../../ui/Surface'
 import { ScoreView } from '../scales/ScoreView'
+import { TempoControl } from '../scales/TempoControl'
+import { useRunPlayer } from '../scales/useRunPlayer'
 import type { PieceDraft } from './draft'
 
 /** 0, then the sharps, then the flats. */
@@ -50,6 +54,29 @@ export function PieceEditor({
   const textId = useId()
   const helpId = useId()
   const shownErrors = parsed.errors.slice(0, 4)
+
+  // Nghe thử: hear the piece at a chosen tempo before saving it.
+  const a4Hz = useSettings((s) => s.settings.a4Hz)
+  const player = useRunPlayer()
+  const [click, setClick] = useState(false)
+  const notesPerBeat = pieceNotesPerBeat(parsed.events)
+  const bpm = clampTempo(draft.bpm, notesPerBeat)
+  const { stop: stopPlayer } = player
+  // A changed piece no longer matches what is playing.
+  useEffect(() => stopPlayer(), [parsed, stopPlayer])
+  const listen = () => {
+    const timeline = buildEventTimeline(
+      parsed.events.map((e) => ({ beats: e.beats, rest: e.note === null })),
+      { bpm, notesPerBeat, meter },
+    )
+    void player.play({
+      timeline,
+      midis: pieceNotes(parsed.events).map((n) => n.midi),
+      a4Hz,
+      model: true,
+      clicks: click ? 'all' : 'countIn',
+    })
+  }
 
   return (
     <Surface className="grid gap-5 p-5 sm:p-6" data-testid="piece-editor">
@@ -166,7 +193,52 @@ export function PieceEditor({
             meter={meter}
             keySignature={draft.keySignature}
             title={draft.title || 'bài mới'}
+            current={player.current}
           />
+          <div className="mt-2 grid gap-4" data-testid="piece-listen">
+            <TempoControl
+              bpm={bpm}
+              notesPerBeat={notesPerBeat}
+              click={click}
+              fixedNotesPerBeat
+              disabled={player.active}
+              onChange={(patch) => {
+                if (patch.bpm !== undefined) set({ bpm: patch.bpm })
+                if (patch.click !== undefined) setClick(patch.click)
+              }}
+            />
+            <div className="flex flex-wrap items-center gap-3">
+              {player.active ? (
+                <button
+                  key="stop"
+                  type="button"
+                  className="btn btn--quiet"
+                  onClick={() => stopPlayer()}
+                >
+                  <Square aria-hidden="true" className="size-4" /> Dừng
+                </button>
+              ) : (
+                <button
+                  key="play"
+                  type="button"
+                  className="btn btn--quiet"
+                  disabled={!ok}
+                  onClick={listen}
+                >
+                  <Play aria-hidden="true" className="size-4" /> Nghe thử
+                </button>
+              )}
+              <span className="text-sm text-muted-foreground" aria-live="polite">
+                {player.active
+                  ? player.current === null
+                    ? 'Đếm vào…'
+                    : `Nốt ${player.current + 1}/${noteCount}`
+                  : ok
+                    ? 'Nghe cả bài ở tempo này để so với bản gốc. Tempo được lưu cùng bài.'
+                    : 'Sửa các lỗi ở trên để nghe thử.'}
+              </span>
+            </div>
+          </div>
         </div>
       )}
 

@@ -12,6 +12,8 @@ export interface ImportedPiece {
   text: string
   keySignature: number
   beats: 2 | 3 | 4
+  /** Quarter notes per minute from the file's first tempo mark, if it has one. */
+  bpm?: number
   warnings: string[]
 }
 
@@ -139,6 +141,7 @@ export function musicXmlToPiece(xml: string, fileName = ''): ImportedPiece {
   let odd = 0
   let padded = 0
   let repeats = false
+  let tempo: number | undefined
 
   const measures: Event[][] = []
   const pickups: boolean[] = []
@@ -163,6 +166,10 @@ export function musicXmlToPiece(xml: string, fileName = ''): ImportedPiece {
           if (time === null) time = next
           else if (next.beats !== time.beats || next.type !== time.type) timeChanged = true
         }
+        continue
+      }
+      if (el.name === 'direction' || el.name === 'sound') {
+        tempo ??= tempoOf(el)
         continue
       }
       if (el.name === 'barline') {
@@ -321,9 +328,29 @@ export function musicXmlToPiece(xml: string, fileName = ''): ImportedPiece {
     title: title.slice(0, 80),
     text: lines.join(' |\n'),
     keySignature: fifths ?? 0,
+    ...(tempo !== undefined ? { bpm: tempo } : {}),
     beats,
     warnings,
   }
+}
+
+/** Quarter notes in one metronome beat unit. */
+const BEAT_UNITS: Readonly<Record<string, number>> = { whole: 4, half: 2, quarter: 1, eighth: 0.5 }
+
+/** Tempo of a <direction> or <sound> in quarters per minute: the sound's, else a metronome mark. */
+function tempoOf(el: XmlElement): number | undefined {
+  const sound = el.name === 'sound' ? el : child(el, 'sound')
+  const fromSound = Number(sound?.attrs.tempo)
+  if (fromSound > 0) return Math.round(fromSound)
+  for (const type of childrenNamed(el, 'direction-type')) {
+    const metronome = child(type, 'metronome')
+    const perMinute = Number(childText(metronome, 'per-minute'))
+    const unit = BEAT_UNITS[childText(metronome, 'beat-unit') ?? '']
+    if (unit && perMinute > 0) {
+      return Math.round(perMinute * unit * (child(metronome, 'beat-unit-dot') ? 1.5 : 1))
+    }
+  }
+  return undefined
 }
 
 function decodeText(bytes: Uint8Array): string {

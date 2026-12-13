@@ -2,6 +2,18 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Bài riêng: nghe thử bài trước khi lưu (nhánh `feat/piece-listen`)
+
+**Đã làm** (FR-SC-14)
+- Trong khung Thêm bài / Sửa bài, dưới bản nhạc xem trước có **Tempo** (−/+, thanh trượt, gõ nhịp) và nút **Nghe thử**. Nút này phát cả bài bằng âm violin, tô sáng nốt đang phát và hiện "Nốt x/n". Bấm **Dừng** để ngừng. Khi sửa nốt hoặc đổi nhịp, app tự dừng.
+- Tempo chọn ở đây được lưu cùng bài. Mở bài ra tập sẽ thấy đúng tempo đó.
+- File MusicXML có ghi tempo thì app dùng tempo đó, kể cả dấu metronome theo nốt trắng, nốt đen chấm hay móc đơn.
+- Sau khi lưu, ở màn tập vẫn có **Nghe mẫu** với tempo riêng như trước.
+
+**Cách thử**: **Bài riêng** → **Nhập MusicXML** (hoặc gõ nốt) → kéo tempo → **Nghe thử**. Lưu bài, rồi kiểm tra tempo ở màn tập.
+
+**Còn thiếu / rủi ro**: chưa có chế độ lặp lại một đoạn khi nghe thử.
+
 ## Bài riêng: nhập file MusicXML (nhánh `feat/musicxml-import`)
 
 **Đã làm** (FR-SC-13, mới thêm vào `docs/requirements.md`)

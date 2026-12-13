@@ -62,6 +62,7 @@ export function PiecesPage() {
           text: piece.text,
           keySignature: piece.keySignature,
           beats: piece.beats,
+          bpm: piece.bpm ?? DEFAULT_BPM,
         },
         imported: { fileName: file.name, warnings: piece.warnings, at: Date.now() },
       })
@@ -82,7 +83,7 @@ export function PiecesPage() {
       await updatePiece(db, editing.id, draft)
       setPrefs({ pieceId: editing.id })
     } else {
-      const added = await addPiece(db, { ...draft, bpm: DEFAULT_BPM })
+      const added = await addPiece(db, draft)
       setPrefs({ pieceId: added.id })
     }
     setEditing(null)
