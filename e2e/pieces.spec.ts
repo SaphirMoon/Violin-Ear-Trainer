@@ -128,3 +128,16 @@ test('Bài riêng: import a MusicXML file, check it and save it (FR-SC-13)', asy
   await expect(score.locator('[data-index]')).toHaveCount(9)
   await expect(page.getByRole('button', { name: 'Nhập MusicXML' })).toBeVisible()
 })
+
+test('Bài riêng: tied notes are drawn with a tie and count once (FR-SC-12)', async ({ page }) => {
+  await page.goto('/#/pieces')
+  const editor = page.getByTestId('piece-editor')
+  await editor
+    .getByLabel('Nốt', { exact: true })
+    .fill('C5 E5 G5:2~ | G5:8 A5:8 B5:2. | C6:2.~ C6:8 -:8')
+  await expect(page.getByTestId('piece-errors')).toHaveCount(0)
+  await expect(editor.getByText('Xem trước: 6 nốt')).toBeVisible()
+  const score = editor.getByTestId('score')
+  await expect(score.locator('[data-tie]')).toHaveCount(2)
+  await expect(score.locator('[data-index="2"]')).toHaveCount(2)
+})

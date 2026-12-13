@@ -8,7 +8,12 @@ import { getDatabase } from '../../db/db'
 import { addPiece, deletePiece, listPieces, updatePiece } from '../../db/repo'
 import { importScoreFile, ScoreImportError } from '../../import/musicXml'
 import { PIECE_TONIC, type PiecePrefs, type PieceRecord } from '../../db/schema'
-import { parsePiece, pieceNotes, pieceNotesPerBeat } from '../../theory/pieceText'
+import {
+  parsePiece,
+  pieceNotes,
+  pieceNotesPerBeat,
+  pieceTimelineEvents,
+} from '../../theory/pieceText'
 import { buildEventTimeline, clampTempo, DEFAULT_BPM } from '../../training/rhythm'
 import { PageHeader } from '../../ui/PageHeader'
 import { Surface } from '../../ui/Surface'
@@ -193,10 +198,11 @@ function PiecePractice({
       events: parsed.events,
       meter,
       keySignature: piece.keySignature,
-      timeline: buildEventTimeline(
-        parsed.events.map((e) => ({ beats: e.beats, rest: e.note === null })),
-        { bpm, notesPerBeat, meter },
-      ),
+      timeline: buildEventTimeline(pieceTimelineEvents(parsed.events), {
+        bpm,
+        notesPerBeat,
+        meter,
+      }),
     }),
     [piece.id, piece.title, piece.keySignature, parsed.events, meter, bpm, notesPerBeat],
   )

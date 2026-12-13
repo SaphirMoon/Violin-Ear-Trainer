@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { layoutEvents } from './notation'
-import { parsePiece, pieceNotes, pieceNotesPerBeat } from './pieceText'
+import { parsePiece, pieceNotes, pieceNotesPerBeat, pieceTimelineEvents } from './pieceText'
 
 const FOUR = { beats: 4 } as const
 const THREE = { beats: 3 } as const
@@ -105,5 +105,50 @@ describe('layoutEvents with a typed piece', () => {
       null,
       'natural',
     ])
+  })
+})
+
+describe('ties (~)', () => {
+  const piece = parsePiece('C4 E4 G4:2~ | G4:8 A4:8 B4:2. | C5:2.~ C5:8 -:8', FOUR)
+
+  it('plays and scores a tied chain as one note', () => {
+    expect(piece.errors).toEqual([])
+    expect(pieceNotes(piece.events).map((n) => n.midi)).toEqual([60, 64, 67, 69, 71, 72])
+    expect(pieceTimelineEvents(piece.events)).toEqual([
+      { beats: 1, rest: false },
+      { beats: 1, rest: false },
+      { beats: 2.5, rest: false },
+      { beats: 0.5, rest: false },
+      { beats: 3, rest: false },
+      { beats: 3.5, rest: false },
+      { beats: 0.5, rest: true },
+    ])
+  })
+
+  it('draws both noteheads with the same index and a tie, across a line break too', () => {
+    const wide = layoutEvents(piece.events, { meter: FOUR, keySignature: 0, widthPx: 900 })
+    const notes = wide.lines.flatMap((l) => l.notes)
+    expect(notes.map((n) => n.index)).toEqual([0, 1, 2, 2, 3, 4, 5, 5])
+    const ties = wide.lines.flatMap((l) => l.ties)
+    expect(ties).toHaveLength(2)
+    expect(ties[0]!.x1).toBeGreaterThan(notes[2]!.x)
+    expect(ties[0]!.x2).toBeLessThan(notes[3]!.x)
+    // One bar per line: the G4 tie leaves the first line and enters the second.
+    const narrow = layoutEvents(piece.events, {
+      meter: FOUR,
+      keySignature: 0,
+      widthPx: 200,
+      minScale: 1,
+    })
+    expect(narrow.lines.length).toBeGreaterThan(1)
+    expect(narrow.lines[0]!.ties).toHaveLength(1)
+    expect(narrow.lines[0]!.ties[0]!.x2).toBeGreaterThan(narrow.lines[0]!.notes[2]!.x)
+    expect(narrow.lines[1]!.ties.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('needs the same pitch next, and no tie on a rest', () => {
+    expect(parsePiece('C4~ D4 E4:2', FOUR).errors[0]!.message).toContain('cùng cao độ')
+    expect(parsePiece('C4 -~ E4:2', FOUR).errors[0]!.message).toContain('dấu lặng không nối')
+    expect(parsePiece('C4 D4 E4:2~', FOUR).errors[0]!.token).toBe('E4:2~')
   })
 })

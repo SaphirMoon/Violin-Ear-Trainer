@@ -14,6 +14,8 @@ import type { Meter } from './scales'
  * - A rest is "-" (or "r", "nghỉ").
  * - ":" and a length follow: 1 whole, 2 half, 4 quarter (the default), 8 eighth, with "." for
  *   dotted (2. and 4.).
+ * - "~" after a note ties it to the next note, which must have the same pitch: the two are
+ *   played and scored as one note (a note held across a barline, or a length like 2..).
  * - "|" marks a barline. It is optional; when given, the bar before it must be complete.
  * Commas and line breaks separate tokens like spaces.
  */
@@ -86,10 +88,12 @@ function lengthOf(text: string | undefined): number | null {
   return LENGTHS[text] ?? null
 }
 
-/** Length of a written value the format does not take (:16, :8.), to keep counting the bar. */
+/** Length of a written value the format does not take (:16, :2..), to keep counting the bar. */
 function writtenLength(text: string | undefined): number | null {
-  const m = /^(1|2|4|8|16|32|64)(\.?)$/.exec(text ?? '')
-  return m ? (4 / Number(m[1])) * (m[2] ? 1.5 : 1) : null
+  const m = /^(1|2|4|8|16|32|64)(\.{0,2})$/.exec(text ?? '')
+  if (!m) return null
+  const dots = m[2]!.length
+  return (4 / Number(m[1])) * (dots === 2 ? 1.75 : dots === 1 ? 1.5 : 1)
 }
 
 export function parsePiece(text: string, meter: Meter): ParsedPiece {
@@ -98,6 +102,8 @@ export function parsePiece(text: string, meter: Meter): ParsedPiece {
     .split(/[\s,]+/)
     .filter((t) => t.length > 0)
   const events: PieceEvent[] = []
+  /** Token and position of each event, for errors found after reading them all. */
+  const sources: { token: string; position: number }[] = []
   const errors: PieceError[] = []
   const bar = meter.beats
   let beat = 0
@@ -112,7 +118,9 @@ export function parsePiece(text: string, meter: Meter): ParsedPiece {
       }
       return
     }
-    const t = normalize(token)
+    // A trailing ~ ties the note to the next one.
+    const tied = token.endsWith('~')
+    const t = normalize(tied ? token.slice(0, -1) : token)
     const note = NOTE.exec(t)
     const rest = note ? null : REST.exec(t)
     if (!note && !rest) {
@@ -142,12 +150,33 @@ export function parsePiece(text: string, meter: Meter): ParsedPiece {
       spelled = { ...n, midi }
     }
     if (beatInBar(beat, bar) + beats > bar + 1e-9) {
-      fail(`“${token}” vượt qua vạch nhịp: ô nhịp chỉ có ${bar} phách.`)
+      fail(
+        `“${token}” vượt qua vạch nhịp: ô nhịp chỉ có ${bar} phách. Tách thành hai nốt nối bằng ~.`,
+      )
+      beat += beats
       return
     }
-    events.push({ note: spelled, beats })
+    if (tied && !spelled) {
+      fail(`“${token}”: dấu lặng không nối được.`)
+      return
+    }
+    events.push({ note: spelled, beats, ...(tied ? { tie: true } : {}) })
+    sources.push({ token, position })
     beat += beats
   })
+
+  // A tie must reach a note of the same pitch.
+  events.forEach((e, i) => {
+    if (!e.tie) return
+    const next = events[i + 1]
+    if (!next?.note || next.note.midi !== e.note!.midi) {
+      errors.push({
+        ...sources[i]!,
+        message: `“${sources[i]!.token}”: dấu nối ~ phải nối sang nốt ngay sau, cùng cao độ.`,
+      })
+    }
+  })
+  errors.sort((a, b) => a.position - b.position)
 
   if (errors.length === 0 && !events.some((e) => e.note)) {
     errors.push({ token: '', position: 0, message: 'Chưa có nốt nào.' })
@@ -164,9 +193,21 @@ function formatBeats(beats: number): string {
   return beats.toLocaleString('vi-VN', { maximumFractionDigits: 1 })
 }
 
-/** The sounding notes of a piece, in order. */
+/** The notes to play, in order: tied notes count once, as their first note. */
 export function pieceNotes(events: readonly PieceEvent[]): RunNote[] {
-  return events.flatMap((e) => (e.note ? [e.note] : []))
+  return events.flatMap((e, i) => (e.note && !events[i - 1]?.tie ? [e.note] : []))
+}
+
+/** Notes and rests for the timeline: each chain of tied notes is one note, as long as all. */
+export function pieceTimelineEvents(
+  events: readonly PieceEvent[],
+): { beats: number; rest: boolean }[] {
+  const out: { beats: number; rest: boolean }[] = []
+  events.forEach((e, i) => {
+    if (events[i - 1]?.tie && e.note) out[out.length - 1]!.beats += e.beats
+    else out.push({ beats: e.beats, rest: e.note === null })
+  })
+  return out
 }
 
 /** 2 when the piece has eighths: the tempo limit then follows the 0.25 s floor per eighth. */

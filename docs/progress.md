@@ -2,6 +2,26 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Bài riêng: dấu nối và sửa lỗi nhập MusicXML (nhánh `feat/piece-ties`)
+
+**Lỗi**: file `Nhac_hay_violin.musicxml` (chép tự động bằng music21) báo hơn 20 lỗi. Có hai nguyên nhân:
+- Ô nhịp 27 có một dấu lặng trắng hai chấm (3,5 phách). App chưa viết được trường độ này. Bộ đọc còn ngừng đếm phách sau chỗ đó, nên mọi ô nhịp phía sau đều bị báo sai.
+- Bài có 18 dấu nối, phần lớn nối qua vạch nhịp. Trước đây mỗi dấu nối bị tách thành hai nốt, nên khi Tự kéo một nốt dài, nốt sau bị tính là bỏ sót.
+
+**Đã làm** (FR-SC-15)
+- Dấu nối `~` trong định dạng bài, ví dụ `E4:2~ | E4:8`. Bản nhạc vẽ cả hai đầu nốt và dây nối, kể cả khi nối qua dòng. Hai đầu nốt là **một** nốt khi phát, chấm, tô màu và nghe lại.
+- Khi nhập MusicXML:
+  - dấu nối qua vạch nhịp được giữ bằng `~`;
+  - trường độ không có tên riêng (trắng hai chấm, đen + móc đơn…) được viết thành các nốt nối nhau, hoặc nhiều dấu lặng nếu là dấu lặng;
+  - giọng khác chỉ có dấu lặng không còn bị báo là nhiều giọng;
+  - sửa lỗi mất dòng cuối khi các ô cuối không có nốt.
+- Bộ đọc bài vẫn đếm đúng phách khi gặp trường độ chưa hỗ trợ (kể cả hai chấm) hoặc nốt vượt vạch nhịp, nên chỉ báo đúng chỗ sai.
+- Kết quả với file trên: không còn lỗi, 83 ô nhịp, 357 nốt, tempo 117, hoá biểu 4♯ (Đô♯ thứ).
+
+**Cách thử**: **Bài riêng** → **Nhập MusicXML** → chọn lại `Nhac_hay_violin.musicxml`. Bản xem trước sẽ có dây nối. Bấm **Nghe thử** rồi **Lưu bài**.
+
+**Còn thiếu / rủi ro**: file trên được chép tự động từ audio (ghi "bản nháp" trong file), nên nốt và nhịp có thể khác bản thật. Trường độ ngắn hơn móc đơn vẫn chưa hỗ trợ.
+
 ## Bài riêng: nghe thử bài trước khi lưu (nhánh `feat/piece-listen`)
 
 **Đã làm** (FR-SC-14)

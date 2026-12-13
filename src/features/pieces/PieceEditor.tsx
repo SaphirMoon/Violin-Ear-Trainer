@@ -3,7 +3,12 @@ import { useEffect, useId, useMemo, useState } from 'react'
 import { NativeSelect } from '@/components/ui/native-select'
 import { describeSignature } from '../../theory/keySignature'
 import { useSettings } from '../../app/settingsStore'
-import { parsePiece, pieceNotes, pieceNotesPerBeat } from '../../theory/pieceText'
+import {
+  parsePiece,
+  pieceNotes,
+  pieceNotesPerBeat,
+  pieceTimelineEvents,
+} from '../../theory/pieceText'
 import { buildEventTimeline, clampTempo } from '../../training/rhythm'
 import { Segmented } from '../../ui/Segmented'
 import { Surface } from '../../ui/Surface'
@@ -48,7 +53,7 @@ export function PieceEditor({
   const set = (patch: Partial<PieceDraft>) => setDraft((d) => ({ ...d, ...patch }))
   const meter = useMemo(() => ({ beats: draft.beats }), [draft.beats])
   const parsed = useMemo(() => parsePiece(draft.text, meter), [draft.text, meter])
-  const noteCount = parsed.events.filter((e) => e.note).length
+  const noteCount = pieceNotes(parsed.events).length
   const ok = parsed.errors.length === 0
   const titleId = useId()
   const textId = useId()
@@ -65,10 +70,11 @@ export function PieceEditor({
   // A changed piece no longer matches what is playing.
   useEffect(() => stopPlayer(), [parsed, stopPlayer])
   const listen = () => {
-    const timeline = buildEventTimeline(
-      parsed.events.map((e) => ({ beats: e.beats, rest: e.note === null })),
-      { bpm, notesPerBeat, meter },
-    )
+    const timeline = buildEventTimeline(pieceTimelineEvents(parsed.events), {
+      bpm,
+      notesPerBeat,
+      meter,
+    })
     void player.play({
       timeline,
       midis: pieceNotes(parsed.events).map((n) => n.midi),
@@ -165,6 +171,10 @@ export function PieceEditor({
             Không gõ gì là nốt đen. Dấu lặng là -, ví dụ -:2.
           </li>
           <li>| là vạch nhịp, không bắt buộc. Có vạch nhịp thì app kiểm tra mỗi ô đủ phách.</li>
+          <li>
+            ~ sau nốt là dấu nối sang nốt sau cùng cao độ, ví dụ E4:2~ | E4:8: kéo và chấm như một
+            nốt dài.
+          </li>
           <li>
             Gõ đúng nốt sẽ kéo: bài có F♯ ở hoá biểu thì gõ F#. Nếu quên, bản nhạc hiện dấu bình ♮
             trước nốt đó.

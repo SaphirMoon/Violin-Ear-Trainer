@@ -328,11 +328,26 @@ function Line({
       {line.rests.map((r, i) => (
         <Rest key={i} rest={r} />
       ))}
-      {line.notes.map((n) => {
+      {line.ties.map((t, i) => {
+        // A thin crescent: two curves, thicker in the middle.
+        const bow = (t.above ? -1 : 1) * Math.min(0.9 * SP, 0.25 * (t.x2 - t.x1))
+        const mid = (t.x1 + t.x2) / 2
+        return (
+          <path
+            key={i}
+            data-tie
+            d={`M${t.x1} ${t.y}Q${mid} ${t.y + bow} ${t.x2} ${t.y}Q${mid} ${t.y + bow * 0.75} ${t.x1} ${t.y}Z`}
+            fill="currentColor"
+            stroke="currentColor"
+            strokeWidth={0.4}
+          />
+        )
+      })}
+      {line.notes.map((n, i) => {
         const state = states?.[n.index] ?? 'idle'
         return (
           <NoteMark
-            key={n.index}
+            key={i}
             note={n}
             state={state}
             color={NOTE_STATE_COLORS[state]}

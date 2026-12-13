@@ -29,6 +29,8 @@ interface Event {
   typeToken: string
   tieStart: boolean
   tieStop: boolean
+  /** Written tied to the next note (set once all bars are read). */
+  tieOut?: boolean
 }
 
 const STEP_SEMITONES: Readonly<Record<string, number>> = {
@@ -72,17 +74,25 @@ const TYPE_NUMBERS: Readonly<Record<string, number>> = {
 
 const lengthToken = (beats: number) => LENGTH_TOKENS.find(([b]) => Math.abs(b - beats) < 1e-6)?.[1]
 
-/** Rests filling `beats`, longest first (they never cross a barline as they start one). */
-function restTokens(beats: number): string[] {
+/**
+ * Writable lengths adding up to `beats`, longest first, or null when they cannot (a sixteenth
+ * is left over). Inside one bar they never cross a barline.
+ */
+function lengthParts(beats: number): string[] | null {
   const out: string[] = []
   let left = beats
   for (const [b, token] of LENGTH_TOKENS) {
     while (left >= b - 1e-6) {
-      out.push(`-${token || ':4'}`)
+      out.push(token)
       left -= b
     }
   }
-  return out
+  return Math.abs(left) < 1e-6 ? out : null
+}
+
+/** Rests filling `beats`; a quarter rest is written ":4" to read clearly. */
+function restTokens(beats: number): string[] {
+  return (lengthParts(beats) ?? []).map((t) => `-${t || ':4'}`)
 }
 
 const VIOLIN = /viol(in|ino|on)|vln|vl\.|vn\.|fiddle/i
@@ -131,13 +141,24 @@ export function musicXmlToPiece(xml: string, fileName = ''): ImportedPiece {
   let time: { beats: number; type: number } | null = null
   let keyChanged = false
   let timeChanged = false
+  // The voice to keep: the one of the first played note on the top staff.
   let voice: string | null = null
+  for (const measure of childrenNamed(part, 'measure')) {
+    const first = childrenNamed(measure, 'note').find(
+      (n) => child(n, 'pitch') && !child(n, 'grace') && (childText(n, 'staff') ?? '1') === '1',
+    )
+    if (first) {
+      voice = childText(first, 'voice') ?? '1'
+      break
+    }
+  }
   let otherVoices = false
   let graces = 0
   let chords = 0
   let tuplets = 0
   let microtones = 0
-  let splitTies = 0
+  let droppedTies = 0
+  let longSplit = 0
   let odd = 0
   let padded = 0
   let repeats = false
@@ -184,13 +205,9 @@ export function musicXmlToPiece(xml: string, fileName = ''): ImportedPiece {
       if (child(el, 'cue')) continue
       const v = childText(el, 'voice') ?? '1'
       const staff = childText(el, 'staff') ?? '1'
-      if (staff !== '1') {
-        otherVoices = true
-        continue
-      }
-      voice ??= v
-      if (v !== voice) {
-        otherVoices = true
+      if (staff !== '1' || (voice !== null && v !== voice)) {
+        // Only notes count: exports often fill the other voices with rests.
+        if (child(el, 'pitch')) otherVoices = true
         continue
       }
       const pitch = child(el, 'pitch')
@@ -272,11 +289,14 @@ export function musicXmlToPiece(xml: string, fileName = ''): ImportedPiece {
       events.splice(i, 1)
     }
   }
-  measures.forEach((events, m) =>
-    events.forEach((e, i) => {
-      if (e.tieStop && (i > 0 || m > 0)) splitTies++
-    }),
-  )
+  // Other ties, across barlines or of unwritable sums, are written with ~.
+  const all = measures.flat()
+  all.forEach((e, i) => {
+    if (!e.tieStart || !e.pitch) return
+    const next = all[i + 1]
+    if (next?.tieStop && next.pitch === e.pitch) e.tieOut = true
+    else droppedTies++
+  })
 
   const notes = measures.reduce((n, events) => n + events.filter((e) => e.pitch).length, 0)
   if (notes === 0) throw new ScoreImportError('Không tìm thấy nốt nào trong bè này.')
@@ -285,11 +305,20 @@ export function musicXmlToPiece(xml: string, fileName = ''): ImportedPiece {
   let line: string[] = []
   measures.forEach((events, m) => {
     const sum = events.reduce((s, e) => s + e.beats, 0)
-    const tokens = events.map((e) => {
+    const tokens = events.flatMap((e) => {
+      const tie = e.tieOut ? '~' : ''
       const length = lengthToken(e.beats)
-      if (length === undefined) odd++
-      if (!e.pitch) return `-${length || (length === '' ? ':4' : e.typeToken)}`
-      return `${e.pitch}${length ?? e.typeToken}`
+      if (length !== undefined)
+        return [e.pitch ? `${e.pitch}${length}${tie}` : `-${length || ':4'}`]
+      // A length with no name of its own (2.., 4 + 8 …): tied notes, or rests side by side.
+      const parts = lengthParts(e.beats)
+      if (parts) {
+        longSplit++
+        if (!e.pitch) return parts.map((t) => `-${t || ':4'}`)
+        return parts.map((t, k) => `${e.pitch}${t}${k < parts.length - 1 ? '~' : tie}`)
+      }
+      odd++
+      return [`${e.pitch ?? '-'}${e.typeToken}${tie}`]
     })
     const short = sum < beats - 1e-6
     if (short && m === 0 && (pickups[0] || measures.length > 1)) {
@@ -301,18 +330,24 @@ export function musicXmlToPiece(xml: string, fileName = ''): ImportedPiece {
     }
     if (tokens.length === 0) return
     line.push(tokens.join(' '))
-    if (line.length === 4 || m === measures.length - 1) {
+    if (line.length === 4) {
       lines.push(line.join(' | '))
       line = []
     }
   })
+  if (line.length) lines.push(line.join(' | '))
 
   if (otherVoices)
     warnings.push('Bài có nhiều bè hoặc nhiều giọng trên một khuông; app chỉ lấy giọng đầu.')
   if (chords) warnings.push(`${chords} chỗ bấm kép hoặc hợp âm: app chỉ giữ nốt cao nhất.`)
   if (graces) warnings.push(`Bỏ qua ${graces} nốt hoa mỹ (nốt láy).`)
-  if (splitTies) {
-    warnings.push(`${splitTies} dấu nối không gộp được nên thành hai nốt riêng, chấm như hai nốt.`)
+  if (droppedTies) {
+    warnings.push(`Bỏ ${droppedTies} dấu nối không nối tới nốt cùng cao độ ngay sau.`)
+  }
+  if (longSplit) {
+    warnings.push(
+      `${longSplit} nốt hoặc dấu lặng có trường độ như trắng hai chấm được viết thành các nốt nối nhau (~) hoặc nhiều dấu lặng.`,
+    )
   }
   if (tuplets) warnings.push(`${tuplets} nốt thuộc chùm ba hoặc liên ba, app chưa hỗ trợ.`)
   if (odd) {

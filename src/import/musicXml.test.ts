@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parsePiece } from '../theory/pieceText'
+import { parsePiece, pieceNotes } from '../theory/pieceText'
 import { importScoreFile, musicXmlToPiece, ScoreImportError } from './musicXml'
 import { childText, parseXml } from './xml'
 
@@ -84,14 +84,13 @@ describe('musicXmlToPiece (FR-SC-13)', () => {
       ),
     )
     expect(piece.beats).toBe(3)
-    expect(piece.text).toBe('-:2 D4 | D5 B4:16 C5:16 A4 E5:8 | B4:4. B4')
+    expect(piece.text).toBe('-:2 D4 | D5 B4:16 C5:16 A4 E5:8 | B4:4.~ B4')
     expect(piece.warnings).toEqual([
       'File có 2 bè; app lấy bè “Violin I”.',
       'Nhịp 6/8 được viết lại thành 3/4 (cùng độ dài ô nhịp).',
       'Bài có nhiều bè hoặc nhiều giọng trên một khuông; app chỉ lấy giọng đầu.',
       '1 chỗ bấm kép hoặc hợp âm: app chỉ giữ nốt cao nhất.',
       'Bỏ qua 1 nốt hoa mỹ (nốt láy).',
-      '1 dấu nối không gộp được nên thành hai nốt riêng, chấm như hai nốt.',
       '2 nốt có trường độ app chưa viết được (như móc kép :16). Sửa trong ô Nốt trước khi lưu.',
     ])
     // The sixteenths are left for the player to fix; the parser points at them.
@@ -99,6 +98,33 @@ describe('musicXmlToPiece (FR-SC-13)', () => {
       'B4:16',
       'C5:16',
     ])
+  })
+
+  it('ties across barlines, splits long values and ignores rest-only voices', () => {
+    const piece = musicXmlToPiece(
+      score(
+        [
+          note('E5', 4) +
+            note('F#5', 12, '<tie type="start"/>') +
+            '<backup><duration>16</duration></backup><note><rest measure="yes"/><duration>16</duration><voice>2</voice></note>',
+          note('F#5', 2, '<tie type="stop"/>') +
+            '<note><rest/><duration>14</duration><type>half</type><dot/><dot/></note>',
+          note('A4', 14, '<type>half</type><dot/><dot/>') + note('B4', 2, '<tie type="start"/>'),
+          note('C5', 16),
+        ],
+        { time: '<beats>4</beats><beat-type>4</beat-type>' },
+      ),
+    )
+    expect(piece.text).toBe('-:2. D4 | E5 F#5:2.~ | F#5:8 -:2. -:8 | A4:2.~ A4:8 B4:8 |\nC5:1')
+    expect(piece.warnings).toEqual([
+      'File có 2 bè; app lấy bè “Violin I”.',
+      'Bỏ 1 dấu nối không nối tới nốt cùng cao độ ngay sau.',
+      '2 nốt hoặc dấu lặng có trường độ như trắng hai chấm được viết thành các nốt nối nhau (~) hoặc nhiều dấu lặng.',
+    ])
+    const parsed = parsePiece(piece.text, { beats: 4 })
+    expect(parsed.errors).toEqual([])
+    // The tied F#5 and A4 are one note each: D4 E5 F#5 A4 B4 C5.
+    expect(pieceNotes(parsed.events).map((n) => n.midi)).toEqual([62, 76, 78, 69, 71, 72])
   })
 
   it('refuses what it cannot read', () => {

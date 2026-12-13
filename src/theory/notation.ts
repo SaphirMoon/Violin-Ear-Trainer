@@ -107,6 +107,8 @@ export function finalNoteBeats(count: number, meter: Meter, notesPerBeat: number
 export interface ScoreEvent {
   note: SpelledNote | null
   beats: number
+  /** Tied to the next note (same pitch): drawn with a tie, played and scored as one note. */
+  tie?: boolean
 }
 
 /** A run on the even grid as events: every note one grid step, the last held (FR-SC-07). */
@@ -173,6 +175,16 @@ export interface RestGlyph {
   value: NoteValue
 }
 
+/** A tie from one notehead to the next; open at a line end or start when it crosses lines. */
+export interface TieGlyph {
+  x1: number
+  x2: number
+  /** y of the tie's ends. */
+  y: number
+  /** Curves upwards (drawn above the notes, away from down stems). */
+  above: boolean
+}
+
 export interface BeamGlyph {
   x1: number
   y1: number
@@ -190,6 +202,7 @@ export interface KeySigGlyph {
 export interface ScoreLine {
   notes: NoteGlyph[]
   rests: RestGlyph[]
+  ties: TieGlyph[]
   beams: BeamGlyph[]
   barlines: { x: number; final: boolean }[]
   keySignature: KeySigGlyph[]
@@ -287,7 +300,16 @@ export function layoutEvents(events: readonly ScoreEvent[], options: LayoutOptio
   const starts = eventStarts(events)
   const bars = starts.map((b) => barAt(b, meter))
   const noteEvents = events.flatMap((e, i) => (e.note ? [i] : []))
-  const noteIndex = new Map(noteEvents.map((e, n) => [e, n]))
+  /** Position among the written notes, for the accidentals. */
+  const markIndex = new Map(noteEvents.map((e, n) => [e, n]))
+  /** Index among the notes played: a note tied from the previous one shares its index. */
+  const noteIndex = new Map<number, number>()
+  let played = -1
+  events.forEach((e, i) => {
+    if (!e.note) return
+    if (!events[i - 1]?.tie) played++
+    noteIndex.set(i, played)
+  })
   const marks = accidentalMarks(
     noteEvents.map((e) => events[e]!.note!),
     keySignature,
@@ -296,7 +318,7 @@ export function layoutEvents(events: readonly ScoreEvent[], options: LayoutOptio
   const barCount = events.length ? bars[events.length - 1]! + 1 : 0
 
   const slots: Slot[] = events.map((e, i) => {
-    const n = noteIndex.get(i)
+    const n = markIndex.get(i)
     return {
       event: i,
       bar: bars[i]!,
@@ -335,6 +357,7 @@ export function layoutEvents(events: readonly ScoreEvent[], options: LayoutOptio
     }))
 
     const glyphs: NoteGlyph[] = []
+    const glyphByEvent = new Map<number, number>()
     const rests: RestGlyph[] = []
     const barlines: ScoreLine['barlines'] = []
     let x = header
@@ -344,16 +367,16 @@ export function layoutEvents(events: readonly ScoreEvent[], options: LayoutOptio
       const value = noteValueOf(event.beats) ?? 'quarter'
       const headX = x + slot.lead + HEAD_RX
       if (event.note) {
-        const index = noteIndex.get(slot.event)!
         const step = staffStep(event.note)
         const up = stemUp(step)
+        glyphByEvent.set(slot.event, glyphs.length)
         glyphs.push({
-          index,
+          index: noteIndex.get(slot.event)!,
           x: headX,
           y: stepY(step),
           step,
           value,
-          accidental: marks[index] ?? null,
+          accidental: marks[markIndex.get(slot.event)!] ?? null,
           ledgers: ledgerSteps(step).map(stepY),
           stemUp: up,
           stem: value === 'whole' ? null : stemFor(headX, step, up),
@@ -374,10 +397,31 @@ export function layoutEvents(events: readonly ScoreEvent[], options: LayoutOptio
     const lastBar = barlines[barlines.length - 1]
     if (lastBar) lastBar.x = width - (lastBar.final ? 2 : 0.6)
 
+    const beams = beamEighths(glyphs)
+    const ties: TieGlyph[] = []
+    const tieEnd = (g: NoteGlyph) => ({ y: g.y + (g.stemUp ? 0.7 : -0.7) * SP, above: !g.stemUp })
+    for (const [event, at] of glyphByEvent) {
+      const g = glyphs[at]!
+      const gap = HEAD_RX * 0.8
+      if (events[event]!.tie) {
+        const next = glyphByEvent.get(event + 1)
+        ties.push({
+          x1: g.x + gap,
+          x2: next !== undefined ? glyphs[next]!.x - gap : width - 3,
+          ...tieEnd(g),
+        })
+      }
+      // Tied from the end of the previous line.
+      if (events[event - 1]?.tie && !glyphByEvent.has(event - 1)) {
+        ties.push({ x1: header - 0.6 * SP, x2: g.x - gap, ...tieEnd(g) })
+      }
+    }
+
     return {
       notes: glyphs,
       rests,
-      beams: beamEighths(glyphs),
+      ties,
+      beams,
       barlines,
       keySignature: keySig,
       timeX: l === 0 ? CLEF_X + CLEF_WIDTH + keySig.length * KEY_SIG_STEP + 0.3 * SP : null,
