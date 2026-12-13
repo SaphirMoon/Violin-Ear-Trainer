@@ -81,6 +81,14 @@ export const ROUTES = [
     group: 'tools',
   },
   {
+    id: 'listen',
+    title: 'Nghe bản nhạc',
+    heading: 'Nghe bản nhạc',
+    summary:
+      'Mở file MusicXML, kể cả bản piano hai tay hay có nhiều bè, rồi nghe cả bài ở tempo bạn chọn.',
+    group: 'tools',
+  },
+  {
     id: 'tuner',
     title: 'Tuner',
     heading: 'Tuner',

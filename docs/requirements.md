@@ -164,6 +164,22 @@ Mục thực hành riêng (vừa nghe vừa kéo), không thuộc buổi tập h
 - **FR-SC-14 (P1)** Nghe thử trong ô sửa bài (thêm 2026-12-13): dưới bản nhạc xem trước có tempo (BPM, nút −/+ và thanh trượt, gõ nhịp tuỳ chọn) và nút "Nghe thử" phát cả bài bằng âm violin, tô sáng nốt đang phát, để nghe bài trước khi lưu và so với bản gốc. Tempo chọn ở đây được lưu cùng bài. File MusicXML có ghi tempo (`<sound tempo>` hoặc dấu metronome) thì dùng tempo đó.
 - **FR-SC-15 (P1)** Dấu nối trong bài (thêm 2026-12-13): "~" sau một nốt nối sang nốt ngay sau cùng cao độ (ví dụ `E4:2~ | E4:8`). Bản nhạc vẽ cả hai đầu nốt và dây nối (kể cả khi nối qua dòng). Hai nốt được phát và chấm như một nốt dài: một nốt trong lượt kéo, cùng màu, cùng tô sáng. Khi nhập MusicXML, dấu nối qua vạch nhịp được giữ bằng "~", và trường độ không có tên riêng (như trắng hai chấm) được viết thành các nốt nối nhau hoặc nhiều dấu lặng. Giọng khác chỉ có dấu lặng (hay gặp ở file xuất tự động) không còn bị báo là nhiều giọng.
 
+### 4.9 Nghe bản nhạc (M-LISTEN)
+
+Mục công cụ để nghe trọn một bản nhạc từ file MusicXML, kể cả bản piano hai tay và bản có nhiều bè. Thêm từ 2026-12-13. Mục này không chấm điểm và không thuộc buổi tập.
+
+- **FR-LS-01 (P1)** Đọc cả bản nhạc MusicXML (`.musicxml`, `.xml`, `.mxl`): mọi bè và mọi khuông (piano tách tay phải / tay trái), hợp âm, nhiều giọng, dấu nối, nhạc cụ dịch giọng (phát theo cao độ thật), dấu nhắc lại với khung 1 và khung 2, các chỗ đổi tempo, sắc thái (pp…ff) làm âm to nhỏ. Bỏ qua nốt láy. Chưa hỗ trợ D.C., D.S. và Coda.
+- **FR-LS-02 (P1)** Phát bằng tiếng piano tổng hợp ngay trong trình duyệt (không tải mẫu âm). Bè có tên violin phát bằng tiếng violin của app. Âm được xếp lịch trước một đoạn ngắn để bài dài không tạo hết âm cùng lúc. Âm thanh vẫn chạy khi chuyển tab.
+- **FR-LS-03 (P1)** Bản nhạc được lưu trong máy (bảng riêng, có trong file sao lưu) để nghe lại; chọn từ danh sách, xoá có hỏi lại. Mỗi bản nhớ tempo đã chọn và các bè đang tắt.
+- **FR-LS-04 (P1)** Màn nghe:
+  - bật/tắt từng bè (từng tay);
+  - tempo BPM từ 25 % đến 200 % tempo gốc, các chỗ đổi tempo trong bài đổi theo cùng tỉ lệ, có nút "Về tempo gốc";
+  - Phát / Tạm dừng / Về đầu, kèm "Ô nhịp x · thời gian";
+  - piano roll cuộn theo nhạc (mỗi nốt một thanh, màu theo bè, số ô nhịp); bấm vào để nghe từ chỗ đó;
+  - thanh "Đến ô nhịp".
+  
+  Chưa vẽ bản nhạc hai khuông.
+
 *Acceptance:* unit test danh sách nốt + cách viết của 14 bài (G/A × 7) và hoá biểu (G = 1♯, Gm = 2♭, A = 3♯, Am = 0); mọi nốt trong G3–B5; chấm theo khung: chuỗi cao độ lệch +20 cent → mọi nốt "già" ~20, trễ 150 ms đã bù vẫn đúng, kéo F thay F♯ → "sai nốt F"; e2e: hoá biểu Sol thứ hiện 2 dấu giáng, Nghe mẫu tô sáng tiến dần, Kéo cùng với micro giả chấm ra cent.
 
 ## 5. Phi chức năng, kiến trúc & data model

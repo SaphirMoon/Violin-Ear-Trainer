@@ -95,7 +95,7 @@ function restTokens(beats: number): string[] {
   return (lengthParts(beats) ?? []).map((t) => `-${t || ':4'}`)
 }
 
-const VIOLIN = /viol(in|ino|on)|vln|vl\.|vn\.|fiddle/i
+export const VIOLIN = /viol(in|ino|on)|vln|vl\.|vn\.|fiddle/i
 
 export function musicXmlToPiece(xml: string, fileName = ''): ImportedPiece {
   let root: XmlElement

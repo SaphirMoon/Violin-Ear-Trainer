@@ -2,6 +2,33 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Nghe bản nhạc: piano hai tay và nhiều bè (nhánh `feat/score-listen`)
+
+**Đã làm** (FR-LS-01…04, mục mới 4.9 trong `docs/requirements.md`)
+- Mục mới **Nghe bản nhạc** trong nhóm Công cụ. Mở file `.musicxml`, `.xml` hoặc `.mxl`. App đọc **mọi bè và mọi khuông**: piano tách tay phải / tay trái, hợp âm, nhiều giọng, dấu nối, dấu nhắc lại kèm khung 1 và khung 2, các chỗ đổi tempo, sắc thái pp…ff và nhạc cụ dịch giọng. Phần đọc nằm ở `src/import/score.ts` và dùng lại bộ đọc XML và `.mxl` đã có.
+- Âm thanh:
+  - tiếng piano được tổng hợp trong `src/audio/piano.ts`, không tải mẫu âm: phổ như dây bị búa gõ, hai dao động lệch nhau một chút, bộ lọc tối dần, tiếng ngân dài hơn ở âm trầm, nhả phím thì tắt;
+  - bè có tên violin phát bằng tiếng violin của app;
+  - nốt được xếp lịch trước 0,4 s (2,5 s khi tab bị ẩn), có bộ nén để hợp âm dày không bị rè;
+  - nhạc vẫn chạy và tự dừng ở cuối bài kể cả khi chuyển tab.
+- Màn nghe:
+  - ô tick bật/tắt từng bè;
+  - tempo theo BPM (25–200 % tempo gốc, đổi khi đang phát thì phát tiếp ở tempo mới);
+  - Phát / Tạm dừng / Về đầu, kèm "Ô nhịp x (k/n) · 0:42 / 3:10";
+  - **piano roll** cuộn theo nhạc, màu theo bè; bấm vào để nghe từ chỗ đó;
+  - thanh "Đến ô nhịp".
+- Bản nhạc lưu trong bảng `scores` (Dexie v5) và có trong file sao lưu. Mỗi bản nhớ tempo và các bè đang tắt.
+
+**Cách thử**
+- `npm run dev` → **Nghe bản nhạc** → **Mở file MusicXML**, chọn một bản piano (hoặc `e2e/fixtures/piano.musicxml`). Bấm **Phát**.
+- Tắt **tay trái** để nghe riêng giai điệu, hạ tempo, bấm vào piano roll để nghe lại một đoạn.
+
+**Còn thiếu / rủi ro**
+- Chưa vẽ bản nhạc hai khuông. Việc khắc nhạc piano (hợp âm, khoá Fa, nhiều giọng) là phần lớn, nên hiện chỉ có piano roll.
+- Tiếng piano là tiếng tổng hợp, nghe giống piano điện hơn đàn thật. Chưa có pedal (bỏ qua `<pedal>`).
+- Chưa hỗ trợ D.C., D.S., Coda, nốt láy, luyến láy và chồng âm theo kiểu ngón.
+- Chưa thử với file piano lớn từ MuseScore. Bài vài nghìn nốt đọc nhanh (bài violin 83 ô nhịp đọc trong khoảng 7 ms), nhưng chưa đo trên điện thoại.
+
 ## Bài riêng: dấu nối và sửa lỗi nhập MusicXML (nhánh `feat/piece-ties`)
 
 **Lỗi**: file `Nhac_hay_violin.musicxml` (chép tự động bằng music21) báo hơn 20 lỗi. Có hai nguyên nhân:

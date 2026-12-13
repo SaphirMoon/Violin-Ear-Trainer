@@ -8,6 +8,7 @@ import {
   PIECE_TONIC,
   type ModuleId,
   type PieceRecord,
+  type ScoreFileRecord,
   type PlayTakeRecord,
   type ScaleRunRecord,
   type ScaleTakeRecord,
@@ -186,6 +187,38 @@ export async function deletePiece(db: VetDatabase, id: string): Promise<void> {
       .between([PIECE_TONIC, id, Dexie.minKey], [PIECE_TONIC, id, Dexie.maxKey])
       .delete()
   })
+}
+
+// ---------- Scores to listen to (FR-LS-03) ----------
+
+export type ScoreFileFields = Fields<ScoreFileRecord>
+
+/** Every saved score, oldest first. */
+export function listScores(db: VetDatabase): Promise<ScoreFileRecord[]> {
+  return db.scores.orderBy('createdAt').toArray()
+}
+
+export async function addScore(
+  db: VetDatabase,
+  fields: ScoreFileFields,
+  now: number = Date.now(),
+): Promise<ScoreFileRecord> {
+  const record = newRecord<ScoreFileRecord>(fields, now)
+  await db.scores.add(record)
+  return record
+}
+
+export async function updateScore(
+  db: VetDatabase,
+  id: string,
+  patch: Partial<ScoreFileFields>,
+  now: number = Date.now(),
+): Promise<void> {
+  await db.scores.update(id, { ...patch, updatedAt: now })
+}
+
+export async function deleteScore(db: VetDatabase, id: string): Promise<void> {
+  await db.scores.delete(id)
 }
 
 // ---------- Adaptive state ----------

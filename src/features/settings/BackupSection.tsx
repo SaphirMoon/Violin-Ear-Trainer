@@ -27,6 +27,7 @@ const KIND_LABELS: [BackupTable, string][] = [
   ['scaleTakes', 'lần kéo gam'],
   ['scaleRuns', 'lượt chạy gam'],
   ['pieces', 'bài riêng'],
+  ['scores', 'bản nhạc'],
   ['sessions', 'buổi tập'],
 ]
 

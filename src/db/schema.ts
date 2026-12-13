@@ -45,6 +45,8 @@ export interface SettingsRecord extends BaseRecord {
   scalePrefs?: ScalePrefs
   /** Last choices in "Bài riêng" (FR-SC-12); the tempo is kept per piece. */
   piecePrefs?: PiecePrefs
+  /** Score shown last in "Nghe bản nhạc" (FR-LS-03). */
+  listenScoreId?: string
 }
 
 export interface PiecePrefs {
@@ -164,6 +166,18 @@ export interface PieceRecord extends BaseRecord {
   beats: 2 | 3 | 4
   /** Last tempo used for this piece. */
   bpm: number
+}
+
+/** A MusicXML score kept for "Nghe bản nhạc" (FR-LS-03). */
+export interface ScoreFileRecord extends BaseRecord {
+  title: string
+  fileName: string
+  /** The MusicXML text (an .mxl file is stored unpacked). */
+  xml: string
+  /** Tempo chosen for the first tempo mark; absent = as written. */
+  bpm?: number
+  /** Tracks (part staves) switched off. */
+  muted?: number[]
 }
 
 /** `tonic` of the takes of a typed piece. */

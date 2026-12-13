@@ -235,6 +235,19 @@ describe('scale runs (schema v3, FR-SC-09)', () => {
     expect(await recentScaleRuns(db, 'piece', a.id)).toEqual([])
     expect(await recentScaleRuns(db, 'piece', b.id)).toHaveLength(1)
   })
+
+  it('keeps scores to listen to (schema v5, FR-LS-03)', async () => {
+    const { addScore, deleteScore, listScores, updateScore } = await import('./repo')
+    const a = await addScore(db, { title: 'Sonatina', fileName: 'a.mxl', xml: '<x/>' }, 1000)
+    await addScore(db, { title: 'Minuet', fileName: 'b.musicxml', xml: '<y/>' }, 2000)
+    await updateScore(db, a.id, { bpm: 80, muted: [1] })
+    expect((await listScores(db)).map((s) => [s.title, s.bpm, s.muted])).toEqual([
+      ['Sonatina', 80, [1]],
+      ['Minuet', undefined, undefined],
+    ])
+    await deleteScore(db, a.id)
+    expect((await listScores(db)).map((s) => s.title)).toEqual(['Minuet'])
+  })
 })
 
 describe('insights (FR-SE-01 P1, FR-PR-03)', () => {

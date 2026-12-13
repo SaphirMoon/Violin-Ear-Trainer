@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from 'dexie'
 import type {
   AssessmentRecord,
   PieceRecord,
+  ScoreFileRecord,
   PlayTakeRecord,
   SessionRecord,
   ScaleRunRecord,
@@ -21,6 +22,7 @@ export type VetDatabase = Dexie & {
   scaleTakes: EntityTable<ScaleTakeRecord, 'id'>
   scaleRuns: EntityTable<ScaleRunRecord, 'id'>
   pieces: EntityTable<PieceRecord, 'id'>
+  scores: EntityTable<ScoreFileRecord, 'id'>
 }
 
 export const DB_NAME = 'violin-ear-trainer'
@@ -42,6 +44,8 @@ export function createDatabase(name: string = DB_NAME): VetDatabase {
   db.version(3).stores({ scaleRuns: 'id, createdAt, [tonic+pattern+createdAt]' })
   // 2026-12-12: pieces typed by the player (FR-SC-12). Existing tables are unchanged.
   db.version(4).stores({ pieces: 'id, createdAt' })
+  // 2026-12-13: MusicXML scores to listen to (FR-LS-03). Existing tables are unchanged.
+  db.version(5).stores({ scores: 'id, createdAt' })
   return db
 }
 
