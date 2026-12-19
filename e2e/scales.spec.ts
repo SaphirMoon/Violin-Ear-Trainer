@@ -23,6 +23,21 @@ test('Chạy gam writes key signatures (FR-SC-02, FR-SC-03, FR-SC-10)', async ({
   await page.getByRole('radio', { name: 'Hợp âm chủ trưởng' }).click()
   await expect(score).toHaveAttribute('aria-label', /Nhịp 3\/4/)
   await expect(score.locator('[data-index]')).toHaveCount(13)
+  await expect(page.getByTestId('shift-note')).toHaveCount(0)
+
+  // B, C and D: their own signatures; C and D go up to 3rd position.
+  await page.getByRole('radio', { name: 'B', exact: true }).click()
+  await page.getByRole('radio', { name: 'Gam trưởng' }).click()
+  await expect(score).toHaveAttribute('aria-label', /Hoá biểu: 5 dấu thăng/)
+  await page.getByRole('radio', { name: 'C', exact: true }).click()
+  await page.getByRole('radio', { name: 'Thứ giai điệu' }).click()
+  await expect(score).toHaveAttribute('aria-label', /Hoá biểu: 3 dấu giáng, B♭ E♭ A♭/)
+  await expect(page.getByTestId('shift-note')).toContainText('C6')
+  await page.getByRole('radio', { name: 'D', exact: true }).click()
+  await page.getByRole('radio', { name: 'Gam trưởng' }).click()
+  await expect(score).toHaveAttribute('aria-label', /Hoá biểu: 2 dấu thăng, F♯ C♯/)
+  await expect(score.locator('[data-index]')).toHaveCount(29)
+  await expect(page.getByTestId('shift-note')).toContainText('D6')
 })
 
 test('Nghe mẫu highlights the notes in turn and remembers the tempo (FR-SC-04, FR-SC-07)', async ({

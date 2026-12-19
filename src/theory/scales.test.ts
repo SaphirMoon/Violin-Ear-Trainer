@@ -94,6 +94,45 @@ describe('run notes and spellings (FR-SC-01)', () => {
       minorArpeggio: 'A3 C4 E4 A4 C5 E5 A5 E5 C5 A4 E4 C4 A3',
       dim7Arpeggio: 'A3 C4 D♯4 F♯4 A4 C5 D♯5 F♯5 A5 F♯5 D♯5 C5 A4 F♯4 D♯4 C4 A3',
     },
+    B: {
+      major:
+        'B3 C♯4 D♯4 E4 F♯4 G♯4 A♯4 B4 C♯5 D♯5 E5 F♯5 G♯5 A♯5 B5 A♯5 G♯5 F♯5 E5 D♯5 C♯5 B4 A♯4 G♯4 F♯4 E4 D♯4 C♯4 B3',
+      naturalMinor:
+        'B3 C♯4 D4 E4 F♯4 G4 A4 B4 C♯5 D5 E5 F♯5 G5 A5 B5 A5 G5 F♯5 E5 D5 C♯5 B4 A4 G4 F♯4 E4 D4 C♯4 B3',
+      harmonicMinor:
+        'B3 C♯4 D4 E4 F♯4 G4 A♯4 B4 C♯5 D5 E5 F♯5 G5 A♯5 B5 A♯5 G5 F♯5 E5 D5 C♯5 B4 A♯4 G4 F♯4 E4 D4 C♯4 B3',
+      melodicMinor:
+        'B3 C♯4 D4 E4 F♯4 G♯4 A♯4 B4 C♯5 D5 E5 F♯5 G♯5 A♯5 B5 A5 G5 F♯5 E5 D5 C♯5 B4 A4 G4 F♯4 E4 D4 C♯4 B3',
+      majorArpeggio: 'B3 D♯4 F♯4 B4 D♯5 F♯5 B5 F♯5 D♯5 B4 F♯4 D♯4 B3',
+      minorArpeggio: 'B3 D4 F♯4 B4 D5 F♯5 B5 F♯5 D5 B4 F♯4 D4 B3',
+      dim7Arpeggio: 'B3 D4 F4 G♯4 B4 D5 F5 G♯5 B5 G♯5 F5 D5 B4 G♯4 F4 D4 B3',
+    },
+    C: {
+      major:
+        'C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4',
+      naturalMinor:
+        'C4 D4 E♭4 F4 G4 A♭4 B♭4 C5 D5 E♭5 F5 G5 A♭5 B♭5 C6 B♭5 A♭5 G5 F5 E♭5 D5 C5 B♭4 A♭4 G4 F4 E♭4 D4 C4',
+      harmonicMinor:
+        'C4 D4 E♭4 F4 G4 A♭4 B4 C5 D5 E♭5 F5 G5 A♭5 B5 C6 B5 A♭5 G5 F5 E♭5 D5 C5 B4 A♭4 G4 F4 E♭4 D4 C4',
+      melodicMinor:
+        'C4 D4 E♭4 F4 G4 A4 B4 C5 D5 E♭5 F5 G5 A5 B5 C6 B♭5 A♭5 G5 F5 E♭5 D5 C5 B♭4 A♭4 G4 F4 E♭4 D4 C4',
+      majorArpeggio: 'C4 E4 G4 C5 E5 G5 C6 G5 E5 C5 G4 E4 C4',
+      minorArpeggio: 'C4 E♭4 G4 C5 E♭5 G5 C6 G5 E♭5 C5 G4 E♭4 C4',
+      dim7Arpeggio: 'C4 E♭4 F♯4 A4 C5 E♭5 F♯5 A5 C6 A5 F♯5 E♭5 C5 A4 F♯4 E♭4 C4',
+    },
+    D: {
+      major:
+        'D4 E4 F♯4 G4 A4 B4 C♯5 D5 E5 F♯5 G5 A5 B5 C♯6 D6 C♯6 B5 A5 G5 F♯5 E5 D5 C♯5 B4 A4 G4 F♯4 E4 D4',
+      naturalMinor:
+        'D4 E4 F4 G4 A4 B♭4 C5 D5 E5 F5 G5 A5 B♭5 C6 D6 C6 B♭5 A5 G5 F5 E5 D5 C5 B♭4 A4 G4 F4 E4 D4',
+      harmonicMinor:
+        'D4 E4 F4 G4 A4 B♭4 C♯5 D5 E5 F5 G5 A5 B♭5 C♯6 D6 C♯6 B♭5 A5 G5 F5 E5 D5 C♯5 B♭4 A4 G4 F4 E4 D4',
+      melodicMinor:
+        'D4 E4 F4 G4 A4 B4 C♯5 D5 E5 F5 G5 A5 B5 C♯6 D6 C6 B♭5 A5 G5 F5 E5 D5 C5 B♭4 A4 G4 F4 E4 D4',
+      majorArpeggio: 'D4 F♯4 A4 D5 F♯5 A5 D6 A5 F♯5 D5 A4 F♯4 D4',
+      minorArpeggio: 'D4 F4 A4 D5 F5 A5 D6 A5 F5 D5 A4 F4 D4',
+      dim7Arpeggio: 'D4 F4 G♯4 B4 D5 F5 G♯5 B5 D6 B5 G♯5 F5 D5 B4 G♯4 F4 D4',
+    },
   }
 
   for (const tonic of TONIC_ORDER) {
@@ -104,8 +143,8 @@ describe('run notes and spellings (FR-SC-01)', () => {
     }
   }
 
-  it('has seven patterns per tonic, 14 runs in all', () => {
-    expect(TONIC_ORDER).toEqual(['G', 'A'])
+  it('has seven patterns per tonic, 35 runs in all', () => {
+    expect(TONIC_ORDER).toEqual(['G', 'A', 'B', 'C', 'D'])
     for (const t of TONIC_ORDER) expect(SCALE_CATALOGUE[t]).toHaveLength(7)
     expect(Object.keys(SCALE_PATTERNS)).toHaveLength(7)
     expect(
@@ -121,10 +160,10 @@ describe('run notes and spellings (FR-SC-01)', () => {
     }
   })
 
-  it('stays in first position, G3 to B5, with a fingering for every note', () => {
+  it('stays in first position, G3 to B5, with a fingering for every note (G, A, B)', () => {
     const low = noteToMidi(parseNote('G3'))
     const high = noteToMidi(parseNote('B5'))
-    for (const t of TONIC_ORDER) {
+    for (const t of TONIC_ORDER.filter((t) => !TONICS[t].shifts)) {
       for (const { pattern } of SCALE_CATALOGUE[t]) {
         for (const n of buildRun(t, pattern)) {
           expect(n.midi).toBeGreaterThanOrEqual(low)
@@ -133,6 +172,13 @@ describe('run notes and spellings (FR-SC-01)', () => {
         }
       }
     }
+  })
+
+  it('marks C and D, whose top octave reaches C6 and D6, as shifting to 3rd position', () => {
+    expect(TONIC_ORDER.filter((t) => TONICS[t].shifts)).toEqual(['C', 'D'])
+    const top = (t: TonicId) => Math.max(...buildRun(t, 'major').map((n) => n.midi))
+    expect(top('C')).toBe(noteToMidi(parseNote('C6')))
+    expect(top('D')).toBe(noteToMidi(parseNote('D6')))
   })
 
   it('goes up two octaves and back with the top note once', () => {
@@ -181,7 +227,8 @@ describe('catalogue key signatures and meters (FR-SC-02, FR-SC-07)', () => {
 
   it('recognises ids', () => {
     expect(isTonicId('G')).toBe(true)
-    expect(isTonicId('D')).toBe(false)
+    expect(isTonicId('D')).toBe(true)
+    expect(isTonicId('E')).toBe(false)
     expect(isScalePatternId('melodicMinor')).toBe(true)
     expect(isScalePatternId('dominant7')).toBe(false)
     expect(isScalePatternId(3)).toBe(false)

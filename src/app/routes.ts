@@ -69,7 +69,7 @@ export const ROUTES = [
     title: 'Chạy gam',
     heading: 'Chạy gam',
     summary:
-      'Gam và rải hợp âm hai quãng 8 ở thế 1: xem bản nhạc, nghe mẫu, kéo cùng hoặc tự kéo rồi xem từng nốt.',
+      'Gam và rải hợp âm hai quãng 8 từ Sol, La, Si, Đô, Rê: xem bản nhạc, nghe mẫu, kéo cùng hoặc tự kéo rồi xem từng nốt.',
     group: 'tools',
   },
   {

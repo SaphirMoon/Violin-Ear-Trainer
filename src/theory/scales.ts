@@ -13,7 +13,7 @@ import {
  * down in first position, top note once. The catalogue is data: a new key only needs a new
  * entry in TONICS and SCALE_CATALOGUE.
  */
-export type TonicId = 'G' | 'A'
+export type TonicId = 'G' | 'A' | 'B' | 'C' | 'D'
 
 export type ScalePatternId =
   | 'major'
@@ -141,14 +141,19 @@ export interface TonicDef {
   id: TonicId
   /** Lowest note of every run in this key. */
   start: SpelledNote
+  /** The top octave goes past first position (C6, D6): it is played in 3rd position. */
+  shifts?: boolean
 }
 
 export const TONICS: Readonly<Record<TonicId, TonicDef>> = {
   G: { id: 'G', start: { letter: 'G', accidental: 0, octave: 3 } },
   A: { id: 'A', start: { letter: 'A', accidental: 0, octave: 3 } },
+  B: { id: 'B', start: { letter: 'B', accidental: 0, octave: 3 } },
+  C: { id: 'C', start: { letter: 'C', accidental: 0, octave: 4 }, shifts: true },
+  D: { id: 'D', start: { letter: 'D', accidental: 0, octave: 4 }, shifts: true },
 }
 
-export const TONIC_ORDER: readonly TonicId[] = ['G', 'A']
+export const TONIC_ORDER: readonly TonicId[] = ['G', 'A', 'B', 'C', 'D']
 
 export interface CatalogueEntry {
   pattern: ScalePatternId
@@ -158,6 +163,11 @@ export interface CatalogueEntry {
    * change the number here to write a run with another signature.
    */
   keySignature: Fifths
+  /**
+   * Letter steps of one ascending octave, replacing the pattern's spelling (same pitches).
+   * The diminished seventh from B is written B–D–F–G♯ rather than B–D–E♯–G♯.
+   */
+  letters?: readonly number[]
 }
 
 /** Every run, per tonic, in display order (FR-SC-01). */
@@ -179,6 +189,33 @@ export const SCALE_CATALOGUE: Readonly<Record<TonicId, readonly CatalogueEntry[]
     { pattern: 'majorArpeggio', keySignature: 3 },
     { pattern: 'minorArpeggio', keySignature: 0 },
     { pattern: 'dim7Arpeggio', keySignature: 0 },
+  ],
+  B: [
+    { pattern: 'major', keySignature: 5 },
+    { pattern: 'naturalMinor', keySignature: 2 },
+    { pattern: 'harmonicMinor', keySignature: 2 },
+    { pattern: 'melodicMinor', keySignature: 2 },
+    { pattern: 'majorArpeggio', keySignature: 5 },
+    { pattern: 'minorArpeggio', keySignature: 2 },
+    { pattern: 'dim7Arpeggio', keySignature: 2, letters: [0, 2, 4, 5] },
+  ],
+  C: [
+    { pattern: 'major', keySignature: 0 },
+    { pattern: 'naturalMinor', keySignature: -3 },
+    { pattern: 'harmonicMinor', keySignature: -3 },
+    { pattern: 'melodicMinor', keySignature: -3 },
+    { pattern: 'majorArpeggio', keySignature: 0 },
+    { pattern: 'minorArpeggio', keySignature: -3 },
+    { pattern: 'dim7Arpeggio', keySignature: -3 },
+  ],
+  D: [
+    { pattern: 'major', keySignature: 2 },
+    { pattern: 'naturalMinor', keySignature: -1 },
+    { pattern: 'harmonicMinor', keySignature: -1 },
+    { pattern: 'melodicMinor', keySignature: -1 },
+    { pattern: 'majorArpeggio', keySignature: 2 },
+    { pattern: 'minorArpeggio', keySignature: -1 },
+    { pattern: 'dim7Arpeggio', keySignature: -1 },
   ],
 }
 
@@ -224,8 +261,11 @@ function ascending(start: SpelledNote, form: readonly Step[]): RunNote[] {
 export function buildRun(tonic: TonicId, pattern: ScalePatternId): RunNote[] {
   const def = SCALE_PATTERNS[pattern]
   const start = TONICS[tonic].start
-  const up = ascending(start, def.up)
-  const down = ascending(start, def.down ?? def.up)
+  const letters = SCALE_CATALOGUE[tonic].find((e) => e.pattern === pattern)?.letters
+  const spell = (form: readonly Step[]) =>
+    letters ? form.map((step, i) => ({ ...step, letters: letters[i] ?? step.letters })) : form
+  const up = ascending(start, spell(def.up))
+  const down = ascending(start, spell(def.down ?? def.up))
     .slice(0, -1)
     .reverse()
   return [...up, ...down]

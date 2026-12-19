@@ -67,12 +67,26 @@ export function ScalesPage() {
       <PageHeader heading={info.heading} summary={info.summary} />
 
       <Surface className="grid gap-5 p-5 sm:p-6">
-        <Segmented
-          label="Giọng"
-          options={TONIC_ORDER.map((t) => ({ value: t, label: tonicName(t), disabled: busy }))}
-          value={tonic}
-          onChange={(t) => setPrefs({ tonic: t })}
-        />
+        <div className="grid gap-2">
+          <Segmented
+            label="Giọng"
+            options={TONIC_ORDER.map((t) => ({ value: t, label: tonicName(t), disabled: busy }))}
+            value={tonic}
+            onChange={(t) => setPrefs({ tonic: t })}
+          />
+          {TONICS[tonic].shifts && (
+            <p className="text-xs text-muted-foreground" data-testid="shift-note">
+              Quãng 8 trên lên tới{' '}
+              {formatNote(
+                { ...TONICS[tonic].start, octave: TONICS[tonic].start.octave + 2 },
+                {
+                  naming: noteNaming,
+                },
+              )}
+              , quá thế 1: đổi lên thế 3 trên dây Mi (hoặc dây La) cho đoạn cao nhất.
+            </p>
+          )}
+        </div>
         <PatternPicker
           entries={SCALE_CATALOGUE[tonic]}
           value={pattern}

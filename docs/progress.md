@@ -2,6 +2,18 @@
 
 Báo cáo của từng milestone: đã làm gì (kèm FR-ID), cách tự thử, còn thiếu gì hoặc rủi ro. Mới nhất ở trên cùng.
 
+## Chạy gam: thêm giọng Si, Đô, Rê (nhánh `feat/scales-bcd`)
+
+**Đã làm** (FR-SC-01, FR-SC-02 cập nhật)
+- Thêm 21 bài (7 bài cho mỗi giọng): Si từ B3, Đô từ C4, Rê từ D4, mỗi giọng có gam trưởng, ba loại gam thứ và ba loại rải hợp âm, đều 2 quãng 8. Hoá biểu: Si trưởng 5♯, Si thứ 2♯, Đô trưởng không dấu, Đô thứ 3♭, Rê trưởng 2♯, Rê thứ 1♭.
+- Si vẫn nằm trọn trong thế 1 (B3–B5). Đô và Rê lên tới C6 và D6 nên cần đổi lên thế 3 ở đoạn cao. Khi chọn hai giọng này, dưới ô "Giọng" có ghi chú điều đó. Mình đã sửa câu "tất cả ở thế 1" trong FR-SC-01 cho đúng.
+- Danh mục cho phép đổi cách viết chữ nốt của từng bài. Hợp âm 7 giảm từ Si viết B–D–F–G♯ thay vì B–D–E♯–G♯.
+- Test kiểm tra từng nốt của cả 35 bài. Test e2e kiểm tra hoá biểu và ghi chú đổi thế.
+
+**Cách thử**: **Chạy gam** → chọn **Si**, **Đô** hoặc **Rê** → xem bản nhạc, **Nghe mẫu**, **Tự kéo**.
+
+**Còn thiếu / rủi ro**: chưa ghi số ngón hay chỗ đổi thế trên bản nhạc. Với Đô và Rê, bạn tự chọn chỗ lên thế 3.
+
 ## Nghe bản nhạc: piano hai tay và nhiều bè (nhánh `feat/score-listen`)
 
 **Đã làm** (FR-LS-01…04, mục mới 4.9 trong `docs/requirements.md`)

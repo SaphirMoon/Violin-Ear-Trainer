@@ -57,6 +57,25 @@ test('Nghe bản nhạc: open a piano score, play it, pick hands, tempo and bar 
   await player.getByRole('button', { name: 'Nhanh hơn' }).click()
   await expect(page.getByTestId('listen-bpm')).toHaveText('98')
   await expect(player.getByText('BPM · 102% tempo gốc 96')).toBeVisible()
+  // The choice is saved in the background: wait for it to reach IndexedDB before reloading.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<string>((resolve) => {
+            const open = indexedDB.open('violin-ear-trainer')
+            open.onsuccess = () => {
+              const get = open.result.transaction('scores').objectStore('scores').getAll()
+              get.onsuccess = () => {
+                const [s] = get.result as { bpm?: number; muted?: number[] }[]
+                resolve(`${s?.bpm}:${s?.muted?.join(',')}`)
+                open.result.close()
+              }
+            }
+          }),
+      ),
+    )
+    .toBe('98:1')
   await page.reload()
   await expect(page.getByTestId('listen-bpm')).toHaveText('98')
   await expect(player.getByRole('checkbox', { name: 'Piano – tay trái' })).not.toBeChecked()
